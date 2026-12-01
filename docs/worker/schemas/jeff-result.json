@@ -1,0 +1,29 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "choice": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_-]{0,127}$",
+      "title": "Choice",
+      "type": "string"
+    },
+    "probabilities": {
+      "additionalProperties": false,
+      "minProperties": 2,
+      "patternProperties": {
+        "^[A-Za-z_][A-Za-z0-9_-]{0,127}$": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "title": "Probabilities",
+      "type": "object"
+    }
+  },
+  "required": [
+    "choice",
+    "probabilities"
+  ],
+  "title": "JeffResult",
+  "type": "object"
+}

@@ -1,4 +1,4 @@
-"""Status representation of a single user's in-memory Agent stub."""
+"""Status representation of a user's logical agent and receive-only inbox."""
 
 from pydantic import BaseModel
 

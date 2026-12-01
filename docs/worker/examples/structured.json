@@ -1,0 +1,60 @@
+{
+  "request": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-000000000006",
+    "task": "llm.chat",
+    "payload": {
+      "model": "default",
+      "messages": [
+        {
+          "role": "system",
+          "content": "소비 카테고리를 골라."
+        },
+        {
+          "role": "user",
+          "content": "가맹점: 예시 카페"
+        }
+      ],
+      "tools": [],
+      "options": {
+        "temperature": 0.3,
+        "max_tokens": 1024
+      },
+      "response_format": {
+        "type": "json_schema",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "category": {
+              "type": "string",
+              "enum": [
+                "CAFE",
+                "UNKNOWN"
+              ]
+            }
+          },
+          "required": [
+            "category"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "reply_to": "https://sqs.ap-northeast-2.amazonaws.com/000000000000/fintris-results",
+    "expires_at": 1893456000
+  },
+  "response": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-000000000006",
+    "ok": true,
+    "result": {
+      "content": null,
+      "tool_calls": [],
+      "finish_reason": "stop",
+      "structured_output": {
+        "category": "CAFE"
+      }
+    },
+    "error": null
+  }
+}

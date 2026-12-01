@@ -7,7 +7,7 @@
 - 날짜(일)가 기준일 ±3일 안이어야 한다 (월말·월초는 이어서 본다)
 
 계산만 한다(LLM 없음). 저장·블록 금액 확정은 BE, 이유 문장은 지금 템플릿(나중에 문장 생성으로 바꿀 수 있음).
-11/09 회의: 반복지출 찾기는 AI 담당. 입구는 첫 연동용 `POST /v1/classify/initial` (app/classify_api.py).
+첫 연동용 POST /internal/v1/classify/initial에서 이 분석을 실행한다.
 """
 
 import calendar

@@ -1,0 +1,65 @@
+{
+  "request": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-000000000005",
+    "task": "llm.chat",
+    "payload": {
+      "model": "default",
+      "messages": [
+        {
+          "role": "system",
+          "content": "한국어로 짧게 답해."
+        },
+        {
+          "role": "user",
+          "content": "내 블록 알려줘"
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "call_001",
+              "name": "get_blocks",
+              "arguments": {}
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_001",
+          "content": "{\"ok\":true,\"data\":{\"available\":true,\"blocks\":[]}}"
+        }
+      ],
+      "tools": [
+        {
+          "name": "get_blocks",
+          "description": "현재 요청에 포함된 블록 조회",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          }
+        }
+      ],
+      "options": {
+        "temperature": 0.3,
+        "max_tokens": 1024
+      }
+    },
+    "reply_to": "https://sqs.ap-northeast-2.amazonaws.com/000000000000/fintris-results",
+    "expires_at": 1893456000
+  },
+  "response": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-000000000005",
+    "ok": true,
+    "result": {
+      "content": "등록된 블록이 없어.",
+      "tool_calls": [],
+      "finish_reason": "stop",
+      "structured_output": null
+    },
+    "error": null
+  }
+}

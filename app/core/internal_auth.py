@@ -1,6 +1,5 @@
 """Spring -> AI 내부 API용 간단한 공유 토큰 인증.
 
-기존 app/api/dependencies.py를 덮어쓰지 않도록 별도 파일에 둔다.
 운영에서는 내부 네트워크 허용 정책, HTTPS 또는 적절한 전송 보호도 적용한다.
 """
 
@@ -24,7 +23,7 @@ def require_internal_token(
             detail="Internal API authentication is not configured",
         )
 
-    if supplied_token is None or not compare_digest(supplied_token, expected_token):
+    if supplied_token is None or not compare_digest(supplied_token.encode(), expected_token.encode()):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid internal service token",

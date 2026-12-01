@@ -2,7 +2,7 @@ import asyncio
 
 import pytest
 
-from app.agent.manager import AgentManager
+from app.agent.chat_manager import AgentManager
 from app.models.agent_event import AgentEvent, EventType
 
 

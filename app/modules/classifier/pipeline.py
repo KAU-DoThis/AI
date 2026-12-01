@@ -66,10 +66,10 @@ class Classifier:
     def brand_keywords(self) -> frozenset[str]:
         return self._dict.brand_keywords()
 
-    def classify(self, tx: TransactionIn) -> ClassificationOut:
+    async def classify(self, tx: TransactionIn) -> ClassificationOut:
         d = self._decide(tx)
         if d == _UNKNOWN:
-            d = self._ask_models(tx)
+            d = await self._ask_models(tx)
         question = d.question or ("LOW_CONFIDENCE" if d.conf < self._threshold else None)
         if question is None and d.code in _LATE_NIGHT_CODES and _is_late_night(tx):
             question = "LATE_NIGHT_FOOD"
@@ -120,7 +120,7 @@ class Classifier:
 
         return _bank_transfer(tx) or _UNKNOWN
 
-    def _ask_models(self, tx: TransactionIn) -> _Decision:
+    async def _ask_models(self, tx: TransactionIn) -> _Decision:
         """Jeff가 맡기라고 하면 sLM이 카테고리를 고른다. Jeff가 꺼져 있으면 sLM이 바로 판단한다.
 
         Jeff가 ask를 골랐거나 답이 없거나, sLM이 모르면 사용자에게 묻는다.
@@ -128,9 +128,9 @@ class Classifier:
         """
         route = "slm"
         if self._jeff is not None:
-            route = self._jeff.route(tx)
+            route = await self._jeff.route(tx)
             logger.info("jeff tx=%s route=%s", tx.transaction_id, route or "none")
-        if route == "slm" and self._slm is not None and (code := self._slm.category(tx)):
+        if route == "slm" and self._slm is not None and (code := await self._slm.category(tx)):
             return _Decision(code, 4, _CONF_SLM)
         return _UNKNOWN
 

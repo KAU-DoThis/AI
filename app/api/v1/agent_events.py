@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 
-from app.agent.manager import AgentManager
+from app.agent.chat_manager import AgentManager, ChatError
 from app.core.internal_auth import require_internal_token
 from app.models.agent_event import AgentEvent, EventReceipt
 from app.models.agent_status import AgentStatus
@@ -15,7 +15,7 @@ router = APIRouter(
 
 
 def manager_from_request(request: Request) -> AgentManager:
-    return request.app.state.agent_manager
+    return request.app.state.runtime.agents
 
 
 @router.post(
@@ -28,7 +28,10 @@ async def receive_event(
     manager: AgentManager = Depends(manager_from_request),
 ) -> EventReceipt:
     # Intentionally no AI execution here.
-    return await manager.accept(event)
+    try:
+        return await manager.accept(event)
+    except ChatError:
+        raise HTTPException(503, detail="Agent capacity reached") from None
 
 
 @router.get("/agents/{user_id}", response_model=AgentStatus)

@@ -1,43 +1,11 @@
-"""Generate a room introduction with the user's reusable synchronous LLM API."""
-
-import asyncio
+"""Generate the greeting and three quick actions from the current snapshot."""
 import json
 from typing import Any
 
 from pydantic import ValidationError
 
-from app.modules.llm import BaseLLM, ChatOptions, LLMResponse
+from app.core.errors import ServiceError
 from app.schemas.coach_room import CoachRoomRequest, CoachRoomResponse
-
-
-# Keep importing the app possible without an optional provider SDK installed.
-_timeout_errors: list[type[Exception]] = [TimeoutError]
-try:
-    from httpx import TimeoutException
-except ImportError:
-    pass
-else:
-    _timeout_errors.append(TimeoutException)
-try:
-    from openai import APITimeoutError
-except ImportError:
-    pass
-else:
-    _timeout_errors.append(APITimeoutError)
-_TIMEOUT_ERRORS = tuple(_timeout_errors)
-
-
-class CoachRoomTimeoutError(Exception):
-    """The caller's wait or the provider request reached its deadline."""
-
-
-class CoachRoomProviderError(Exception):
-    """The provider call failed; its private details must not reach the API."""
-
-
-class CoachRoomInvalidResponseError(Exception):
-    """The model did not return a complete, valid room response."""
-
 
 _SYSTEM_PROMPT = """너는 Fintris의 친근한 AI 도우미 초불이야.
 사용자가 방에 들어왔을 때 보여줄 아주 짧은 인사말 1개와
@@ -68,66 +36,9 @@ _SYSTEM_PROMPT = """너는 Fintris의 친근한 AI 도우미 초불이야.
 
 
 class CoachRoomService:
-    """Stateless room generation; conversations and actions belong elsewhere."""
-
-    def __init__(
-        self,
-        llm: BaseLLM,
-        model: str,
-        timeout_seconds: float,
-        max_tokens: int = 512,
-        temperature: float = 0.4,
-        output_mode: str = "json_schema",
-        provider: str = "openai",
-    ) -> None:
-        if not model.strip():
-            raise ValueError("A model name is required")
-        if timeout_seconds <= 0:
-            raise ValueError("timeout_seconds must be positive")
-        if output_mode not in {"json_schema", "json_object", "none"}:
-            raise ValueError("Unsupported room output mode")
-        if provider not in {"openai", "ollama"}:
-            raise ValueError("Unsupported room provider")
-        self._llm = llm
-        self._model = model
-        self._timeout_seconds = timeout_seconds
-        self._max_tokens = max_tokens
-        self._temperature = temperature
-        self._output_mode = output_mode
-        self._provider = provider
-
-    def _options(self) -> ChatOptions:
-        extra: dict[str, Any] = {}
-        schema = CoachRoomResponse.model_json_schema()
-        if self._provider == "openai":
-            request_options: dict[str, Any] = {"timeout": self._timeout_seconds}
-            if self._output_mode == "json_schema":
-                request_options["response_format"] = {
-                    "type": "json_schema",
-                    "json_schema": {
-                        "name": "coach_room",
-                        "strict": True,
-                        "schema": schema,
-                    },
-                }
-            elif self._output_mode == "json_object":
-                request_options["response_format"] = {"type": "json_object"}
-            extra["request"] = request_options
-        elif self._output_mode == "json_schema":
-            extra["format"] = schema
-        elif self._output_mode == "json_object":
-            extra["format"] = "json"
-
-        # Room introductions do not need prolonged model reasoning.
-        # The Ollama adapter forwards this as the top-level `think` argument.
-        if self._provider == "ollama":
-            extra["think"] = False
-
-        return ChatOptions(
-            temperature=self._temperature,
-            max_tokens=self._max_tokens,
-            extra=extra,
-        )
+    def __init__(self, request_model, model):
+        self.request_model = request_model
+        self.model = model
 
     @staticmethod
     def _context(request: CoachRoomRequest) -> dict[str, Any]:
@@ -158,33 +69,13 @@ class CoachRoomService:
                 "content": json.dumps(self._context(request), ensure_ascii=False),
             },
         ]
+        result = await self.request_model("llm.chat", {
+            "model": self.model,
+            "messages": messages,
+            "options": {"temperature": 0.4, "max_tokens": 512},
+            "response_format": {"type": "json_schema", "schema": CoachRoomResponse.model_json_schema()},
+        })
         try:
-            # Cancelling this wait cannot kill the worker or remote generation.
-            # The actual SDK timeout bounds its HTTP wait; the factory disables
-            # SDK retries. No automatic generation retry or fallback is used.
-            response = await asyncio.wait_for(
-                asyncio.to_thread(
-                    self._llm.chat,
-                    model=self._model,
-                    messages=messages,
-                    tools=None,
-                    options=self._options(),
-                ),
-                timeout=self._timeout_seconds,
-            )
-        except _TIMEOUT_ERRORS:
-            raise CoachRoomTimeoutError() from None
-        except Exception:
-            raise CoachRoomProviderError() from None
-
-        if (
-            not isinstance(response, LLMResponse)
-            or response.tool_calls
-            or response.finish_reason not in {None, "stop"}
-            or not isinstance(response.content, str)
-        ):
-            raise CoachRoomInvalidResponseError()
-        try:
-            return CoachRoomResponse.model_validate_json(response.content)
-        except (ValidationError, ValueError):
-            raise CoachRoomInvalidResponseError() from None
+            return CoachRoomResponse.model_validate(result["structured_output"])
+        except ValidationError:
+            raise ServiceError("INVALID_MODEL_RESULT") from None

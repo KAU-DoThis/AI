@@ -4,13 +4,15 @@
 (direction IN/OUT, status, classify_stage, confidence, classified_by, excluded).
 extra="ignore": 정의 안 된 칸(source, 계좌번호, 송금 메모 등)은 받자마자 버린다. 분류·sLM에 닿지 않고,
 로그에는 칸 이름만 남긴다(값은 안 남김). BE 형식이 조금 달라도 요청 전체가 422로 막히지 않게.
-JSON 칸 이름은 BE API 명세에 맞춰 camelCase (docs/BE_AI서버_연동명세.md). 파이썬 안에서는 snake_case 그대로 쓴다.
+JSON 칸 이름은 BE API 명세에 맞춰 camelCase (docs/BACKEND_API.md). 파이썬 안에서는 snake_case 그대로 쓴다.
 """
 
 import logging
 from collections import Counter
 from datetime import date, datetime
 from typing import Any, Literal
+
+from app.schemas.jobs import RequestKey
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic.alias_generators import to_camel
@@ -79,6 +81,8 @@ def _warn_input_gaps(rows: list[Any]) -> None:
 class ClassifyRequest(BaseModel):
     model_config = ConfigDict(extra="ignore")  # 칸이 transactions 하나라 camelCase 변환 불필요
 
+    request_id: RequestKey | None = Field(default=None, alias="requestId")
+    user_id: int | None = Field(default=None, alias="userId", gt=0, strict=True)
     transactions: list[TransactionIn] = Field(min_length=1, max_length=1000)
 
     @model_validator(mode="before")

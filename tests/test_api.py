@@ -25,7 +25,7 @@ def auth():
 
 
 def test_health(client):
-    assert client.get("/health").json() == {"status": "ok", "agent_runtime": "stub"}
+    assert client.get("/health").json() == {"status": "ok", "agent_runtime": "in_memory"}
 
 
 def test_requires_internal_auth(client):

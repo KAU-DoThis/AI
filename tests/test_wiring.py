@@ -5,8 +5,8 @@ import inspect
 import pytest
 from fastapi.testclient import TestClient
 
-from app.agent.manager import AgentManager
-from app.agent.user_agent import UserAgent
+from app.agent.chat_manager import AgentManager
+from app.agent.chat_session import UserSession
 from app.main import app
 from app.models.agent_event import AgentEvent, EventReceipt, EventType
 from app.models.agent_status import AgentStatus
@@ -14,7 +14,7 @@ from app.models.agent_status import AgentStatus
 
 def test_refactored_modules_import():
     assert inspect.isclass(AgentManager)
-    assert inspect.isclass(UserAgent)
+    assert inspect.isclass(UserSession)
     assert inspect.isclass(AgentEvent)
     assert inspect.isclass(EventReceipt)
     assert inspect.isclass(AgentStatus)

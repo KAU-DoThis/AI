@@ -2,6 +2,8 @@
 
 from typing import Annotated
 
+from app.schemas.jobs import RequestKey
+
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 
@@ -47,6 +49,7 @@ class CoachRoomRequest(BaseModel):
 
     model_config = ConfigDict(extra="ignore")
 
+    request_id: RequestKey | None = Field(default=None, alias="requestId")
     user_id: int = Field(alias="userId", strict=True, gt=0)
     session_id: str = Field(alias="sessionId", strict=True, min_length=1)
     blocks: list[BlockContext]

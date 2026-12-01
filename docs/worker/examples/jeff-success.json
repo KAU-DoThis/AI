@@ -1,0 +1,42 @@
+{
+  "request": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-000000000001",
+    "task": "jeff.decide",
+    "payload": {
+      "model": "merchant-route",
+      "state": {
+        "merchant_or_payee": "명동연가",
+        "amount": 9000,
+        "direction": "OUT",
+        "account_type": "CARD",
+        "occurred_at": "2026-10-10T12:05"
+      },
+      "choices": [
+        {
+          "id": "slm",
+          "description": "가맹점 단서로 분류"
+        },
+        {
+          "id": "ask",
+          "description": "사용자에게 질문"
+        }
+      ]
+    },
+    "reply_to": "https://sqs.ap-northeast-2.amazonaws.com/000000000000/fintris-results",
+    "expires_at": 1893456000
+  },
+  "response": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-000000000001",
+    "ok": true,
+    "result": {
+      "choice": "slm",
+      "probabilities": {
+        "slm": 0.85,
+        "ask": 0.15
+      }
+    },
+    "error": null
+  }
+}

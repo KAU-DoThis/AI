@@ -1,0 +1,39 @@
+{
+  "request": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-000000000003",
+    "task": "llm.chat",
+    "payload": {
+      "model": "default",
+      "messages": [
+        {
+          "role": "system",
+          "content": "한국어로 짧게 답해."
+        },
+        {
+          "role": "user",
+          "content": "안녕!"
+        }
+      ],
+      "tools": [],
+      "options": {
+        "temperature": 0.3,
+        "max_tokens": 1024
+      }
+    },
+    "reply_to": "https://sqs.ap-northeast-2.amazonaws.com/000000000000/fintris-results",
+    "expires_at": 1893456000
+  },
+  "response": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-000000000003",
+    "ok": true,
+    "result": {
+      "content": "반가워!",
+      "tool_calls": [],
+      "finish_reason": "stop",
+      "structured_output": null
+    },
+    "error": null
+  }
+}

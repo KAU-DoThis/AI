@@ -2,11 +2,10 @@
 
 import csv
 import re
+from bisect import bisect_left
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
-
-from rapidfuzz import fuzz, process
 
 from app.modules.classifier.categories import BY_CODE
 from app.modules.classifier.normalize import compact, normalize, to_jamo
@@ -38,6 +37,21 @@ class Match:
 
 def _is_short_ascii(keyword: str) -> bool:
     return keyword.isascii() and len(compact(keyword)) <= _SHORT_ASCII_MAX
+
+
+def _lcs_length(keyword: str, positions: dict[str, list[int]]) -> int:
+    """키워드와 입력에서 순서를 유지하며 일치하는 가장 긴 자모열의 길이."""
+    # ends[i]는 길이 i+1인 공통 부분수열이 입력에서 끝나는 가장 이른 위치다.
+    ends: list[int] = []
+    for char in keyword:
+        # 역순으로 갱신해야 키워드의 같은 한 글자를 두 번 쓰지 않는다.
+        for pos in reversed(positions.get(char, ())):
+            index = bisect_left(ends, pos)
+            if index == len(ends):
+                ends.append(pos)
+            else:
+                ends[index] = pos
+    return len(ends)
 
 
 class MerchantDictionary:
@@ -102,9 +116,21 @@ class MerchantDictionary:
         c = compact(text)
         if len(c) < _FUZZY_MIN_KEYWORD_LEN:
             return None
-        found = process.extractOne(to_jamo(c), self._fuzzy.keys(), scorer=fuzz.ratio, score_cutoff=min_score)
-        if found is None:
-            return None
-        jamo_key, score, _ = found
-        e = self._fuzzy[jamo_key]
-        return Match(e.keyword, e.category_code, float(score))
+        query = to_jamo(c)
+        positions: dict[str, list[int]] = {}
+        for pos, char in enumerate(query):
+            positions.setdefault(char, []).append(pos)
+
+        best = None
+        for keyword, entry in self._fuzzy.items():
+            total = len(query) + len(keyword)
+            # 짧은 쪽이 전부 일치해도 기준 점수가 안 되면 비교를 생략한다.
+            if 200 * min(len(query), len(keyword)) < min_score * total:
+                continue
+            distance = total - 2 * _lcs_length(keyword, positions)
+            score = (1 - distance / total) * 100
+            if score >= min_score and (best is None or score > best.score):
+                best = Match(entry.keyword, entry.category_code, score)
+                if score == 100:
+                    break
+        return best

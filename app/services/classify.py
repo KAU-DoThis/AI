@@ -1,9 +1,8 @@
-"""거래 분류 서비스: 분류기 준비, 거래 분류, 첫 연동(분류 + 반복지출).
+"""거래 분류 및 첫 연동의 반복지출 후보를 생성한다."""
 
-입구(app/api/v1/classify.py)는 이 함수들만 부른다.
-"""
+import asyncio
 
-from app.core.classify_config import Settings
+from app.core.settings import Settings
 from app.modules.analysis.recurring import find_recurring
 from app.modules.classifier import jeff_stage, slm_stage
 from app.modules.classifier.dictionary import MerchantDictionary
@@ -16,24 +15,32 @@ from app.schemas.classify import (
 )
 
 
-def build_classifier(settings: Settings) -> Classifier:
+def build_classifier(settings: Settings, request_model) -> Classifier:
     """사전 읽기·Jeff·sLM 큐 연결. 큐 주소가 비면 Jeff·sLM은 꺼진다 (규칙·사전만)."""
     return Classifier(
         MerchantDictionary.load(),
-        question_threshold=settings.question_threshold,
-        fuzzy_min_score=settings.fuzzy_min_score,
-        jeff=jeff_stage.from_settings(settings),
-        slm=slm_stage.from_settings(settings),
+        question_threshold=settings.classify_question_threshold,
+        fuzzy_min_score=settings.classify_fuzzy_min_score,
+        jeff=jeff_stage.JeffStage(request_model, settings.jeff_timeout, settings.jeff_cooldown,
+                                  settings.jeff_ask_threshold, model=settings.jeff_alias)
+             if settings.jeff_requests_url else None,
+        slm=slm_stage.SlmStage(request_model, settings.slm_timeout, settings.slm_cooldown, model=settings.llm_alias)
+            if settings.llm_requests_url else None,
     )
 
 
-def classify(classifier: Classifier, transactions: list[TransactionIn]) -> list[ClassificationOut]:
-    return [classifier.classify(tx) for tx in transactions]
+async def classify(classifier: Classifier, transactions: list[TransactionIn]) -> list[ClassificationOut]:
+    results = []
+    for i, tx in enumerate(transactions):
+        if i % 16 == 0:
+            await asyncio.sleep(0)  # Bound cancellation latency for rule-only batches.
+        results.append(await classifier.classify(tx))
+    return results
 
 
-def classify_initial(classifier: Classifier, transactions: list[TransactionIn]) -> InitialClassifyResponse:
+async def classify_initial(classifier: Classifier, transactions: list[TransactionIn]) -> InitialClassifyResponse:
     """첫 계좌 연동: 3개월 전체를 분류하고 반복지출 후보까지 찾는다."""
-    results = classify(classifier, transactions)
+    results = await classify(classifier, transactions)
     recurring = find_recurring(transactions, results, classifier.brand_keywords())
     return InitialClassifyResponse(results=quiet_recurring(results, recurring), recurring=recurring)
 
