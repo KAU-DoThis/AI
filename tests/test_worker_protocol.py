@@ -21,7 +21,8 @@ def test_exported_schema_matches_runtime(name):
     assert schema == schemas()[name]
 
 
-@pytest.mark.parametrize("name", ["chat", "tool-call", "tool-result", "structured", "jeff-success", "jeff-failure"])
+@pytest.mark.parametrize("name", ["chat", "tool-call", "tool-result", "structured", "jeff-success", "jeff-failure",
+                                  "web-search", "web-fetch", "web-fetch-failure"])
 def test_handoff_example(name):
     pair = example(name)
     for direction, obj in pair.items():

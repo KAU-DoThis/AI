@@ -1,6 +1,18 @@
 import os
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+
+def validate_queue_routes(routes: dict[str, str], reply: str) -> None:
+    groups = {}
+    for task, url in routes.items():
+        group = "web" if task in ("web.search", "web.fetch") else task
+        if not url or groups.setdefault(group, url) != url:
+            raise ValueError("Tasks for one worker must use one request queue")
+    queues = [*groups.values(), reply]
+    if bool(routes) != bool(reply) or len(set(queues)) != len(queues):
+        raise ValueError("Configure distinct worker queues and a shared result queue")
 
 
 class Settings(BaseModel):
@@ -10,6 +22,7 @@ class Settings(BaseModel):
     aws_region: str = "ap-northeast-2"
     jeff_requests_url: str = ""
     llm_requests_url: str = ""
+    search_requests_url: str = ""
     model_replies_url: str = ""
     llm_alias: str = Field(default="default", min_length=1)
     jeff_alias: str = Field(default="merchant-route", min_length=1)
@@ -22,6 +35,7 @@ class Settings(BaseModel):
     job_concurrency: int = Field(default=8, ge=1)
     job_user_limit: int = Field(default=16, ge=1)
     job_timeout: float = Field(default=120, gt=0)
+    user_answer_timeout: float = Field(default=300, gt=0)
     job_ttl: float = Field(default=3600, gt=0)
     job_capacity: int = Field(default=2048, ge=1)
     event_ttl: float = Field(default=1800, gt=0)
@@ -29,6 +43,15 @@ class Settings(BaseModel):
     plan_ttl: float = Field(default=86400, gt=0)
     plan_limit: int = Field(default=512, ge=1)
     chat_idle_seconds: float = Field(default=1800, gt=0)
+    chat_memory_path: str = "data/agent-memory.sqlite3"
+    memory_enabled: bool = True
+    memory_engine: str = "vector"
+    memory_recall_limit: int = Field(default=3, ge=1)
+    memory_recall_scope: Literal["user", "session"] = "user"
+    memory_max_per_user: int = Field(default=256, ge=1)
+    memory_max_total: int = Field(default=20000, ge=1)
+    chat_input_limit: int = Field(default=256, ge=1)
+    chat_input_chars: int = Field(default=32000, ge=1, le=32000)
     chat_plan_max_steps: int = Field(default=6, ge=1, le=128)
     chat_max_model_calls: int = Field(default=12, ge=1)
     chat_max_tool_calls: int = Field(default=12, ge=1)
@@ -42,11 +65,7 @@ class Settings(BaseModel):
 
     @model_validator(mode="after")
     def queues(self):
-        routes = list(self.routes.values())
-        if bool(routes) != bool(self.model_replies_url):
-            raise ValueError("Configure request and result queues together")
-        if len(set([*routes, self.model_replies_url])) != len(routes) + 1:
-            raise ValueError("Queue URLs must be distinct")
+        validate_queue_routes(self.routes, self.model_replies_url)
         if self.sqs_read_timeout <= self.sqs_wait_seconds:
             raise ValueError("SQS read timeout must exceed long polling duration")
         return self
@@ -54,7 +73,9 @@ class Settings(BaseModel):
     @property
     def routes(self):
         return {k: v for k, v in {"jeff.decide": self.jeff_requests_url,
-                                  "llm.chat": self.llm_requests_url}.items() if v}
+                                  "llm.chat": self.llm_requests_url,
+                                  "web.search": self.search_requests_url,
+                                  "web.fetch": self.search_requests_url}.items() if v}
 
     @classmethod
     def from_env(cls):

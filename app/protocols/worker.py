@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import math
+from ipaddress import ip_address
 from typing import Annotated, Literal, Self
+from urllib.parse import urlsplit
 
 from jsonschema import Draft202012Validator, SchemaError
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, TypeAdapter, field_validator, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, HttpUrl, JsonValue, TypeAdapter, field_validator, model_validator
 from pydantic_core import PydanticCustomError
 from referencing import Registry
 
@@ -172,7 +174,51 @@ class JeffRequest(Request):
     payload: JeffPayload
 
 
-REQUEST = TypeAdapter(Annotated[ChatRequest | JeffRequest, Field(discriminator="task")])
+def public_web_url(value: str) -> str:
+    # Syntax and literal destinations only. DNS and redirect checks belong at the connection.
+    if "\\" in value or any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in value):
+        raise ValueError("Invalid URL characters")
+    authority = urlsplit(value).netloc
+    if not authority or "@" in authority:
+        raise ValueError("Expected a host without credentials")
+    url = HttpUrl(value)
+    host = (url.host or "").strip("[]").rstrip(".").lower()
+    if host == "localhost" or host.endswith((".localhost", ".local", ".internal")):
+        raise ValueError("Expected a public host")
+    try:
+        address = ip_address(host)
+    except ValueError:
+        if "." not in host:
+            raise ValueError("Expected a public host") from None
+    else:
+        if not address.is_global or address.is_multicast:
+            raise ValueError("Expected a public address")
+    return value
+
+
+WebUrl = Annotated[str, Field(max_length=2048, pattern=r"^[Hh][Tt][Tt][Pp][Ss]?://"), AfterValidator(public_web_url)]
+
+
+class SearchPayload(Wire):
+    query: Annotated[str, Field(min_length=1, max_length=256, pattern=r"\S")]
+
+
+class FetchPayload(Wire):
+    url: WebUrl
+
+
+class SearchRequest(Request):
+    task: Literal["web.search"]
+    payload: SearchPayload
+
+
+class FetchRequest(Request):
+    task: Literal["web.fetch"]
+    payload: FetchPayload
+
+
+WorkerRequest = Annotated[ChatRequest | JeffRequest | SearchRequest | FetchRequest, Field(discriminator="task")]
+REQUEST = TypeAdapter(WorkerRequest)
 
 
 class WorkerError(Wire):
@@ -220,7 +266,32 @@ class JeffResult(Wire):
         min_length=2, json_schema_extra={"additionalProperties": False})
 
 
-def validate_result(request: ChatRequest | JeffRequest, raw: dict) -> dict:
+class SearchHit(Wire):
+    url: WebUrl
+    title: str | None = Field(default=None, max_length=512)
+    snippet: str | None = Field(default=None, max_length=4096)
+    source: str | None = Field(default=None, max_length=256)
+    published_at: str | None = Field(default=None, max_length=64)
+
+
+class SearchResult(Wire):
+    results: list[SearchHit] = Field(max_length=20)
+
+
+class FetchResult(Wire):
+    url: WebUrl
+    content: str = Field(min_length=1, pattern=r"\S", max_length=65536)
+    title: str | None = Field(default=None, max_length=512)
+    content_type: str | None = Field(default=None, max_length=128)
+    fetched_at: str | None = Field(default=None, max_length=64)
+    truncated: bool = False
+
+
+def validate_result(request: WorkerRequest, raw: dict) -> dict:
+    if isinstance(request, SearchRequest):
+        return SearchResult.model_validate(raw).model_dump(exclude_none=True)
+    if isinstance(request, FetchRequest):
+        return FetchResult.model_validate(raw).model_dump(exclude_none=True)
     if isinstance(request, JeffRequest):
         result = JeffResult.model_validate(raw)
         choices = {c.id for c in request.payload.choices}

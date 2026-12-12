@@ -4,6 +4,7 @@ from contextlib import suppress
 from app.agent.chat_manager import AgentManager, ManagerLimits
 from app.agent.plans import PlanStore
 from app.core.jobs import JobManager
+from app.core.jobs.store import TERMINAL
 from app.core.model_requests import RequestManager
 from app.core.model_requests.transport import create_sqs
 from app.core.settings import Settings
@@ -13,7 +14,11 @@ from app.services.coach_chat import (
     ChatModel, FINTRIS_CHAT_PROMPT, FINTRIS_PLANNER_PROMPT, finalize_chat_execution, summarize_chat_tools,
 )
 from app.services.handlers import Services
+from app.modules.memory.factory import create_memory
+from app.modules.memory.service import MemoryService
+from app.tools.ask_user import build_ask_user_tool
 from app.tools.fintris_chat import build_fintris_chat_tools
+from app.tools.web import build_web_tools
 
 
 class Runtime:
@@ -23,14 +28,11 @@ class Runtime:
         self.plans = PlanStore(settings)
         self.models = None
         self._maintenance = None
-        self.agents = AgentManager(tools=build_fintris_chat_tools(),
-                                   limits=ManagerLimits(idle_seconds=settings.chat_idle_seconds),
-                                   has_pending=self._chat_pending,
-                                   agent_factory=self._agent if settings.llm_requests_url else None,
-                                   result_processor=finalize_chat_execution)
+        self.agents: AgentManager | None = None
+        self.memory: MemoryService | None = None
 
     def _chat_pending(self, user_id):
-        return any(job.user == user_id and job.type == "coach.chat" and job.status in {"queued", "running"}
+        return any(job.user == user_id and job.type == "coach.chat" and job.status not in TERMINAL
                    for job in self.jobs.store.jobs.values())
 
     def _agent(self):
@@ -49,6 +51,17 @@ class Runtime:
             self.models = RequestManager(sqs, s.routes, s.model_replies_url, capacity=s.max_pending,
                                         timeout=s.model_timeout, wait_seconds=s.sqs_wait_seconds)
             self.models.start()
+        self.memory = create_memory(s, self.models.request if s.llm_requests_url else None)
+        if self.memory:
+            await self.memory.start()
+        extra_tools = [build_ask_user_tool(self.jobs.ask_user)]
+        if s.search_requests_url:
+            extra_tools.extend(build_web_tools(self.models.request))
+        self.agents = AgentManager(tools=build_fintris_chat_tools(extra_tools),
+                                   limits=ManagerLimits(idle_seconds=s.chat_idle_seconds),
+                                   has_pending=self._chat_pending,
+                                   agent_factory=self._agent if s.llm_requests_url else None,
+                                   result_processor=finalize_chat_execution, memory=self.memory)
         Services(self).register()
         await self.agents.start()
         self._maintenance = asyncio.create_task(self._prune(), name="store-retention")
@@ -61,7 +74,8 @@ class Runtime:
 
     async def close(self):
         await self.jobs.close()
-        await self.agents.aclose()
+        if self.agents:
+            await self.agents.aclose()
         if self._maintenance:
             self._maintenance.cancel()
             with suppress(asyncio.CancelledError):

@@ -9,7 +9,8 @@ from app.modules.classifier.categories import CATEGORIES
 from app.schemas.classify import CategoryOut, ClassifyRequest, InitialClassifyRequest
 from app.schemas.coach_chat import CoachChatRequest
 from app.schemas.coach_room import CoachRoomRequest
-from app.schemas.jobs import Accepted, EventPage, JobSnapshot, PlanStatus
+from app.schemas.messages import MessageGenerationRequest
+from app.schemas.jobs import Accepted, ChatAccepted, EventPage, JobSnapshot, PlanStatus, UserAnswer
 
 router = APIRouter(dependencies=[Depends(require_internal_token)])
 Idempotency = Annotated[str | None, Header(alias="Idempotency-Key", min_length=1, max_length=128)]
@@ -21,7 +22,7 @@ def submit(request, response, kind, body, key):
         raise HTTPException(422, detail="Invalid or inconsistent idempotency key")
     user, session = getattr(body, "user_id", None), getattr(body, "session_id", None)
     try:
-        job = request.app.state.runtime.jobs.submit(kind, body, user=user, session=session, key=key or body_key)
+        job, message = request.app.state.runtime.jobs.admit(kind, body, user=user, session=session, key=key or body_key)
     except AdmissionError as exc:
         raise HTTPException(exc.status, detail={"code": exc.code}) from None
     url = f"/internal/ai/jobs/{job.job_id}"
@@ -29,7 +30,10 @@ def submit(request, response, kind, body, key):
     if scope:
         url += "?" + urlencode(scope)
     response.headers.update({"Location": url, "Retry-After": "1"})
-    return Accepted(jobId=job.job_id, status=job.status, statusUrl=url, pollAfterSeconds=1)
+    fields = dict(jobId=job.job_id, status=job.status, statusUrl=url, pollAfterSeconds=1)
+    if message is not None:
+        return ChatAccepted(**fields, messageId=message.message_id, messageSeq=message.seq, appended=message.seq > 1)
+    return Accepted(**fields)
 
 
 @router.post("/internal/ai/coach/room", status_code=202)
@@ -38,8 +42,14 @@ async def room(body: CoachRoomRequest, request: Request, response: Response, key
 
 
 @router.post("/internal/ai/coach/chat", status_code=202)
-async def chat(body: CoachChatRequest, request: Request, response: Response, key: Idempotency = None) -> Accepted:
+async def chat(body: CoachChatRequest, request: Request, response: Response, key: Idempotency = None) -> ChatAccepted:
     return submit(request, response, "coach.chat", body, key)
+
+
+@router.post("/internal/ai/messages/generate", status_code=202)
+async def generate(body: MessageGenerationRequest, request: Request, response: Response,
+                   key: Idempotency = None) -> Accepted:
+    return submit(request, response, "messages.generate", body, key)
 
 
 @router.post("/internal/v1/classify", status_code=202)
@@ -66,7 +76,7 @@ def lookup(request, jid, user, session):
     return job
 
 
-@router.get("/internal/ai/jobs/{jobId}", response_model=JobSnapshot)
+@router.get("/internal/ai/jobs/{jobId}", response_model=JobSnapshot, response_model_exclude_unset=True)
 async def job(jobId: str, request: Request, userId: int | None = None, sessionId: str | None = None):
     return lookup(request, jobId, userId, sessionId).snapshot()
 
@@ -78,10 +88,21 @@ async def events(jobId: str, request: Request, userId: int | None = None, sessio
     return request.app.state.runtime.jobs.store.page(job, after, limit)
 
 
-@router.post("/internal/ai/jobs/{jobId}/cancel", response_model=JobSnapshot)
+@router.post("/internal/ai/jobs/{jobId}/cancel", response_model=JobSnapshot, response_model_exclude_unset=True)
 async def cancel(jobId: str, request: Request, userId: int | None = None, sessionId: str | None = None):
     job = lookup(request, jobId, userId, sessionId)
     await request.app.state.runtime.jobs.cancel(job)
+    return job.snapshot()
+
+
+@router.post("/internal/ai/jobs/{jobId}/answer", response_model=JobSnapshot, response_model_exclude_unset=True)
+async def answer(jobId: str, body: UserAnswer, request: Request, userId: int | None = None,
+                 sessionId: str | None = None):
+    job = lookup(request, jobId, userId, sessionId)
+    try:
+        request.app.state.runtime.jobs.answer(job, body.questionId, body.answer)
+    except AdmissionError as exc:
+        raise HTTPException(exc.status, detail={"code": exc.code}) from None
     return job.snapshot()
 
 

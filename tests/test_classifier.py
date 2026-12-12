@@ -267,10 +267,11 @@ async def test_longer_keyword_wins(classifier):
 
 
 async def test_canceled_keeps_category_but_not_spending(classifier):
-    # 취소는 BE가 is_canceled로 처리한다. AI는 카테고리만 그대로 붙인다
+    # 전액 취소는 사전 분류를 유지하되 소비와 사용자 질문에서 제외한다.
     r = await classifier.classify(tx("배달의민족", is_canceled=True))
     assert r.category_code == "DELIVERY_DINING"
-    assert r.excluded is False
+    assert r.excluded is True
+    assert not r.needs_question and r.question_type is None and r.question_options == []
 
 
 async def test_unknown_merchant_asks_question(classifier):

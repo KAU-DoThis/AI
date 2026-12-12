@@ -165,6 +165,66 @@
       "title": "Choice",
       "type": "object"
     },
+    "FetchPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "maxLength": 2048,
+          "pattern": "^[Hh][Tt][Tt][Pp][Ss]?://",
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "title": "FetchPayload",
+      "type": "object"
+    },
+    "FetchRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1,
+          "title": "Version",
+          "type": "integer"
+        },
+        "request_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "title": "Request Id",
+          "type": "string"
+        },
+        "reply_to": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Reply To",
+          "type": "string"
+        },
+        "expires_at": {
+          "exclusiveMinimum": 0,
+          "title": "Expires At",
+          "type": "integer"
+        },
+        "task": {
+          "const": "web.fetch",
+          "title": "Task",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/FetchPayload"
+        }
+      },
+      "required": [
+        "version",
+        "request_id",
+        "reply_to",
+        "expires_at",
+        "task",
+        "payload"
+      ],
+      "title": "FetchRequest",
+      "type": "object"
+    },
     "Format": {
       "additionalProperties": false,
       "properties": {
@@ -308,6 +368,67 @@
       "title": "Options",
       "type": "object"
     },
+    "SearchPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "maxLength": 256,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Query",
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "title": "SearchPayload",
+      "type": "object"
+    },
+    "SearchRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1,
+          "title": "Version",
+          "type": "integer"
+        },
+        "request_id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "title": "Request Id",
+          "type": "string"
+        },
+        "reply_to": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Reply To",
+          "type": "string"
+        },
+        "expires_at": {
+          "exclusiveMinimum": 0,
+          "title": "Expires At",
+          "type": "integer"
+        },
+        "task": {
+          "const": "web.search",
+          "title": "Task",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/SearchPayload"
+        }
+      },
+      "required": [
+        "version",
+        "request_id",
+        "reply_to",
+        "expires_at",
+        "task",
+        "payload"
+      ],
+      "title": "SearchRequest",
+      "type": "object"
+    },
     "TextMessage": {
       "additionalProperties": false,
       "properties": {
@@ -424,7 +545,9 @@
   "discriminator": {
     "mapping": {
       "jeff.decide": "#/$defs/JeffRequest",
-      "llm.chat": "#/$defs/ChatRequest"
+      "llm.chat": "#/$defs/ChatRequest",
+      "web.fetch": "#/$defs/FetchRequest",
+      "web.search": "#/$defs/SearchRequest"
     },
     "propertyName": "task"
   },
@@ -434,6 +557,12 @@
     },
     {
       "$ref": "#/$defs/JeffRequest"
+    },
+    {
+      "$ref": "#/$defs/SearchRequest"
+    },
+    {
+      "$ref": "#/$defs/FetchRequest"
     }
   ]
 }

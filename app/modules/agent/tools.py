@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import re
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable
 
 
@@ -36,6 +36,13 @@ class Tool:
     parameters: dict[str, Any]
     validate: Callable[[dict[str, Any]], dict[str, Any]]
     handler: Callable[[dict[str, Any], ToolContext], Awaitable[Any]]
+    reusable_across_inputs: bool | Callable[[Any], bool] = True
+
+    def can_reuse(self, output: dict[str, Any]) -> bool:
+        if not output["ok"]:
+            return False
+        policy = self.reusable_across_inputs
+        return policy(output["data"]) if callable(policy) else policy
 
 
 @dataclass(frozen=True)
@@ -44,6 +51,10 @@ class ToolExecution:
     name: str
     output: dict[str, Any]
     rejected: bool = False  # A deliberate outcome reported by the registered tool.
+    arguments: dict[str, Any] = field(default_factory=dict)
+    input_version: int = 0
+    call_id: str | None = None
+    reusable_across_inputs: bool = True
 
 
 class ToolRegistry:
@@ -83,7 +94,8 @@ class ToolExecutor:
         """Return isolated receipts for THIS turn only; callers cannot edit them."""
         return tuple(deepcopy(self._executions[since:]))
 
-    async def execute(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+    async def execute(self, name: str, arguments: dict[str, Any], *,
+                      input_version: int = 0, call_id: str | None = None) -> dict[str, Any]:
         rejected = False
         try:
             output = await self._execute(name, arguments)
@@ -94,7 +106,11 @@ class ToolExecutor:
             # asyncio cancellation is a BaseException and must propagate.
             output = {"ok": False, "error": "TOOL_FAILED"}
         # Keep an isolated copy before the agent sees or mutates the return value.
-        self._executions.append(ToolExecution(name, deepcopy(output), rejected))
+        tool = self._registry.get(name) if isinstance(name, str) else None
+        self._executions.append(ToolExecution(
+            name, deepcopy(output), rejected, deepcopy(arguments), input_version, call_id,
+            reusable_across_inputs=bool(tool and tool.can_reuse(output)),
+        ))
         return output
 
     async def _execute(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:

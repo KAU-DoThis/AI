@@ -14,10 +14,11 @@ from typing import Any, Literal
 
 from app.schemas.jobs import RequestKey
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from pydantic.alias_generators import to_camel
 
 from app.modules.classifier.categories import CategoryType
+from app.schemas.finance import merchant_label
 
 logger = logging.getLogger("fintris.ai.schema")
 
@@ -36,6 +37,7 @@ _CAMEL = ConfigDict(alias_generator=to_camel, validate_by_alias=True, validate_b
 
 class TransactionIn(BaseModel):
     model_config = ConfigDict(**_CAMEL, extra="ignore")
+    _safe_labels = field_validator("merchant_or_payee", "merchant_type")(merchant_label)
 
     transaction_id: int
     occurred_at: datetime
@@ -67,7 +69,8 @@ def _warn_input_gaps(rows: list[Any]) -> None:
     for row in rows:
         if not isinstance(row, dict):
             continue  # 형식 오류는 뒤의 검증이 422로 돌려준다
-        unknown.update(str(key)[:40] for key in row if key not in known)
+        safe_names = {"accountNumber", "cardNumber", "memo", "source", "approvalNumber"}
+        unknown.update(key if key in safe_names else "other" for key in row if key not in known)
         for name in _IMPORTANT_FIELDS:
             if name not in row and to_camel(name) not in row:
                 missing[to_camel(name)] += 1

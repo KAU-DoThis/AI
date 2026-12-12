@@ -58,7 +58,7 @@ def test_cancel_releases_user_lane_and_discards_late_turn(queue_api):
     client, sqs = queue_api
     cancelled = client.post(CHAT, json=dict(BODY, text="private cancelled text"))
     _, first = sqs.sent.get(timeout=1)
-    second = client.post(CHAT, json=dict(BODY, text="next"))
+    second = client.post(CHAT, json=dict(BODY, sessionId="next-room", text="next"))
     assert client.get(second.headers["Location"]).json()["status"] == "queued"
     other = client.post(CHAT, json=dict(BODY, userId=2, text="other user"))
     _, parallel = sqs.sent.get(timeout=1)
@@ -75,9 +75,13 @@ def test_cancel_releases_user_lane_and_discards_late_turn(queue_api):
     runtime = client.app.state.runtime
     assert not runtime.models.pending.items
     user = client.portal.call(runtime.agents.get_agent, 1)
-    assert len(user.rooms["room"]) == 1
+    assert not user.rooms["room"] and len(user.rooms["next-room"]) == 1
     user.last_activity -= 3600
-    assert client.portal.call(runtime.agents.cleanup_idle) == 1
+    retiring = client.portal.start_task_soon(runtime.agents.cleanup_idle)
+    summary = sqs.next_llm()
+    assert "private cancelled text" not in str(summary["payload"]["messages"])
+    sqs.reply(summary, result=chat_result(None, structured={"events": []}))
+    assert retiring.result(timeout=3) == 1
     assert not sqs.closed and not runtime.models._consumer_task.done()
 
 

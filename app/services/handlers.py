@@ -6,6 +6,7 @@ from app.schemas.classify import ClassifyResponse
 from app.services import classify
 from app.services.coach_chat import build_chat_response
 from app.services.coach_room import CoachRoomService
+from app.services.messages import MessageGenerationService
 
 
 class Services:
@@ -14,6 +15,7 @@ class Services:
         self.current_progress = ContextVar("service_progress")
         self.classifier = classify.build_classifier(runtime.settings, self.request)
         self.room = CoachRoomService(self.request, runtime.settings.llm_alias)
+        self.messages = MessageGenerationService(self.request, runtime.settings.llm_alias)
 
     async def request(self, task, payload, timeout=None):
         progress = self.current_progress.get()
@@ -53,6 +55,7 @@ class Services:
         jobs.register("classify", self.bind(self.classify))
         jobs.register("classify.initial", self.bind(self.initial))
         if self.runtime.settings.llm_requests_url:
+            jobs.register("messages.generate", self.bind(self.generate_message))
             jobs.register("coach.room", self.bind(self.enter_room))
             jobs.register("coach.chat", self.bind(self.chat), serialize_user=True)
 
@@ -62,9 +65,14 @@ class Services:
     async def initial(self, body, progress):
         return await classify.classify_initial(self.classifier, body.transactions)
 
+    async def generate_message(self, body, progress):
+        return await self.messages.generate(body)
+
     async def enter_room(self, body, progress):
         return await self.room.generate(body)
 
     async def chat(self, body, progress):
-        execution = await self.runtime.agents.chat(body, job_id=progress.ctx.job.job_id, progress=progress)
+        progress.private_plan = body.has_finance
+        job = progress.ctx.job
+        execution = await self.runtime.agents.chat(body, job_id=job.job_id, progress=progress, inbox=job.inbox)
         return build_chat_response(execution)

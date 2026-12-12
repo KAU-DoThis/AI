@@ -1,5 +1,6 @@
 """Host-owned user identity, session histories, and receive-only event inbox."""
 from __future__ import annotations
+import asyncio
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -26,10 +27,19 @@ class UserSession:
     inbox: deque[Any] = field(default_factory=deque)
     event_ids: set[str] = field(default_factory=set)
     rooms: dict[str, list[list[dict[str, Any]]]] = field(default_factory=dict)
+    # Completed dialogue since the last idle archive, independent of the model history window.
+    unarchived: dict[str, list[tuple[str, list[dict[str, str]]]]] = field(default_factory=dict)
     engine: Agent | None = None
     running: bool = False
+    archiving: bool = False
+    summary_task: asyncio.Task[bool] | None = None
     retiring: bool = False
     last_activity: float = field(default_factory=time.monotonic)
+
+    def mark_active(self) -> None:
+        self.last_activity = time.monotonic()
+        if self.summary_task is not None:
+            self.summary_task.cancel()
 
     def enqueue(self, event: Any) -> bool:
         if event.event_id in self.event_ids:

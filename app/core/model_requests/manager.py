@@ -10,7 +10,8 @@ from uuid import uuid4
 from pydantic import ValidationError
 
 from app.core.errors import ServiceError
-from app.protocols.worker import REQUEST, RESPONSE, ChatRequest, Failure, JeffRequest, validate_result
+from app.core.settings import validate_queue_routes
+from app.protocols.worker import REQUEST, RESPONSE, Failure, WorkerRequest, validate_result
 
 log = logging.getLogger(__name__)
 
@@ -26,12 +27,13 @@ class ModelTimeout(ModelError, TimeoutError):
 
 # Worker-provided messages are private. Only published codes go to the backend.
 WORKER_CODES = {"MODEL_UNAVAILABLE", "MODEL_TIMEOUT", "EXPIRED_REQUEST", "UNSUPPORTED_MODEL",
-                "UNSUPPORTED_TASK", "UNSUPPORTED_FEATURE", "INVALID_PAYLOAD", "INFERENCE_FAILED"}
+                "UNSUPPORTED_TASK", "UNSUPPORTED_FEATURE", "INVALID_PAYLOAD", "INFERENCE_FAILED",
+                "SEARCH_FAILED", "FETCH_FAILED", "PAGE_UNAVAILABLE", "URL_BLOCKED"}
 
 
 @dataclass
 class Pending:
-    request: ChatRequest | JeffRequest
+    request: WorkerRequest
     deadline: float
     future: asyncio.Future
 
@@ -113,9 +115,9 @@ class ResultConsumer:
 
 class RequestManager:
     def __init__(self, sqs, routes, reply_url, *, capacity=128, timeout=45, wait_seconds=10):
-        if (not routes or not all(routes.values()) or not reply_url
-                or len(set([*routes.values(), reply_url])) != len(routes) + 1):
-            raise ValueError("Distinct request and result queues are required")
+        if not routes:
+            raise ValueError("At least one worker queue is required")
+        validate_queue_routes(routes, reply_url)
         if capacity < 1 or not math.isfinite(timeout) or timeout <= 0 or not 1 <= wait_seconds <= 20:
             raise ValueError("Invalid model request limits")
         self.sqs, self.routes, self.reply_url = sqs, dict(routes), reply_url

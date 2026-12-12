@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 from time import monotonic
 from uuid import uuid4
 
+from .inbox import ChatInbox, ChatMessage
+
 
 def now():
     return datetime.now(timezone.utc).isoformat()
@@ -18,8 +20,8 @@ class Job:
     type: str
     user: int | None
     session: str | None
-    key: tuple | None
-    fingerprint: str
+    keys: set[tuple] = field(default_factory=set)
+    inbox: ChatInbox | None = None
     job_id: str = field(default_factory=lambda: str(uuid4()))
     status: str = "queued"
     created: str = field(default_factory=now)
@@ -32,6 +34,7 @@ class Job:
     details: dict | None = None
     message: str | None = None
     plan: dict | None = None  # Public projection at the last transition of this job.
+    interaction: dict | None = None  # Only the question that still accepts an answer.
     result: dict | None = None
     error: dict | None = None
     stop_reason: tuple[str, dict | None] | None = None
@@ -39,11 +42,20 @@ class Job:
     events: deque = field(default_factory=deque)
 
     def snapshot(self):
+        inputs = (dict(acceptedInputSeq=self.inbox.version, appliedInputSeq=self.inbox.applied)
+                  if self.inbox is not None else {})
         return deepcopy(dict(jobId=self.job_id, type=self.type, status=self.status, activity=self.activity,
                     progress=self.progress, details=self.details, message=self.message, plan=self.plan,
-                    result=self.result, error=self.error,
+                    interaction=self.interaction, result=self.result, error=self.error,
                     createdAt=self.created, startedAt=self.started, updatedAt=self.updated,
-                    endedAt=self.ended, lastEventSeq=self.seq))
+                    endedAt=self.ended, lastEventSeq=self.seq, **inputs))
+
+
+@dataclass(frozen=True)
+class RequestReceipt:
+    job_id: str
+    fingerprint: str
+    message: ChatMessage | None
 
 
 class JobStore:
@@ -51,7 +63,7 @@ class JobStore:
     def __init__(self, settings):
         self.settings = settings
         self.jobs: dict[str, Job] = {}
-        self.keys: dict[tuple, str] = {}
+        self.keys: dict[tuple, RequestReceipt] = {}
 
     def record(self, job, kind, data):
         job.updated = now()
@@ -77,7 +89,7 @@ class JobStore:
         for job in list(self.jobs.values()):
             if job.finished_clock is not None and job.finished_clock <= cutoff:
                 self.jobs.pop(job.job_id)
-                if job.key:
-                    self.keys.pop(job.key, None)
+                for key in job.keys:
+                    self.keys.pop(key, None)
             else:
                 self._trim(job)

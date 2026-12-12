@@ -24,15 +24,16 @@ def client(monkeypatch):
         yield c
 
 @pytest.fixture
-def queue_api(monkeypatch, request):
+def queue_api(monkeypatch, request, tmp_path):
     from app.main import create_app
     from app.core.settings import Settings
     from tests.fakes import FakeSQS
 
     monkeypatch.setenv("FINTRIS_INTERNAL_TOKEN", TEST_TOKEN)
     sqs = FakeSQS()
+    options = {"chat_memory_path": str(tmp_path / "agent-memory.sqlite3"), **getattr(request, "param", {})}
     settings = Settings(jeff_requests_url="jeff", llm_requests_url="llm", model_replies_url="agent-replies",
-                        **getattr(request, "param", {}))
+                        **options)
     app = create_app(settings, lambda _: sqs)
     with TestClient(app, headers={"X-Internal-Token": TEST_TOKEN}) as client:
         yield client, sqs

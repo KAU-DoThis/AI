@@ -2,9 +2,10 @@
 from typing import Annotated
 
 from app.schemas.jobs import RequestKey
+from app.schemas.finance import FinanceFields, SavingGoalProposal
 
 from pydantic import (
-    BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator,
+    BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_serializer, model_validator,
 )
 
 # Use the exact same financial DTOs as /room. In particular, waitingFundId
@@ -20,20 +21,35 @@ ChatText = Annotated[
 ]
 
 
-class CoachChatRequest(BaseModel):
+class Mood(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid", allow_inf_nan=False)
+    type: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)]
+    intensity: float | None = Field(default=None, ge=0, le=1)
+
+
+class Moodlet(Mood):
+    description: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=256)] | None = None
+
+
+class CoachChatRequest(FinanceFields):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     user_id: int = Field(alias="userId", strict=True, gt=0)
     # The backend owns sessionId. Validate it but never trim/rewrite it.
     session_id: str = Field(alias="sessionId", strict=True, min_length=1)
     text: ChatText
-    # Optional extension. Missing IDs create new work; not synthetic deduplication.
+    # Without a key every submission is a distinct input, including follow-ups.
     request_id: RequestKey | None = Field(default=None, alias="requestId")
     # None means unknown; [] means the backend confirms an empty collection.
     blocks: list[BlockContext] | None = Field(default=None, max_length=128)
     waiting_funds: list[WaitingFundContext] | None = Field(
         default=None, alias="waitingFunds", max_length=128
     )
+    mood: Mood | None = None
+    moodlets: list[Moodlet] | None = Field(default=None, max_length=8)
+
+    def model_context(self) -> dict:
+        return self.model_dump(include={"mood", "moodlets"}, exclude_none=True)
 
     @field_validator("session_id", "request_id")
     @classmethod
@@ -44,6 +60,7 @@ class CoachChatRequest(BaseModel):
 
     def snapshot(self) -> dict:
         return {
+            "finance": self.finance_snapshot(),
             "blocks": None if self.blocks is None else [
                 block.model_dump(by_alias=True, exclude_none=True) for block in self.blocks
             ],
@@ -74,3 +91,18 @@ class CoachChatResponse(BaseModel):
 
     text: Annotated[str, StringConstraints(strict=True, min_length=1)]
     transfer: TransferProposal | None = None
+    saving_goal_proposal: SavingGoalProposal | None = Field(None, alias="savingGoalProposal")
+
+    @model_validator(mode="after")
+    def single_proposal(self):
+        if self.transfer and self.saving_goal_proposal:
+            raise ValueError("Only one action can be proposed")
+        return self
+
+    @model_serializer(mode="wrap")
+    def compatibility(self, handler):
+        data = handler(self)
+        if self.saving_goal_proposal is None:
+            data.pop("savingGoalProposal", None)
+            data.pop("saving_goal_proposal", None)
+        return data
