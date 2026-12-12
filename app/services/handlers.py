@@ -4,6 +4,7 @@ from contextvars import ContextVar
 from app.agent.progress import Progress
 from app.schemas.classify import ClassifyResponse
 from app.services import classify
+from app.services.allocation import AllocationProposalService
 from app.services.coach_chat import build_chat_response
 from app.services.coach_room import CoachRoomService
 from app.services.messages import MessageGenerationService
@@ -16,6 +17,7 @@ class Services:
         self.classifier = classify.build_classifier(runtime.settings, self.request)
         self.room = CoachRoomService(self.request, runtime.settings.llm_alias)
         self.messages = MessageGenerationService(self.request, runtime.settings.llm_alias)
+        self.allocation = AllocationProposalService(self.request, runtime.settings.llm_alias)
 
     async def request(self, task, payload, timeout=None):
         progress = self.current_progress.get()
@@ -56,6 +58,7 @@ class Services:
         jobs.register("classify.initial", self.bind(self.initial))
         if self.runtime.settings.llm_requests_url:
             jobs.register("messages.generate", self.bind(self.generate_message))
+            jobs.register("waiting_fund.allocation", self.bind(self.propose_allocation))
             jobs.register("coach.room", self.bind(self.enter_room))
             jobs.register("coach.chat", self.bind(self.chat), serialize_user=True)
 
@@ -67,6 +70,9 @@ class Services:
 
     async def generate_message(self, body, progress):
         return await self.messages.generate(body)
+
+    async def propose_allocation(self, body, progress):
+        return await self.allocation.generate(body)
 
     async def enter_room(self, body, progress):
         return await self.room.generate(body)

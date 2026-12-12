@@ -2,6 +2,8 @@
 
 2026-12-12 KST · 로컬 AI 서버 · [백엔드 연동 명세](BACKEND_AI_FINAL_HANDOFF.ko.md) · [앱 표시 가이드](FRONTEND_AI_ACTIONS.ko.md)
 
+**나눌 돈 AI 제안**은 [백엔드 팀 전달용 가이드](WAITING_FUND_ALLOCATION.ko.md)와 11절에 정리했다. 1~10절의 구현 범위와 테스트 수치는 이전 금융 에이전트 작업 기준이다.
+
 ## 1. 결과와 검증 범위
 
 채팅 Job에서 사용자별 금융 자료를 조회·분석하고, 확인이 필요한 절약 목표 한 건을 제안할 수 있다. 거래 분류는 전액 취소 거래의 질문과 모델 호출을 차단한다. 거래 맥락 질문은 Spring이 필요하다고 판단한 거래 한 건에 대해 별도 Job으로 문장을 생성한다.
@@ -38,6 +40,9 @@ flowchart TD
     C --> L[거래 분류와 초기 반복지출]
     C --> M[독립 문장 생성]
     C --> N[방 입장]
+    C --> T[나눌 돈 배분 제안]
+    T -->|배분 가능| P
+    T --> R
     F --> P[RequestManager와 PendingManager]
     G --> P
     L --> P
@@ -155,3 +160,22 @@ ToolRegistry에 기본 10개와 선택적 웹 도구 2개를 등록한다. Plann
 2. 미병합 PR의 기준 기간·횟수 목표·후보 필드·질문 저장·알림 생성 시점을 확정한다. SELF_TRANSFER 답변을 추가하려면 소비 제외와 블록 재반영을 함께 설계한다. 현재는 카테고리 전체만 추적한다.
 3. 실제 모델의 도구 선택 정확도, 질문 표현 검증 통과율, 100건 순차 모델 호출의 시간과 대량 동시 Job 메모리를 스테이징에서 측정한다. 보수적인 한국어 검증은 자연스러운 다른 표현도 거절할 수 있다. 모델의 모든 자유 문장과 분류 정확도를 보증하지 않는다.
 4. 문장 유형 확장, MindMap, 별도 금융 원장·역호출, 사용자 답변 학습, 실제 금융 변경·푸시 발송은 구현하지 않았다. 새 Worker·환경 변수·DB 마이그레이션은 요구하지 않는다. 백엔드·앱 중계 계약과 실서비스 배포는 별도 작업이다.
+
+## 11. 나눌 돈 배분 제안
+
+AI 서버 `7cbcda7`에서 시작했다. `POST /internal/ai/waiting-funds/allocation/propose`는 사용자 단위의 `waiting_fund.allocation` Job이다. 202로 접수하고 `statusUrl`을 폴링한다. [전체 계약](BACKEND_AI_FINAL_HANDOFF.ko.md#8-나눌-돈-배분-제안)에 요청 필드, 응답 검증과 실패 처리, 확정 흐름을 정리했다.
+
+### Spring dev에서 확인한 처리 범위
+
+- [WaitingFundController](https://github.com/KAU-DoThis/Back_end/blob/7b61c39c7424da28c7b2677e74cf99bc8f32f199/src/main/java/com/dothis/fintris/waitingfund/controller/WaitingFundController.java)와 [WaitingFundAllocationService](https://github.com/KAU-DoThis/Back_end/blob/7b61c39c7424da28c7b2677e74cf99bc8f32f199/src/main/java/com/dothis/fintris/waitingfund/service/WaitingFundAllocationService.java)에서 배분 확정 경로와 잔액 처리, 버전 검증을 확인했다. Spring이 승인 후 최신 자료로 재검증하고 저장한다. AI는 `WaitingFundResponse.amount`를 기준으로 추천한다.
+- [BlockSimulationService](https://github.com/KAU-DoThis/Back_end/blob/7b61c39c7424da28c7b2677e74cf99bc8f32f199/src/main/java/com/dothis/fintris/block/simulation/BlockSimulationService.java)는 소유권, 삭제 여부와 이동 후 잔액을 확인한다. 받는 블록의 `capacity`나 `targetAmount`는 강제 상한이 아니다. Spring이 `BlockResponse`에 배분 가능 여부를 추가하고 실제 한도가 있으면 금액도 준다.
+- [BlockCalculator](https://github.com/KAU-DoThis/Back_end/blob/7b61c39c7424da28c7b2677e74cf99bc8f32f199/src/main/java/com/dothis/fintris/block/service/BlockCalculator.java)는 납부일이 없는 달에 말일을 쓰고 오늘이 납부일이면 오늘을 포함한다. [BlockStatusJudge](https://github.com/KAU-DoThis/Back_end/blob/7b61c39c7424da28c7b2677e74cf99bc8f32f199/src/main/java/com/dothis/fintris/block/service/BlockStatusJudge.java)의 고정지출 판정은 이번 달 부분 납부를 반영한다. 미리보기의 고정지출 부족액은 납부액과 잔액만 비교하므로 다를 수 있다. 전달된 `shortfallAmount`를 우선 참고하도록 했다.
+- [ImpactCalculator](https://github.com/KAU-DoThis/Back_end/blob/7b61c39c7424da28c7b2677e74cf99bc8f32f199/src/main/java/com/dothis/fintris/block/simulation/ImpactCalculator.java)는 목표까지 남은 금액에 30을 곱하고 월 확보 목표로 나눠 올림한 일수를 오늘에 더한다. 이미 채웠으면 오늘, 남은 돈이 있는데 유효한 월 목표가 없으면 예상일이 없다. AI는 날짜나 달성 여부를 확정하지 않는다.
+
+### 구현과 검증
+
+`app/schemas/allocation.py`는 기존 방 입장 DTO를 배분 전용으로 확장한다. `app/api/v1/jobs.py`와 `app/services/handlers.py`가 엔드포인트와 서비스를 등록한다. `app/services/allocation.py`는 잔액이나 대상이 없으면 빈 결과를 반환한다. 그 외에는 기존 Worker에 한 번 요청한다. 모델이 금액을 정하고 입력에서 근거를 찾을 수 있는 한국어 문장 중 추천 이유를 선택한다. 서버가 양수 배분 행과 이유를 대조하고 합계와 잔액을 계산한다. 별도 큐, 채팅 세션, 기억 읽기·쓰기, Spring 역호출, 금융 DB 접근은 없다.
+
+기존 **656 passed, 1 skipped**에서 `tests/test_allocation.py`의 65개를 추가해 **721 passed, 1 skipped**를 확인했다. Windows에서 Unix 권한 검사 한 건을 기존과 같이 건너뛰었다. 두 문서의 JSON을 FakeSQS로 검증했으며 인증·멱등·취소·상한·잘못된 모델 출력·사용자 격리·채팅과 기억 보존을 포함한다.
+
+운영 AWS와 실제 금융 자료는 사용하지 않았다. Spring과 앱의 연동, 실제 모델의 추천 품질과 지연 시간은 별도 검증이 필요하다. 소유자 ID가 없는 기존 DTO에서는 AI가 원장의 소유권을 독립적으로 확인할 수 없으므로 Spring의 사용자별 조회와 승인 시 재검증이 필수다.

@@ -29,6 +29,10 @@
 
 **messages.generate**는 Services에서 독립 Job으로 등록한다. 분류가 반환한 질문 유형·선택지가 일치하는지 확인한 뒤 MessageGenerationService가 구조화된 질문을 한 번 요청한다. 서버에서 용도와 문구를 검사하고 표시용 금액을 조합한다. 채팅 엔진·대화 저장·답변 대기 없이 끝난다. 전액 취소 분류는 로컬 매칭을 보존하면서 모델·질문·반복 탐지에서 제외한다.
 
+**waiting_fund.allocation**은 사용자 범위의 독립 Job이다. `AllocationProposalService`가 이번 나눌 돈과 블록 정보만 사용한다. 대상이나 잔액이 없으면 빈 제안으로 종료한다. 그 외에는 공용 RequestManager와 기존 `llm.chat` 큐로 구조화 출력을 한 번 요청한다. 채팅 에이전트·Planner·도구 호출·기억 읽기와 쓰기를 거치지 않는다.
+
+모델은 배분 금액을 결정하고 현재 스냅샷으로 설명할 수 있는 추천 이유를 고른다. Worker 계약 검증 후 서비스가 ID·허용 여부·중복·금액·상한·추천 이유를 대조하고 합계와 잔액을 계산한다. 실패 시 자동 재시도나 대체 배분은 없다. [배분 제안 결과](integration/WAITING_FUND_ALLOCATION.ko.md)는 공통 Job 보관 정책을 따르며 Spring이 시뮬레이션과 최종 승인을 처리한다.
+
 ## 금융 스냅샷과 행동 제안
 
 CoachChatRequest는 백엔드의 중첩 카테고리와 더치페이 본인 부담액만 선별한다. transactions·categories·savingGoals·savingSuggestions는 변경 불가 DTO의 튜플로 만들며 transactionCoverage와 KST 날짜를 함께 보관한다. 도구별 복사는 이 묶음을 공유하고 가변 블록·대기금·실행 기록은 격리한다. 채팅 원장 테이블이나 Spring HTTP 클라이언트는 없다.

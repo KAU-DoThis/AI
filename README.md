@@ -1,6 +1,6 @@
 # Fintris AI 서버
 
-Spring이 초불이 room/chat, 거래 분류 또는 거래 맥락 질문 생성을 요청하면 서버가 Job을 접수합니다. 백엔드는 접수 응답의 `Location`을 폴링해 활동과 최종 결과를 읽습니다. 모델 호출은 Jeff 또는 LLM 큐로, 선택적 웹 검색과 페이지 수집은 Web Worker 큐로 보냅니다. 결과 소비자 하나가 모든 응답을 원래 요청에 연결합니다.
+Spring이 초불이 room/chat, 거래 분류, 거래 맥락 질문 생성 또는 [나눌 돈 배분 제안](docs/integration/WAITING_FUND_ALLOCATION.ko.md)을 요청하면 서버가 Job을 접수합니다. 백엔드는 접수 응답의 `Location`을 폴링해 활동과 최종 결과를 읽습니다. 모델 호출은 Jeff 또는 LLM 큐로, 선택적 웹 검색과 페이지 수집은 Web Worker 큐로 보냅니다. 결과 소비자 하나가 모든 응답을 원래 요청에 연결합니다.
 
 ## 로컬 실행
 
@@ -18,7 +18,7 @@ Copy-Item .env.example .env -NoClobber
 
 | 설정 | 용도 |
 |---|---|
-| `LLM_REQUESTS_URL` | room, chat, 분류 및 거래 맥락 질문 문장 생성용 LLM 요청 |
+| `LLM_REQUESTS_URL` | room, chat, 분류, 거래 맥락 질문 생성, 나눌 돈 배분 제안용 LLM 요청 |
 | `JEFF_REQUESTS_URL` | 미분류 거래의 Jeff 라우팅 판단 |
 | `SEARCH_REQUESTS_URL` | 선택적 채팅 도구 web_search와 web_fetch의 공용 요청 큐 |
 | `MODEL_REPLIES_URL` | 이 런타임이 독점하는 공용 결과 큐 |
@@ -28,7 +28,7 @@ Copy-Item .env.example .env -NoClobber
 | `CHAT_IDLE_SECONDS` | 사용자 에이전트가 마지막으로 활동한 뒤 유휴 정리 대상이 될 때까지의 시간. 기본 1,800초 |
 | `CHAT_MEMORY_PATH` | 유휴 정리 때 추출한 사건 요약을 저장할 SQLite 파일. 로컬 기본값은 `data/agent-memory.sqlite3`, Docker 기본값은 `/var/lib/fintris/agent-memory.sqlite3`이다. 빈 값으로 지정하면 기억 저장과 검색을 끈다. |
 
-실제 연동에는 같은 리전의 서로 다른 Standard 큐, AWS 기본 자격증명 체인 및 v1 Worker가 필요합니다. 큐 URL을 모두 비우면 규칙·사전·반복지출 분석을 사용할 수 있습니다. room/chat 및 messages/generate 접수에는 LLM 요청 큐와 결과 큐가 필요합니다. 웹 도구를 사용하려면 Web Worker를 준비하고 검색 요청 큐를 추가합니다. 큐와 보관 한도, 타임아웃 기본값은 [.env.example](.env.example)에 있습니다.
+실제 연동에는 같은 리전의 서로 다른 Standard 큐, AWS 기본 자격증명 체인 및 v1 Worker가 필요합니다. 큐 URL을 모두 비우면 규칙·사전·반복지출 분석을 사용할 수 있습니다. room/chat, messages/generate 및 나눌 돈 배분 제안 접수에는 LLM 요청 큐와 결과 큐가 필요합니다. 웹 도구를 사용하려면 Web Worker를 준비하고 검색 요청 큐를 추가합니다. 큐와 보관 한도, 타임아웃 기본값은 [.env.example](.env.example)에 있습니다.
 
 ## 실행 범위
 

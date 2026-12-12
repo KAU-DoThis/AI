@@ -2,12 +2,14 @@
 
 2026-12-12 KST · 로컬 AI 서버 구현 기준 · 예시는 모두 가상 데이터
 
+나눌 돈 화면을 연결할 때는 [AI 제안 요청과 응답 예시](WAITING_FUND_ALLOCATION.ko.md)와 아래 8절을 참고한다.
+
 **가장 먼저 Spring의 동기 응답 파싱을 교체한다.** 확인한 [Back_end dev](https://github.com/KAU-DoThis/Back_end/tree/7b61c39c7424da28c7b2677e74cf99bc8f32f199)의 CoachAiClient는 응답 최상위에서 text와 transfer를 한 번에 읽는다. 현재 AI 서버의 채팅 POST는 이미 202 접수증을 준다. 사용자에게 보여 줄 데이터는 폴링이 끝난 뒤 `result`에 있다. 이 문서는 구현된 AI 계약과 Spring에서 연결할 부분을 설명한다. 실제 배포 환경의 연결 여부는 확인하지 않았다.
 
 ## 1. 통신과 설정
 
 - Spring은 설정한 내부 AI 서버 주소에만 요청한다. 앱에 내부 URL이나 토큰을 노출하지 않는다. 서버 간 통신을 보호하고 사용자·세션·거래·블록 소유권은 Spring이 먼저 검증한다. 모든 내부 API에 `X-Internal-Token` 헤더로 AI의 `FINTRIS_INTERNAL_TOKEN`과 같은 값을 보낸다. JSON 본문은 UTF-8 `application/json`이다. `GET /health`만 업무 API 중 토큰 없이 조회한다.
-- AI는 `FINTRIS_INTERNAL_TOKEN`이 없으면 기동하지 않는다. 채팅·입장·문장 생성은 `LLM_REQUESTS_URL`과 `MODEL_REPLIES_URL`이 필요하다. `LLM_ALIAS` 기본값은 `default`다. 분류의 선택적 `JEFF_REQUESTS_URL`, `JEFF_ALIAS` 기본 `merchant-route`, 웹 도구의 선택적 `SEARCH_REQUESTS_URL`도 확인한다. 이전 직접 모델 호출용 `LLM_PROVIDER` 설정만으로는 동작하지 않는다.
+- AI는 `FINTRIS_INTERNAL_TOKEN`이 없으면 기동하지 않는다. 채팅·입장·문장 생성·배분 제안은 `LLM_REQUESTS_URL`과 `MODEL_REPLIES_URL`이 필요하다. `LLM_ALIAS` 기본값은 `default`다. 분류의 선택적 `JEFF_REQUESTS_URL`, `JEFF_ALIAS` 기본 `merchant-route`, 웹 도구의 선택적 `SEARCH_REQUESTS_URL`도 확인한다. 이전 직접 모델 호출용 `LLM_PROVIDER` 설정만으로는 동작하지 않는다.
 - 큐는 같은 리전의 서로 다른 Standard 요청 큐와 이 인스턴스 전용 공용 결과 큐다. `AWS_REGION` 기본 `ap-northeast-2`, AWS 기본 자격증명 체인과 Worker v1이 필요하다. Spring은 SQS를 직접 사용하지 않는다. 모델 큐가 모두 없으면 분류는 규칙·사전으로 가능하다.
 - 단일 프로세스·단일 인스턴스에서 운용한다. 재시작하면 Job·멱등 키·계획·세션 내역이 사라진다. 유휴 대화 요약만 별도 SQLite에 남을 수 있다. `MEMORY_ENABLED` 기본 true, `CHAT_MEMORY_PATH` 기본 `data/agent-memory.sqlite3`, `MEMORY_RECALL_SCOPE` 기본 user, session으로 방별 제한 가능. AI 원장 DB나 백엔드 역호출은 없다.
 
@@ -18,6 +20,7 @@
 | POST /internal/ai/coach/room | coach.room | userId + sessionId | greeting, suggestions |
 | POST /internal/ai/coach/chat | coach.chat | userId + sessionId | text, transfer, 선택적 savingGoalProposal |
 | POST /internal/ai/messages/generate | messages.generate | userId만 | title, text |
+| POST /internal/ai/waiting-funds/allocation/propose | waiting_fund.allocation | userId만 | waitingFundId, allocations, allocatedAmount, remainingAmount, text |
 | POST /internal/v1/classify | classify | 제공했다면 userId만 | results |
 | POST /internal/v1/classify/initial | classify.initial | 제공했다면 userId만 | results, recurring |
 
@@ -319,3 +322,50 @@ recurring 각 항목은 proposalKey 문자열, type FIXED, name 문자열, categ
 - Spring에서 기존 즉시 응답 DTO를 접수증과 서비스별 결과 DTO로 분리한다. 저장할 키는 사용자·세션, 원본 요청의 업무 키, jobId, 채팅 messageId와 순번, 질문 ID, 제안 처리 상태다. UI에는 Spring이 소유권을 확인한 결과만 제공한다. 앱에 전달할 중계 경로·카드 저장 방식은 미합의다.
 - [후보 PR 97](https://github.com/KAU-DoThis/Back_end/pull/97), [질문 PR 96](https://github.com/KAU-DoThis/Back_end/pull/96), [알림 PR 98](https://github.com/KAU-DoThis/Back_end/pull/98)은 확인 시점 개발 계약이다. 병합 시 enum과 DTO를 다시 대조한다. 후보 목록 조회가 저장을 유발할 수 있어 채팅마다 재계산할지는 Spring에서 결정한다. 질문 문구를 조회 시 조합하는 기존 경로에는 생성 문장을 보관하고 재사용할 정책이 필요하다.
 - 사전 통합 검증에는 가상 사용자로 202→완료, 같은 키 재시도, 질문 응답, 후속 수정, 취소, 범위 누락, 목표 중복과 템플릿 대체를 포함한다. 실서비스 큐·푸시·원장 쓰기는 이번 로컬 검증 범위 밖이다.
+
+## 8. 나눌 돈 배분 제안
+
+Spring이 인증한 사용자의 나눌 돈 **한 건**과 전체 블록을 `POST /internal/ai/waiting-funds/allocation/propose`로 보낸다. Job type은 `waiting_fund.allocation`이다. 모든 호출에 `X-Internal-Token`이 필요하다. [복사해서 쓸 요청·접수·조회 예시](WAITING_FUND_ALLOCATION.ko.md)
+
+### 요청 필드
+
+ID는 양의 정수, 잔액과 금액은 0 이상인 정수 원이다. 모두 Java long 범위다. 날짜는 KST 기준 `YYYY-MM-DD`다. 선택 필드는 null로 보낼 수 있다. 최상위에는 아래 네 키만 사용한다. 블록과 나눌 돈은 기존 조회 DTO에서 필요한 필드를 추려 보낸다.
+
+| 경로 | 필수 | 값과 출처 |
+|---|---|---|
+| `userId` | 예 | 인증한 사용자의 ID. `sessionId`는 보내지 않는다. |
+| `requestId` | 선택 | 논리 요청별 1~128자, 공백만 사용 불가. 2절의 `Idempotency-Key`와 같은 규칙 |
+| `waitingFund` | 예 | [WaitingFundResponse](https://github.com/KAU-DoThis/Back_end/blob/7b61c39c7424da28c7b2677e74cf99bc8f32f199/src/main/java/com/dothis/fintris/waitingfund/dto/WaitingFundResponse.java)의 `waitingFundId`와 **현재 잔액** `amount` 필수. `originalAmount`는 사용하지 않는다. `label`은 선택 문자열 1~255자 |
+| `blocks` | 예 | [BlockResponse](https://github.com/KAU-DoThis/Back_end/blob/7b61c39c7424da28c7b2677e74cf99bc8f32f199/src/main/java/com/dothis/fintris/block/dto/BlockResponse.java) 기반 배열 0~256개. 중복 ID 금지. 각 블록에 아래 배분 조건을 추가한다. |
+| `blocks[].blockId`, `name`, `type`, `balance` | 예 | ID, 이름 1~255자, SPENDING·GOAL·FIXED 중 하나, 현재 잔액 |
+| `blocks[].allocationAllowed` | 예 | Spring이 결정한 boolean. 배분 불가 블록은 false로 전달한다. |
+| `blocks[].maxAllocatableAmount` | 선택 | 이번에 **추가로** 넣을 수 있는 상한. 0이면 제외, 생략·null이면 별도 상한 없음 |
+| `blocks[].status`, `isDefault` | 선택 | SAFE·CAUTION·DANGER 중 하나, 기본 생활비 블록 여부 boolean |
+| `blocks[].capacity`, `targetAmount`, `dueDate` | 선택 | 표시 기준 금액, 목표액, 사용 기간 종료일 또는 목표 기한. 금액 두 값은 배분 상한으로 쓰지 않는다. |
+| `blocks[].rule` | 선택 | 객체. `monthlyAmount` 월 배분액, `monthlyTarget` 월 확보 목표, `payAmount` 납부액, `payDay` 매월 납부일(정수 1~31) 모두 선택 |
+| `blocks[].dDay`, `nextPayDate`, `shortfallAmount` | 선택 | 목표·납부일까지 남은 정수 일수, 다음 납부일, Spring이 계산한 현재 부족액. 일부 납부가 있으면 이를 반영한다. 부족액은 참고값이다. |
+| `waitingFund.userId`, `blocks[].userId` | 선택 | 포함할 경우 최상위 사용자와 같아야 한다. 원본 DTO에 소유자가 없으므로 Spring이 반드시 사전에 해당 사용자의 자료만 조회한다. |
+
+이름과 라벨은 앞뒤 공백을 제거하고 제어 문자를 거부한다. 기존 `waitingFund.description`과 `blocks[].statusLabel`은 문자열 또는 null로 받을 수 있으나 모델에 넣지 않는다. 계좌·거래 식별자, 납부 상대방, 원장 메모는 보내지 않는다. 블록 버전은 Spring에서 관리한다.
+
+### 응답과 검증
+
+HTTP 202의 `jobId`, `status`, `statusUrl`, `pollAfterSeconds`를 사용한다. `GET /internal/ai/jobs/{jobId}?userId=123`은 2절의 공통 Job 스냅샷이다. `queued`·`running`이면 계속 조회한다. 채팅 질문·계획은 없다. 취소는 `POST /internal/ai/jobs/{jobId}/cancel?userId=123`이다.
+
+| completed.result 필드 | 값 |
+|---|---|
+| `waitingFundId` | 요청한 나눌 돈 ID |
+| `allocations` | 배열. 각 객체는 `blockId`와 양의 정수 원 `amount`만 포함한다. 같은 ID는 한 번만 나온다. |
+| `allocatedAmount` | 서버가 검증한 추천액의 합계 |
+| `remainingAmount` | 요청 시점의 `amount - allocatedAmount`. 양수이면 미배분액으로 표시한다. |
+| `text` | 추천 이유 또는 빈 결과 안내 문자열 1~160자. 금액은 배열에서만 읽는다. |
+
+잔액이 0이거나 배분 가능한 블록이 없으면 모델 호출 없이 `completed`, 빈 배열, 합계 0, 기존 잔액을 반환한다. 그 외에는 전액 배분을 우선하되 일부만 제안할 수 있다. 서버는 요청에 없는 ID, 금지·중복 블록, 상한·잔액 초과, 정수가 아닌 금액, 음수, 근거 없는 이유를 거부한다. 0원 행은 제외하며 유효한 양수 행이 하나도 없으면 실패한다. 모델이 제공한 합계나 잔액은 허용하지 않는다.
+
+잘못된 요청은 422, 멱등 키 충돌은 409, LLM 미설정은 503이다. 접수 후 `INVALID_MODEL_RESULT`, `MODEL_TIMEOUT`, `MODEL_SEND_FAILED`, Worker 오류 등은 `failed`와 `result=null`로 끝난다. `cancelled`도 결과가 없다. 실패·취소 시 폴링을 멈추고 직접 배분을 유지한다. 기존 키 재전송과 새 제안 요청은 2절을 따른다.
+
+### Spring 미리보기와 확정
+
+1. 선택 중인 나눌 돈과 요청이 일치할 때만 추천 금액을 채운다. 빈 제안은 미리보기·확정 요청으로 넘기지 않는다.
+2. 입력값이 달라질 때마다 `POST /api/v1/blocks/simulate`의 `changes[]`에 `fromWaitingFundId=waitingFundId`, `toBlockId=blockId`, `amount`를 매핑한다. `fromBlockId`는 생략한다. 목표 달성 예상일과 고정지출 영향은 Spring의 `items`를 쓴다. `blocked`면 확정을 막고 `requiresConfirm`이면 추가 확인을 받는다.
+3. 사용자 승인 후 최신 소유권·잔액·배분 조건·버전을 다시 검사한다. `POST /api/v1/waiting-funds/{waitingFundId}/allocations`의 [AllocationRequest](https://github.com/KAU-DoThis/Back_end/blob/7b61c39c7424da28c7b2677e74cf99bc8f32f199/src/main/java/com/dothis/fintris/waitingfund/dto/AllocationRequest.java)에 최종 금액과 미리보기 `blocks[].version`을 ID별로 넣는다. 남은 돈은 `leftoverTo=KEEP`이 기본이며 생활비로 보내는 `DEFAULT_BLOCK`은 사용자가 선택할 때만 쓴다. 버전 충돌은 새 미리보기와 재확인으로 처리한다.

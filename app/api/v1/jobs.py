@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, R
 from app.core.internal_auth import require_internal_token
 from app.core.jobs import AdmissionError
 from app.modules.classifier.categories import CATEGORIES
+from app.schemas.allocation import AllocationProposalRequest
 from app.schemas.classify import CategoryOut, ClassifyRequest, InitialClassifyRequest
 from app.schemas.coach_chat import CoachChatRequest
 from app.schemas.coach_room import CoachRoomRequest
@@ -50,6 +51,12 @@ async def chat(body: CoachChatRequest, request: Request, response: Response, key
 async def generate(body: MessageGenerationRequest, request: Request, response: Response,
                    key: Idempotency = None) -> Accepted:
     return submit(request, response, "messages.generate", body, key)
+
+
+@router.post("/internal/ai/waiting-funds/allocation/propose", status_code=202)
+async def propose_allocation(body: AllocationProposalRequest, request: Request, response: Response,
+                             key: Idempotency = None) -> Accepted:
+    return submit(request, response, "waiting_fund.allocation", body, key)
 
 
 @router.post("/internal/v1/classify", status_code=202)

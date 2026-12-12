@@ -1,6 +1,6 @@
 # Spring → AI 서버 · HTTP 요청·응답 예시
 
-[채팅·코치룸](#coach) · [거래 분류](#classify) · [작업 조회·답변·취소](#jobs) · [계획·이벤트·기타 API](#other)
+[나눌 돈 AI 제안](#allocation) · [채팅·코치룸](#coach) · [거래 분류](#classify) · [작업 조회·답변·취소](#jobs) · [계획·이벤트·기타 API](#other)
 
 내부 API에는 아래 헤더를 보낸다. `POST`에 JSON 본문을 보낼 때는 `Content-Type`도 넣는다. `/health`는 인증 헤더 없이 호출할 수 있다.
 
@@ -9,7 +9,7 @@ X-Internal-Token: <서버 간 공유 토큰>
 Content-Type: application/json
 ```
 
-코치룸·채팅·분류·초기 분류·문장 생성의 호출 순서는 **POST → 202 접수증 → `statusUrl` GET → 완료 시 `result` 읽기**다. `pollAfterSeconds`초(예시에서는 1초) 뒤에 조회하고, `completed`, `failed`, `cancelled`에서 멈춘다. 같은 요청을 재전송할 때는 첫 요청부터 동일한 `Idempotency-Key` 헤더를 쓸 수 있다. 아래 ID는 예시이며 연동 시 받은 값을 사용한다.
+코치룸·채팅·분류·초기 분류·문장 생성·배분 제안의 호출 순서는 **POST → 202 접수증 → `statusUrl` GET → 완료 시 `result` 읽기**다. `pollAfterSeconds`초(예시에서는 1초) 뒤에 조회하고, `completed`, `failed`, `cancelled`에서 멈춘다. 같은 요청을 재전송할 때는 첫 요청부터 동일한 `Idempotency-Key` 헤더를 쓸 수 있다. 아래 ID는 예시이며 연동 시 받은 값을 사용한다.
 
 ## 금융 스냅샷과 독립 문장 생성
 
@@ -217,6 +217,44 @@ Content-Type: application/json
 ```
 
 Spring은 두 번째 사용자 메시지를 표시하고 같은 상태 URL을 계속 폴링한다. 이 시점에는 이동 카드를 만들지 않는다. 최종 `result.transfer`에는 새 금액에 맞춰 준비한 제안만 들어갈 수 있다. 사용자가 “옮기지 마”라고 변경해 작업을 중단하면 금액 변경 전의 후보도 발행하지 않는다.
+
+<a id="allocation"></a>
+
+## 나눌 돈 AI 제안
+
+[전액 배분 요청과 202·GET 응답 예시](integration/WAITING_FUND_ALLOCATION.ko.md)도 참고한다. 아래는 Spring이 별도 상한을 전달해 12만 원 중 5만 원까지만 배분할 수 있는 가상 사례다.
+
+```http
+POST /internal/ai/waiting-funds/allocation/propose
+X-Internal-Token: <서버 간 공유 토큰>
+Content-Type: application/json
+```
+
+```json
+{
+  "userId": 7, "requestId": "allocation-2",
+  "waitingFund": {"waitingFundId": 12, "amount": 120000},
+  "blocks": [
+    {"blockId": 3, "name": "생활비", "type": "SPENDING", "balance": 15000,
+     "isDefault": true, "allocationAllowed": true, "maxAllocatableAmount": 50000},
+    {"blockId": 4, "name": "여행", "type": "GOAL", "balance": 800000, "allocationAllowed": false}
+  ]
+}
+```
+
+202의 `statusUrl`로 `GET /internal/ai/jobs/{jobId}?userId=7`을 호출한다. 다음은 `type=waiting_fund.allocation`, `status=completed`인 응답의 `result`다.
+
+```json
+{
+  "waitingFundId": 12,
+  "allocations": [{"blockId": 3, "amount": 50000}],
+  "allocatedAmount": 50000,
+  "remainingAmount": 70000,
+  "text": "일상 지출에 쓸 수 있는 여유를 확보하는 걸 추천해요."
+}
+```
+
+나머지 7만 원은 미배분액으로 표시한다. Spring은 사용자 수정과 미리보기, 승인을 거쳐 최종 배분한다. `failed` 또는 `cancelled`이면 조회를 종료하고 직접 입력값을 유지한다.
 
 <a id="classify"></a>
 

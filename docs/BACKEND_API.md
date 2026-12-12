@@ -9,6 +9,7 @@
 | /internal/ai/coach/room | userId, sessionId, blocks, waitingFunds. 두 배열 필수, 빈 배열 허용 | greeting, 서로 다른 suggestions 3개 |
 | /internal/ai/coach/chat | userId, sessionId, **text**, 선택적 금융 스냅샷, mood, moodlets | text, transfer(객체 또는 null), 제안 시에만 savingGoalProposal |
 | /internal/ai/messages/generate | userId, type=CONTEXT_QUESTION, data, 선택적 mood, moodlets | title, text |
+| /internal/ai/waiting-funds/allocation/propose | userId, waitingFund, blocks | waitingFundId, allocations, allocatedAmount, remainingAmount, text |
 | /internal/v1/classify | transactions 1~1000건, 선택적 userId | results |
 | /internal/v1/classify/initial | transactions 1~5000건, 선택적 userId | results, recurring |
 
@@ -29,6 +30,14 @@
 chat에서 blocks/waitingFunds가 누락 또는 null이면 미제공, []면 비어 있음을 확인한 스냅샷이다. room은 두 배열을 매번 제공한다. sessionId를 trim하지 않는다. `transfer`는 이번 실행의 도구 결과에서 만든 `{fromBlockId,toBlockId,amount}`다. 여러 상충하는 제안이나 마지막 시도의 거절은 null로 처리한다. 변경 전 사용자 확인과 현재 잔액·소유권 재검증이 필요하다. [chat 입력](../examples/coach_chat_request.json) · [이동 제안 결과](../examples/chat_transfer_response.example.json)
 
 거래 입력의 transactionId, occurredAt, amount, direction, merchantOrPayee, accountType, merchantType 및 기존 플래그와 분류 결과의 camelCase 필드를 유지한다. 초기 분석의 recurring은 기존 고정지출 블록 후보와 rule을 담는다. `GET /internal/v1/categories`에서 소비 12종과 이체 유형 4종을 조회한다.
+
+## 나눌 돈 AI 제안
+
+[백엔드 팀 전달용 예시](integration/WAITING_FUND_ALLOCATION.ko.md) · [전체 필드와 검증 조건](integration/BACKEND_AI_FINAL_HANDOFF.ko.md#8-나눌-돈-배분-제안)
+
+`POST /internal/ai/waiting-funds/allocation/propose`는 `waiting_fund.allocation` Job을 접수한다. Spring이 선택한 나눌 돈 한 건의 `waitingFundId`·현재 `amount`와 해당 사용자의 전체 블록을 보낸다. 각 블록에 `blockId`, `name`, `type`, `balance`, `allocationAllowed`가 필요하다. 추가 배분 상한만 `maxAllocatableAmount`로 전달한다.
+
+202의 `statusUrl`에는 `userId`만 붙는다. 완료 시 `allocations[]`의 `blockId`·`amount`로 입력값을 채운다. 서버는 추천 합계와 미배분액을 계산한다. 빈 배열은 배분할 대상이나 잔액이 없는 경우다. 결과는 제안이며 시뮬레이션과 사용자 승인 후 확정은 Spring이 담당한다. 실패·취소 시 수동 배분을 유지한다.
 
 ## 거래와 절약 목표, 질문 문장
 
