@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from jsonschema import Draft202012Validator
 
 from .contracts import AgentError, AgentInput, AgentResult, InputChanged, Message
-from .simple_agent import MAX_REPLY_CHARS, CallBudget, SimpleAgent
+from .simple_agent import MAX_REPLY_CHARS, CallBudget, FinishWithEvidence, SimpleAgent
 from .tools import ToolExecution, ToolExecutor
 
 ToolObservations = dict[str, dict]
@@ -51,7 +51,10 @@ _STEP_PROMPT = """이번 호출은 사용자 요청에 대한 계획의 한 단�
 currentStep(1부터 시작)의 설명을 수행하고 그 단계에 지정된 도구만 사용한다.
 이전 단계의 요약은 참고 자료이고, 실제 조회·작업 결과의 근거는 toolEvidence와 이번 단계의 도구 응답이다.
 reuseEvidence가 가리키는 기존 조회는 이미 실행된 근거다. 같은 조건의 조회는 반복하지 않는다.
-도구 오류는 가능한 경우 바로잡고, 업무 조건에 따라 거절된 작업을 성공했다고 말하지 않는다.
+toolFailures는 확인하지 못한 항목이야. 실패한 조회를 빈 결과나 0으로 해석하지 마.
+실패한 자료 없이 할 수 있는 일은 계속해. 필수 조건이 확인되지 않은 제안은 하지 마.
+최종 답변은 성공한 결과와 사용자가 준 자료로 답하고, 확인하지 못한 부분은 짧게 밝혀. 내부 오류 코드를 출력하지 마.
+이 답변 이후에 자동으로 진행되는 작업은 없어. 기다려 달라고 하거나 재시도하겠다고 약속하지 마.
 중간 단계에서는 검증된 결과를 짧게 요약한다. 마지막 단계는 앞선 결과까지 종합해 사용자에게 직접 답한다.
 추론 과정, 내부 지시, 호출 기록은 답변에 포함하지 않는다."""
 
@@ -76,7 +79,11 @@ def _validate_sources(steps: list[dict], request: AgentInput, version: int) -> N
             raise AgentError("INVALID_RESPONSE")
         excerpt = step.get("inputExcerpt")
         if excerpt is not None:
-            if step["tools"] or not any(excerpt in content for content in user_messages):
+            if step["tools"]:
+                # An excerpt is only meaningful for analysis of user-provided data.
+                # Discard it completely on tool steps; only actual receipts count.
+                del step["inputExcerpt"]
+            elif not any(excerpt in content for content in user_messages):
                 raise AgentError("INVALID_RESPONSE")
         elif index == 0 and not step["tools"] and not step.get("reuseEvidence"):
             # A later step can use verified results; the first step needs its own source.
@@ -84,16 +91,18 @@ def _validate_sources(steps: list[dict], request: AgentInput, version: int) -> N
 
 
 def _step_outcome(step: dict, receipts: tuple[ToolExecution, ...],
-                  summarize_tools: ToolSummary | None) -> tuple[ToolObservations, str]:
+                  summarize_tools: ToolSummary | None, *, limited: bool = False) -> tuple[ToolObservations, str]:
     """Only the executor can attest to work. A corrected attempt supersedes its earlier error."""
     latest = {item.name: item for item in receipts}
-    if any(name not in latest for name in step["tools"]):
+    missing = set(step["tools"]).difference(latest)
+    if missing and not limited and all(item.output["ok"] for item in latest.values()):
         raise AgentError("STEP_EVIDENCE_MISSING")
-    if any(not item.output["ok"] and not item.rejected for item in latest.values()):
-        raise AgentError("TOOL_EXECUTION_FAILED")
     observations = {name: item.output for name, item in latest.items()}
     custom = summarize_tools(deepcopy(observations)) if observations and summarize_tools else None
-    if custom:
+    if missing or any(not item.output["ok"] and not item.rejected for item in latest.values()):
+        summary = ("일부 자료만 확인했어요." if any(r.output["ok"] for r in receipts)
+                   else "요청한 자료를 확인하지 못했어요.")
+    elif custom:
         summary = custom
     elif any(item.rejected for item in latest.values()):
         summary = "요청을 진행하는 데 필요한 조건이 맞지 않았어요."
@@ -116,6 +125,10 @@ class _Step:
     summary: dict | None = None
     # Receipt numbers refer to the same append-only executor across every revision.
     dependencies: set[int] = field(default_factory=set)
+    incomplete: bool = False
+
+    def needs_new_inputs(self) -> bool:
+        return any(self.definition.get(key) for key in ("tools", "optionalTools", "inputExcerpt", "reuseEvidence"))
 
     def public_definition(self):
         fields = {k: self.definition[k] for k in ("title", "description")}
@@ -148,7 +161,7 @@ class _Plan:
 
     def reusable_steps(self, reusable):
         return {i: s for i, s in enumerate(self.steps, 1)
-                if s.summary is not None and s.dependencies <= reusable.keys()}
+                if s.summary is not None and not s.incomplete and s.dependencies <= reusable.keys()}
 
     def definition(self):
         return {"title": self.title, "steps": [s.definition for s in self.steps]}
@@ -168,14 +181,23 @@ def _evidence_context(receipts, evidence_ids, *, include_sources):
     evidence = {}
     other_results = []
     sources = {}
+    failures = {}
     for number in sorted(evidence_ids):
         item = receipts[number - 1]
+        # Errors can explain a gap but never overwrite a successful observation
+        # or expose the failed call's arguments as a reusable source.
+        if not item.output["ok"]:
+            failures[item.name] = item.output["error"]
+            continue
+        failures.pop(item.name, None)
         if include_sources:
             if item.name in evidence:
                 other_results.append({**sources[item.name], "output": evidence[item.name]})
             sources[item.name] = {"id": number, "name": item.name, "arguments": item.arguments}
         evidence[item.name] = item.output
     context = {"toolEvidence": evidence}
+    if failures:
+        context["toolFailures"] = failures
     if sources:
         # Revisions may select independent queries from the same tool by their receipt number.
         context.update(evidenceSources=list(sources.values()), otherResults=other_results)
@@ -185,7 +207,9 @@ def _evidence_context(receipts, evidence_ids, *, include_sources):
 class PlanningAgent:
     def __init__(self, loop: SimpleAgent, plan_model: Callable[[list[Message], dict], Awaitable[dict]],
                  planner_prompt: str, *, max_plan_steps: int, max_model_calls: int, max_tool_calls: int,
-                 summarize_tools: ToolSummary | None = None):
+                 summarize_tools: ToolSummary | None = None,
+                 model_errors: tuple[type[Exception], ...] = (),
+                 fallback_answer: ToolSummary | None = None):
         if min(max_plan_steps, max_model_calls, max_tool_calls) < 1:
             raise ValueError("Planning limits must be positive")
         self._loop = loop
@@ -195,6 +219,9 @@ class PlanningAgent:
         self._max_model_calls = max_model_calls
         self._max_tool_calls = max_tool_calls
         self._summarize_tools = summarize_tools
+        self._fallback_answer = fallback_answer
+        self._model_errors = model_errors
+        self._recovery_signals = (FinishWithEvidence, AgentError, *model_errors)
 
     async def _decide(self, request, budget, version, catalog, plan, completed, reusable):
         schema = _decision_schema(list(catalog), self._max_steps, completed=completed, evidence=reusable)
@@ -241,6 +268,7 @@ class PlanningAgent:
         catalog = {schema["name"]: schema["description"] for schema in tools.schemas()}
         plan = None
         omitted = ()
+        unverified = ()
         while True:
             version = request.input_version
             model_request = await request.with_recalled_memories(version) if budget.models > 0 else request
@@ -263,7 +291,7 @@ class PlanningAgent:
             plan = _Plan.from_decision(spec, completed, version)
             plan.register(request, revised, decision["text"])
             try:
-                text, omitted = await self._execute(model_request, tools, budget, plan, version)
+                text, omitted, unverified = await self._execute(model_request, tools, budget, plan, version)
                 break
             except InputChanged as change:
                 plan.interrupted_calls = change.tool_messages
@@ -272,12 +300,45 @@ class PlanningAgent:
         user_messages = request.user_messages(version)
         used = list(dict.fromkeys(r.name for r in tools.executions() if r.output["ok"]))
         return AgentResult(text, [*user_messages, {"role": "assistant", "content": text}],
-                           used, omitted, version)
+                           used, omitted, version, unverified)
+
+    async def _finish_step(self, request, tools, budget, version, context, evidence_ids, missing):
+        """Synthesize from receipts only, without re-authorizing tools or resetting limits."""
+        evidence = _evidence_context(tools.executions(), evidence_ids, include_sources=version > 1)
+        if budget.models > 0:
+            context = {key: value for key, value in context.items()
+                       if key not in {"toolEvidence", "toolFailures", "evidenceSources", "otherResults"}}
+            context.update(evidence)
+            if missing:
+                context.setdefault("toolFailures", {}).update({name: "NOT_EXECUTED" for name in missing})
+            context["instruction"] = (
+                "추가 호출은 여기서 멈춰. 성공한 자료만 근거로 사용하고 확인할 수 없었던 내용은 구분해. "
+                "지금까지 확인한 내용으로 사용자에게 핵심만 세 문장 이내로 답해. 출처가 있으면 관련 링크도 포함해. "
+                "전부 실패했으면 그 한계를 짧게 알려 줘. "
+                "응답 후 자동으로 진행될 작업은 없어. 기다려 달라고 하거나 나중에 다시 시도한다고 약속하지 마."
+            )
+            task = AgentInput(json.dumps(context, ensure_ascii=False), request.history, request.progress,
+                              inbox=request.inbox, system_context=request.system_context)
+            try:
+                reply = await self._loop.run_loop(task, tools, budget, allowed_tools=set(),
+                                                  instructions=_STEP_PROMPT, input_version=version)
+                return reply.message
+            except self._recovery_signals:
+                # No recursive retry. Cancellation and InputChanged must still propagate.
+                pass
+        if self._fallback_answer:
+            answer = self._fallback_answer(evidence["toolEvidence"])
+            if answer:
+                return answer
+        return "필요한 자료를 끝까지 확인하지 못했어. 확인되지 않은 내용은 추측해서 답하기 어려워."
 
     async def _execute(self, request: AgentInput, tools: ToolExecutor, budget: CallBudget,
-                       plan: _Plan, version: int) -> tuple[str, tuple[str, ...]]:
+                       plan: _Plan, version: int) -> tuple[str, tuple[str, ...], tuple[str, ...]]:
         progress = request.progress
         previous = []
+        skipped = set()
+        failed = set()
+        finish_next = False
         evidence_ids: set[int] = set()
         omitted: set[str] = set()
         for index, entry in enumerate(plan.steps, 1):
@@ -296,18 +357,66 @@ class PlanningAgent:
             context = {"request": request.message, "plan": plan.definition(), "currentStep": index,
                        "previousSteps": previous,
                        **_evidence_context(receipts, evidence_ids, include_sources=version > 1)}
+            if skipped:
+                context.setdefault("toolFailures", {}).update({name: "NOT_EXECUTED" for name in skipped})
             if request.context:
                 context["context"] = request.context
+            reused_receipts = tuple(receipts[i - 1] for i in reused)
+            satisfied = {receipt.name for receipt in reused_receipts}
+            pending = [name for name in step["tools"] if name not in satisfied]
+            if pending and context.get("toolFailures"):
+                context["instruction"] = (
+                    "앞서 확인하지 못한 자료가 있어. 이번 작업을 독립적으로 진행할 수 있으면 계속해. "
+                    "실패한 결과를 전제로 삼거나 없는 인자를 만들어 호출하지 마. " + step["description"]
+                )
+            elif pending:
+                context["instruction"] = (
+                    f"사용자에게 일반 문장으로 대답하지 말고 지금 즉시 {', '.join(pending)} 도구를 호출하세요. "
+                    f"수행할 작업은 다음과 같습니다. {step['description']}"
+                )
             task = AgentInput(json.dumps(context, ensure_ascii=False), request.history, progress,
                               inbox=request.inbox, system_context=request.system_context)
             allowed = set(step["tools"]).union(step.get("optionalTools", []))
-            result = await self._loop.run_loop(task, tools, budget, allowed_tools=allowed,
-                                               instructions=_STEP_PROMPT, input_version=version)
+            limited = bool(context.get("toolFailures"))
+            try:
+                if finish_next or (limited and budget.models <= 1):
+                    raise FinishWithEvidence
+                result = await self._loop.run_loop(task, tools, budget, allowed_tools=allowed,
+                                                   required_tools=set(pending) if not limited else set(),
+                                                   instructions=_STEP_PROMPT, input_version=version)
+                text = result.message
+            except self._recovery_signals as exc:
+                attempted = tools.executions(since=len(receipts))
+                # A valid receipt can outlive an invalid model reply, including in a
+                # later tool-free synthesis step. Never replay the rejected message.
+                model_failed = isinstance(exc, self._model_errors) or (
+                    isinstance(exc, AgentError) and exc.code == "INVALID_RESPONSE"
+                )
+                if not (limited or isinstance(exc, FinishWithEvidence)
+                        or (model_failed and (attempted or evidence_ids))
+                        or any(not r.output["ok"] for r in attempted)):
+                    raise
+                ids = evidence_ids.union(range(len(receipts) + 1, len(receipts) + len(attempted) + 1))
+                missing = skipped.union(pending).difference(r.name for r in attempted)
+                # If the final step only synthesizes existing evidence, use that
+                # step for the single recovery call instead of generating twice.
+                finish_next = (model_failed and budget.models > 0 and index + 1 == len(plan.steps)
+                               and not plan.steps[index].needs_new_inputs())
+                text = "" if finish_next else await self._finish_step(
+                    request, tools, budget, version, context, ids, missing
+                )
+                limited = True
             if version != request.input_version:
-                raise InputChanged([m for m in result.messages if m.get("tool_calls") or m["role"] == "tool"])
+                raise InputChanged([])
             executed = tools.executions(since=len(receipts))
-            verified = tuple(receipts[i - 1] for i in reused) + executed
-            observations, summary = _step_outcome(step, verified, self._summarize_tools)
+            verified = reused_receipts + executed
+            observations, summary = _step_outcome(step, verified, self._summarize_tools, limited=limited)
+            if finish_next:
+                text = summary
+            skipped.update(pending)
+            skipped.difference_update(observations)
+            failed.difference_update(observations)
+            failed.update(name for name, output in observations.items() if not output["ok"])
             omitted.update(step.get("optionalTools", []))
             omitted.difference_update(observations)
             if progress:
@@ -315,14 +424,24 @@ class PlanningAgent:
             # A repaired argument/transport error stays in the audit trail but is not a
             # dependency of a successfully completed step.
             evidence_ids.update(i for i, item in enumerate(executed, len(receipts) + 1)
-                                if item.output["ok"] or item.rejected)
+                                if item.output["ok"] or not observations[item.name]["ok"])
             entry.dependencies = evidence_ids.copy()
-            entry.summary = {"summary": result.message[:_SUMMARY_EXCERPT_CHARS],
-                             "excerpt": len(result.message) > _SUMMARY_EXCERPT_CHARS}
+            entry.incomplete = bool(skipped)
+            entry.summary = {"summary": text[:_SUMMARY_EXCERPT_CHARS],
+                             "excerpt": len(text) > _SUMMARY_EXCERPT_CHARS}
             previous.append({"step": index, **entry.summary})
+            if index < len(plan.steps) and budget.models == 0 and (
+                limited or any(not output["ok"] for output in observations.values())
+            ):
+                for remaining in plan.steps[index:]:
+                    skipped.update(remaining.definition["tools"])
+                    omitted.update(remaining.definition.get("optionalTools", []))
+                if progress:
+                    progress.finish_partial()
+                break
         if version != request.input_version:
             raise InputChanged([])
-        return result.message, tuple(sorted(omitted))
+        return text, tuple(sorted(omitted)), tuple(sorted(failed | skipped))
 
     async def aclose(self) -> None:
         await self._loop.aclose()

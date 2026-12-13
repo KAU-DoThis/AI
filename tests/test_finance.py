@@ -36,7 +36,8 @@ def test_projections_and_isolation():
              dutchPay={"myShare": 0, "approvalNumber": "PRIVATE"})
     req = request(transactions=[row, tx(2, category=None, categoryCode="TRANSPORT")],
                   categories=[dict(CATEGORY, type="EXPENSE")], transactionCoverage=COVER)
-    assert req.model_context() == {}
+    assert req.model_context() == {"todayKst": req.snapshot()["finance"].today.isoformat()}
+    assert request(mood={"type": "angry"}).model_context() == {}
     assert "PRIVATE" not in req.model_dump_json()
     snap = req.snapshot()
     assert deepcopy(snap)["finance"] is snap["finance"]
