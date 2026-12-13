@@ -78,7 +78,6 @@ class Services:
         return await self.room.generate(body)
 
     async def chat(self, body, progress):
-        progress.private_plan = body.has_finance
         job = progress.ctx.job
         execution = await self.runtime.agents.chat(body, job_id=job.job_id, progress=progress, inbox=job.inbox)
         return build_chat_response(execution)

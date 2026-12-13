@@ -1,11 +1,10 @@
-"""KST calendar arithmetic and spending policy shared by reports and proposals."""
+"""KST calendar arithmetic and spending policy for transaction analysis."""
 from calendar import monthrange
 from datetime import date, timedelta
 
 from app.schemas.finance import FinanceSnapshot, TransactionContext
 
 DAY = timedelta(days=1)
-BASELINE_MONTHS = 3  # Back_end/dev SavingGoalCalculator, not the suggestion's baseAmount.
 
 
 def shift_month(day: date, offset: int) -> date:
@@ -47,13 +46,3 @@ def spending(row: TransactionContext) -> int | None:
             or row.is_own_account_transfer or row.category_code == "SELF_TRANSFER"):
         return None
     return row.dutch_pay.my_share if row.dutch_pay else row.amount
-
-
-def baseline(snapshot: FinanceSnapshot, category_id: int, start_date: date):
-    month = start_date.replace(day=1)
-    start, end = shift_month(month, -BASELINE_MONTHS), month - DAY
-    if end >= snapshot.today or coverage_status(snapshot, start, end) != "COMPLETE":
-        return None
-    total = sum(spending(row) or 0 for row in snapshot.transactions
-                if start <= row.occurred_at.date() <= end and row.category_id == category_id)
-    return total // BASELINE_MONTHS

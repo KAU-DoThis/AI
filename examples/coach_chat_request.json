@@ -2,12 +2,35 @@
   "userId": 123,
   "sessionId": "room-123",
   "requestId": "chat-0001",
-  "text": "생활비 블록에 얼마 남았어?",
+  "text": "배달과 외식을 한 달에 4번으로 줄이고 싶어. 목표를 제안해 줘.",
+  "mood": {"type": "worried"},
   "blocks": [
-    {"blockId": 1, "name": "생활비", "balance": 250000},
-    {"blockId": 2, "name": "여행", "balance": 100000}
+    {"blockId": 1, "name": "생활비", "type": "SPENDING", "balance": 90000,
+     "capacity": 300000, "status": "CAUTION", "statusLabel": "주의", "statusSubLabel": "소비 속도가 빨라요"},
+    {"blockId": 8, "name": "여행", "type": "GOAL", "balance": 10000,
+     "targetAmount": 500000, "status": "SAFE", "statusLabel": "안전", "statusSubLabel": null}
   ],
-  "waitingFunds": [],
-  "mood": {"type": "happy", "intensity": 0.7},
-  "moodlets": [{"type": "goal_achieved", "description": "저축 목표 달성", "intensity": 0.5}]
+  "waitingFunds": [{"waitingFundId": 7, "amount": 30000, "label": "급여"}],
+  "transactionCoverage": {"from": "2026-12-01", "to": "2026-12-13", "complete": true},
+  "transactions": [
+    {"transactionId": 201, "occurredAt": "2026-12-03T12:00:00+09:00", "direction": "OUT",
+     "amount": 24000, "categoryId": 12, "dutchPay": {"myShare": 12000},
+     "isCanceled": false, "excluded": false, "isOwnAccountTransfer": false},
+    {"transactionId": 202, "occurredAt": "2026-12-06T09:00:00+09:00", "direction": "OUT",
+     "amount": 4500, "categoryId": 33, "isCanceled": false, "excluded": false, "isOwnAccountTransfer": false}
+  ],
+  "categories": [
+    {"categoryId": 12, "code": "DELIVERY_DINING", "name": "배달/외식", "type": "EXPENSE"},
+    {"categoryId": 33, "code": "CAFE", "name": "카페/간식", "type": "EXPENSE"}
+  ],
+  "savingGoals": [
+    {"savingGoalId": 9, "categoryId": 33, "categoryCode": "CAFE", "categoryName": "카페/간식",
+     "startDate": "2026-12-01", "endDate": "2026-12-31", "daysLeft": 18,
+     "lastMonthAmount": 27000, "lastMonthCount": 6, "averageAmount": 4500,
+     "targetAmount": 18000, "targetCount": 4, "spentAmount": 4500, "spentCount": 1,
+     "progressRate": 25, "expectedSaving": 9000, "status": "ACTIVE",
+     "linkedBlock": {"blockId": 8, "name": "여행"}, "suggestionId": null,
+     "confirmedSaving": null, "waitingFundId": null}
+  ],
+  "savingSuggestions": []
 }

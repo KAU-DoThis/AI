@@ -102,7 +102,7 @@ async def test_conditional_action_can_be_skipped_after_a_verified_observation():
     format_summary.assert_called_once_with({"read": {"ok": True, "data": {"eligible": False}}})
     assert result.tools_used == ["read"]
     assert result.omitted_tools == ("act",)
-    progress.step.assert_called_with("server-step", "completed", summary="현재 조건을 확인했어요. 조건부 작업은 실행하지 않았어요.")
+    progress.step.assert_called_with("server-step", "completed", summary="현재 조건을 확인했어요. 추가 작업은 진행하지 않았어요.")
     act.handler.assert_not_awaited()
 
 

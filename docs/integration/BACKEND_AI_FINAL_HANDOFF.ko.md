@@ -1,10 +1,10 @@
 # Fintris 백엔드 → AI 서버 연동 명세
 
-2026-12-12 KST · 로컬 AI 서버 구현 기준 · 예시는 모두 가상 데이터
+2026-12-13 KST · 로컬 AI 서버 구현 기준 · 예시는 모두 가상 데이터
 
 나눌 돈 화면을 연결할 때는 [AI 제안 요청과 응답 예시](WAITING_FUND_ALLOCATION.ko.md)와 아래 8절을 참고한다.
 
-**가장 먼저 Spring의 동기 응답 파싱을 교체한다.** 확인한 [Back_end dev](https://github.com/KAU-DoThis/Back_end/tree/7b61c39c7424da28c7b2677e74cf99bc8f32f199)의 CoachAiClient는 응답 최상위에서 text와 transfer를 한 번에 읽는다. 현재 AI 서버의 채팅 POST는 이미 202 접수증을 준다. 사용자에게 보여 줄 데이터는 폴링이 끝난 뒤 `result`에 있다. 이 문서는 구현된 AI 계약과 Spring에서 연결할 부분을 설명한다. 실제 배포 환경의 연결 여부는 확인하지 않았다.
+**[최신 채팅 통합 가이드](COACH_CHAT_INTEGRATION.ko.md)**에서 Spring dev와 기분 브랜치의 차이, 요청·응답 전체 예시와 미확정 항목을 확인한다. dev는 202 접수 후 폴링하고 절약 카드도 처리하지만, 최초 요청에 카테고리와 목표 목록을 보내는 작업이 남아 있다. 실제 배포 환경은 확인하지 않았다.
 
 ## 1. 통신과 설정
 
@@ -47,7 +47,7 @@
 | 상태 | Spring 처리 |
 |---|---|
 | queued | 실행 또는 질문 재개 슬롯 대기. 폴링 계속 |
-| running | activity.code의 working, waiting_for_model과 선택적 message, plan을 표시. 폴링 계속 |
+| running | message와 plan.steps[].title·status를 표시한다. 내부 활동 코드와 도구명은 표시하지 않는다. 폴링 계속 |
 | waiting_for_user | interaction.questionId별 한 번만 질문 표시. 같은 Job을 유지하고 답변 또는 새 입력을 기다림 |
 | completed | result를 서비스별 DTO로 변환. 폴링 종료. 행동은 아직 미승인 |
 | failed | error.code와 선택적 retryable 확인. result는 null. 폴링 종료 후 서비스별 복구 |
@@ -101,52 +101,66 @@ room은 매번 두 배열이 필수다. 결과에는 greeting과 서로 다른 s
 {"greeting":"어서 와!","suggestions":["블록 확인해 줘","나눌 돈 알려줘","절약 방법 알려줘"]}
 ```
 
-채팅은 `userId` 양의 정수, `sessionId` 비공백 문자열, `text` 양끝 공백 제거 후 1~8,000자가 필수다. `requestId`와 아래 금융·감정 필드는 선택이다. 채팅 최상위의 미정의 키는 거부한다. Spring이 한 번에 보낸 데이터만 도구에서 사용한다.
+채팅은 `userId` 양의 정수, `sessionId` 비공백 문자열, `text` 양끝 공백 제거 후 1~8,000자가 필수다. `requestId`, 금융 자료, 초불이 기분은 선택이다. 채팅 최상위의 미정의 키는 거부한다. Spring이 한 번에 보낸 데이터만 도구에서 사용한다.
 
 <!-- schema CoachChatRequest -->
 ```json
 {
-  "userId": 123, "sessionId": "room-123", "requestId": "chat-0001",
-  "text": "여행 자금을 모으게 교통비를 한 달 6만원으로 줄이는 목표를 제안해 줘.",
-  "blocks": [{"blockId":8,"name":"여행","type":"GOAL","balance":10000,"targetAmount":500000}],
-  "waitingFunds": [],
-  "transactionCoverage": {"from":"2026-09-01","to":"2026-12-12","complete":true},
-  "transactions": [
-    {"transactionId":201,"occurredAt":"2026-09-18T10:00:00+09:00","amount":90000,
-     "direction":"OUT","merchantOrPayee":"교통카드","accountType":"CARD",
-     "category":{"categoryId":92,"code":"TRANSPORT","name":"교통"},
-     "status":"CONFIRMED","classifiedBy":"AUTO","contextTag":null,
-     "excluded":false,"isCanceled":false,"isOwnAccountTransfer":false},
-    {"transactionId":202,"occurredAt":"2026-10-20T23:15:00+09:00","amount":100000,
-     "direction":"OUT","merchantOrPayee":"택시","categoryId":92,"contextTag":"야근",
-     "dutchPay":{"myShare":72000},"excluded":false,"isCanceled":false,"isOwnAccountTransfer":false},
-    {"transactionId":203,"occurredAt":"2026-11-15T11:30:00","amount":90000,
-     "direction":"OUT","categoryCode":"TRANSPORT","excluded":false,"isCanceled":false,"isOwnAccountTransfer":false}
+  "userId": 123,
+  "sessionId": "room-123",
+  "requestId": "chat-0001",
+  "text": "배달과 외식을 한 달에 4번으로 줄이고 싶어. 목표를 제안해 줘.",
+  "mood": {"type": "worried"},
+  "blocks": [
+    {"blockId": 1, "name": "생활비", "type": "SPENDING", "balance": 90000,
+     "capacity": 300000, "status": "CAUTION", "statusLabel": "주의", "statusSubLabel": "소비 속도가 빨라요"},
+    {"blockId": 8, "name": "여행", "type": "GOAL", "balance": 10000,
+     "targetAmount": 500000, "status": "SAFE", "statusLabel": "안전", "statusSubLabel": null}
   ],
-  "categories": [{"categoryId":92,"code":"TRANSPORT","name":"교통","type":"EXPENSE"}],
-  "savingGoals": [], "savingSuggestions": [],
-  "mood":{"type":"happy","intensity":0.7},
-  "moodlets":[{"type":"goal_achieved","description":"목표 달성","intensity":0.4}]
+  "waitingFunds": [{"waitingFundId": 7, "amount": 30000, "label": "급여"}],
+  "transactionCoverage": {"from": "2026-12-01", "to": "2026-12-13", "complete": true},
+  "transactions": [
+    {"transactionId": 201, "occurredAt": "2026-12-03T12:00:00+09:00", "direction": "OUT",
+     "amount": 24000, "categoryId": 12, "dutchPay": {"myShare": 12000},
+     "isCanceled": false, "excluded": false, "isOwnAccountTransfer": false},
+    {"transactionId": 202, "occurredAt": "2026-12-06T09:00:00+09:00", "direction": "OUT",
+     "amount": 4500, "categoryId": 33, "isCanceled": false, "excluded": false, "isOwnAccountTransfer": false}
+  ],
+  "categories": [
+    {"categoryId": 12, "code": "DELIVERY_DINING", "name": "배달/외식", "type": "EXPENSE"},
+    {"categoryId": 33, "code": "CAFE", "name": "카페/간식", "type": "EXPENSE"}
+  ],
+  "savingGoals": [
+    {"savingGoalId": 9, "categoryId": 33, "categoryCode": "CAFE", "categoryName": "카페/간식",
+     "startDate": "2026-12-01", "endDate": "2026-12-31", "daysLeft": 18,
+     "lastMonthAmount": 27000, "lastMonthCount": 6, "averageAmount": 4500,
+     "targetAmount": 18000, "targetCount": 4, "spentAmount": 4500, "spentCount": 1,
+     "progressRate": 25, "expectedSaving": 9000, "status": "ACTIVE",
+     "linkedBlock": {"blockId": 8, "name": "여행"}, "suggestionId": null,
+     "confirmedSaving": null, "waitingFundId": null}
+  ],
+  "savingSuggestions": []
 }
 ```
 
 ### 스냅샷 자료형
 
-표에서 필수는 해당 객체를 보낼 때의 필수 키다. 신규 ID는 양의 정수, 원화는 0 이상의 정수이며 모두 Java Long 범위다. 금액에 문자열·소수·boolean을 넣지 않는다. 코드형 문자열은 대문자로 시작하는 영문 대문자·숫자·밑줄 1~64자, 신규 이름·태그·설명은 제어문자 없는 비공백 문자열 1~255자다. 선택 필드에는 별도 기본값이 명시된 boolean을 제외하고 null을 보낼 수 있다.
+표에서 필수는 해당 객체를 보낼 때의 필수 키다. 금융 자료의 ID는 양의 정수, 목표·거래 금액은 0 이상의 정수이며 모두 Java Long 범위다. 금액에 문자열·소수·boolean을 넣지 않는다. 코드형 문자열은 대문자로 시작하는 영문 대문자·숫자·밑줄 1~64자, 신규 이름·태그·설명은 제어문자 없는 비공백 문자열 1~255자다. 선택 필드에는 별도 기본값이 명시된 boolean을 제외하고 null을 보낼 수 있다.
 
 | 필드 | 필수 | 선택과 의미 |
 |---|---|---|
-| blocks[] | blockId 양의 정수, name 비공백 문자열, balance 정수 | type·status 비공백 문자열, statusLabel 문자열, capacity·targetAmount 0 이상 정수. 목표 연결은 type=GOAL 필요 |
+| blocks[] | blockId 양의 정수, name 비공백 문자열, balance 정수 | type·status 비공백 문자열, statusLabel·statusSubLabel 문자열 또는 null, capacity·targetAmount 0 이상 정수. Spring 상태는 SAFE·CAUTION·DANGER |
 | waitingFunds[] | waitingFundId 양의 정수, amount 0 이상 정수 | label·description 문자열 |
 | transactionCoverage | from, to 각 YYYY-MM-DD, complete boolean | 시작일과 종료일 포함, from ≤ to. KST로 변환한 모든 거래가 범위 안에 있어야 함 |
 | transactions[] | transactionId, occurredAt ISO 날짜시각, amount 원화, direction IN 또는 OUT | 아래 거래 표 참고 |
 | categories[] | categoryId, code 코드, name, categoryType EXPENSE 또는 TRANSFER | 실제 CategoryResponse의 type도 허용. 두 키가 함께 오면 일치해야 함. displayOrder와 ID는 독립 |
 | category 참조 | categoryId, code, name | 거래·목표·후보에서 공통 사용. 참조에는 type 불필요 |
 | block, linkedBlock 참조 | blockId, name | 거래의 block, 목표의 linkedBlock에 사용 |
-| savingGoals[] | savingGoalId, category 참조, baseAmount·targetAmount·expectedSaving·spent 원화, startDate·endDate 날짜, status 코드 | progressRate 0 이상 유한 숫자, linkedBlock 참조, suggestionId, confirmedSaving 원화. ACTIVE만 중복 검사. 종료일 ≥ 시작일 |
+| savingGoals[] | startDate·endDate 날짜, categoryName·categoryId·categoryCode·중첩 category 중 하나 이상 | 종료일 ≥ 시작일. savingGoalId, status, daysLeft, lastMonthAmount, lastMonthCount, averageAmount, targetAmount, targetCount, spentAmount, spentCount, progressRate, expectedSaving, linkedBlock, suggestionId, confirmedSaving, waitingFundId. [필드별 의미와 기존 조회 호환](COACH_CHAT_INTEGRATION.ko.md#기존-목표-조회) |
 | savingSuggestions[] | suggestionId, category 참조, reason INCREASED/REPEATED/DUPLICATE, reasonLabel·action 문자열, baseAmount·expectedSaving 원화, status PENDING/DISMISSED/GOAL_SET | baseCount는 ‘이번 달 6회’ 같은 문자열 또는 null. PENDING만 기본 추천 대상 |
-| mood | type 비공백 문자열 1~64자 | intensity 숫자 0~1. 금융 판단에 사용하지 않음 |
-| moodlets[] | type은 mood와 동일 | intensity 동일, description 비공백 문자열 1~256자. 최대 8개. 두 감정 DTO는 알 수 없는 키 거부 |
+| mood | type은 happy·neutral·worried·sad·angry 중 하나 | 생략 또는 null이면 neutral. 초불이 말투에만 사용한다. 정의하지 않은 키는 거부한다. |
+
+목표의 금액과 횟수는 0 이상 정수, daysLeft는 정수, progressRate는 0 이상 유한 숫자다. null과 생략, 0을 구분한다. 진행률은 100을 넘을 수 있다. 조회용 baseAmount, baseCount, spent도 원래 이름으로 읽는다. 기준 월을 추정하거나 평균·예상액·남은 일수를 재계산하지 않는다.
 
 | 거래의 선택 필드 | 형식과 처리 |
 |---|---|
@@ -158,33 +172,33 @@ room은 매번 두 배열이 필수다. 결과에는 greeting과 서로 다른 s
 
 **전달 범위와 품질**
 
-- 누락·null은 미제공, 빈 배열은 전달된 항목이 0건이라는 뜻이다. 해당 기간의 실제 소비가 0원인지 확정하려면 범위 전체가 complete=true여야 한다. 전체 스냅샷을 채팅 텍스트나 moodlet에 붙이지 않는다. DTO의 불필요한 추가 값은 버린다. 계좌·카드·승인번호, 송금 메모, 원문 적요는 Spring에서 먼저 제거한다.
+- 누락·null은 미제공, 빈 배열은 전달된 항목이 0건이라는 뜻이다. 해당 기간의 실제 소비가 0원인지 확정하려면 범위 전체가 complete=true여야 한다. 전체 스냅샷을 채팅 텍스트에 붙이지 않는다. DTO의 불필요한 추가 값은 버린다. 계좌·카드·승인번호, 송금 메모, 원문 적요는 Spring에서 먼저 제거한다.
 - 채팅 본문 최대 2,097,152바이트, transactions 3,000건, blocks·waitingFunds·categories 각 128개, savingGoals·savingSuggestions 각 256개다. 거래·카테고리·목표·후보 각각의 중복 ID와 카테고리 코드 중복은 422다. 목표 목록에는 해당 사용자의 진행 중 목표를 빠짐없이 포함한다. 잘린 목록으로 중복 여부를 보장할 수 없다면 savingGoals를 생략한다.
-- 권장 범위는 직전 3개 달력 월 전체와 이번 달 조회 시점까지다. 오프셋이 있으면 KST로 바꾸고 없으면 KST로 해석한다. 모든 대상 계좌와 페이지를 포함한 범위에만 complete=true를 쓴다. 최근 N건으로 자르면 false로 표기하거나 완전히 포함한 연속 기간만 정확히 선언한다. 추가 채팅 POST로 페이지를 합칠 수 없다.
+- 일반 소비 분석에 필요한 기간을 보낸다. 절약 카테고리 제안에는 거래가 필요 없다. 오프셋이 있으면 KST로 바꾸고 없으면 KST로 해석한다. 모든 대상 계좌와 페이지를 포함한 범위에만 complete=true를 쓴다. 최근 N건으로 자르면 false로 표기하거나 완전히 포함한 연속 기간만 정확히 선언한다. 추가 채팅 POST로 페이지를 합칠 수 없다.
 - 기간 미제공은 UNKNOWN, 거래 배열 미제공은 NOT_PROVIDED, 겹치지 않으면 OUTSIDE, 일부만 포함하거나 complete=false면 PARTIAL이다. COMPLETE일 때만 전체 합계·건당 평균을 확정한다. 월평균은 달력 월 전체를 포함할 때만 거래가 없는 달까지 분모에 넣어 원 단위 내림한다.
-- 지출은 OUT 중 취소·제외·자기이체를 빼고 myShare가 있으면 그 값을 쓴다. 미분류도 총액에 포함하며 특정 목표에는 해당 categoryId만 넣는다. NEEDS_REVIEW도 확정 필터 없이 계산한다. 아직 분류하지 않은 거래가 많으면 카테고리별 수치가 낮아질 수 있다.
+- 지출은 OUT 중 취소·제외·자기이체를 빼고 myShare가 있으면 그 값을 쓴다. 일반 분석 총액에는 미분류도 포함한다. NEEDS_REVIEW도 확정 필터 없이 계산한다. 아직 분류하지 않은 거래가 많으면 카테고리별 수치가 낮아질 수 있다.
 
 ### 후속 메시지와 ask_user
 
-동일 사용자와 세션의 queued/running/waiting_for_user Job에 새 키로 chat을 보내면 같은 jobId에 `appended=true`와 새 messageId·messageSeq가 온다. 활성 Job이 없으면 새 스냅샷으로 시작한다. 후속 요청에서는 최초 금융 자료·감정을 교체하지 않는다. 후속 본문도 검증·멱등 비교는 한다. Job당 기본 256회, text 합계 32,000자다. acceptedInputSeq는 접수, appliedInputSeq는 모델에 반영한 마지막 순번이다.
+동일 사용자와 세션의 queued/running/waiting_for_user Job에 새 키로 chat을 보내면 같은 jobId에 `appended=true`와 새 messageId·messageSeq가 온다. 활성 Job이 없으면 새 스냅샷으로 시작한다. 후속 요청에서는 최초 금융 자료와 초불이 기분을 교체하지 않는다. 후속 본문도 검증·멱등 비교는 한다. Job당 기본 256회, text 합계 32,000자다. acceptedInputSeq는 접수, appliedInputSeq는 모델에 반영한 마지막 순번이다. 정상 완료 시 두 값이 같아야 한다. 진행 중에는 message와 plan.steps의 title·status를 표시하고 완료 후에는 result를 표시한다.
 
 <!-- schema CoachChatRequest -->
 ```json
-{"userId":123,"sessionId":"room-123","requestId":"chat-0002","text":"목표 금액을 5만원으로 바꿔 줘."}
+{"userId":123,"sessionId":"room-123","requestId":"chat-0002","text":"목표 제안은 취소하고 소비 내역만 알려 줘."}
 ```
 
 `waiting_for_user`에서는 다음과 같은 interaction이 온다. 선택지는 최대 10개, allowFreeText=false이면 정확히 한 옵션을 선택한다. 일반 채팅을 먼저 보내면 질문은 닫히고 새 입력으로 재계획한다.
 
 <!-- schema QuestionInteraction -->
 ```json
-{"type":"question","questionId":"q-7","question":"한 달 목표 지출액은 얼마야?","options":["5만원","6만원"],"allowFreeText":false}
+{"type":"question","questionId":"q-7","question":"어떤 지출부터 살펴볼까?","options":["배달/외식","카페/간식"],"allowFreeText":false}
 ```
 
 `POST /internal/ai/jobs/job-chat-1/answer?userId=123&sessionId=room-123`에는 아래 본문만 보낸다. answer는 공백 제외 1~2,000자다. 이미 닫힌 질문은 409 QUESTION_NOT_PENDING이므로 상태를 다시 읽는다. 허용하지 않은 선택지는 422 ANSWER_NOT_ALLOWED다. 질문 응답은 금융 변경 승인이 아니다.
 
 <!-- schema UserAnswer -->
 ```json
-{"questionId":"q-7","answer":"6만원"}
+{"questionId":"q-7","answer":"배달/외식"}
 ```
 
 ## 4. 금융 행동 처리
@@ -201,27 +215,20 @@ room은 매번 두 배열이 필수다. 결과에는 greeting과 서로 다른 s
 }
 ```
 
-위 9~11월 샘플을 12월 12일에 직접 제안한 결과다. (90,000 + 72,000 + 90,000) ÷ 3 = 84,000원이다.
+3절의 최초 요청만 받은 경우다. 사용자가 말한 4회는 지정할 수 없다.
 
 <!-- schema CoachChatResponse -->
 ```json
 {
-  "text":"‘교통’ 카테고리 전체의 지출을 2026-12-12부터 2027-01-11까지 60,000원으로 줄여볼까요? 기준 지출액 84,000원 대비 예상 절약액은 24,000원이에요. 아직 목표는 설정되지 않았어요.",
+  "text": "‘배달/외식’ 카테고리 전체에서 무리 없이 줄일 수 있는 지출을 살펴볼까요? 아직 목표는 설정되지 않았어요. 금액과 횟수는 제안 카드에서 확인해 주세요.",
   "transfer": null,
-  "savingGoalProposal": {
-    "categoryId":92,"categoryCode":"TRANSPORT","categoryName":"교통",
-    "baseAmount":84000,"targetAmount":60000,"expectedSaving":24000,
-    "startDate":"2026-12-12","endDate":"2027-01-11",
-    "linkedBlockId":8,"suggestionId":null,"requiresUserConfirmation":true
-  }
+  "savingGoalProposal": {"categoryId": 12}
 }
 ```
 
 - 이동은 두 블록의 최신 잔액·소유권과 사용자 승인을 검증한 뒤 기존 Spring 이동 절차로 처리한다. 실제 은행 송금은 지원하지 않는다.
-- 목표는 EXPENSE에만 제안한다. 동일 ACTIVE가 없어야 한다. linkedBlockId가 있으면 같은 사용자의 GOAL 한 개, suggestionId가 있으면 같은 카테고리의 PENDING 한 개와 일치해야 한다. 직접 제안은 후보가 없어도 된다. 후보 baseAmount는 후보 산출용 수치다. 목표 기준액으로 복사하지 않는다.
-- [dev 계산기](https://github.com/KAU-DoThis/Back_end/blob/7b61c39c7424da28c7b2677e74cf99bc8f32f199/src/main/java/com/dothis/fintris/saving/service/SavingGoalCalculator.java) 기준으로 시작 월 직전 3개 달력 월의 카테고리 합계 ÷ 3 내림을 쓴다. 해당 기간이 끝나지 않았거나 전체 거래가 없으면 제안하지 않는다. 0 ≤ targetAmount < baseAmount, expectedSaving = baseAmount − targetAmount다. 기간 길이로 비례 조정하지 않는다. 미지정 시작일은 KST 오늘, 종료일은 시작일에 한 달을 더해 말일 보정 후 하루 전이다. 종료일은 오늘과 시작일보다 이르면 안 된다. [PR 92](https://github.com/KAU-DoThis/Back_end/pull/92)의 한 달·횟수 기준은 미적용이다.
-- 승인 후 Spring의 `POST /api/v1/saving-goals`에 **categoryId, targetAmount와 선택 startDate, endDate, linkedBlockId, suggestionId만** 매핑한다. 표시명·기준액·예상액·확인 플래그는 생성 요청에서 제외한다. 서버가 다시 계산하고 소유권·중복·현재 기준액·후보 상태를 확인한다. 수정이나 기준 변경이 있으면 변경값을 보여 주고 재확인한다. 목표는 교통 전체처럼 카테고리 단위다. 가맹점이나 야근 여부를 조건으로 추적하지 않는다.
-
+- 절약은 실제 EXPENSE 카테고리이며 같은 ACTIVE 목표가 없어야 한다. 카테고리와 목표 목록을 확인할 수 없으면 제안을 보내지 않는다. 기존 목표의 식별자가 불충분해 중복을 배제할 수 없는 경우도 같다.
+- Spring이 지난달 기준으로 목표 금액·횟수, 기간, 예상액과 카드 문구를 정한다. 사용자가 확인한 뒤 최신 값·소유권·중복을 검증해 등록한다. AI 제안 객체를 목표 생성 API에 그대로 전송하지 않는다. 후보와 연결 블록도 AI가 지정하지 않는다.
 
 ## 5. 분류와 최초 계좌 연동
 
@@ -294,7 +301,7 @@ recurring 각 항목은 proposalKey 문자열, type FIXED, name 문자열, categ
 ## 6. 거래 맥락 질문 한 건 생성
 
 1. Spring이 분류 결과를 거래에 반영하고 needsQuestion 여부, 취소, 저장된 사용자 규칙, 미응답 중복과 알림 제한을 검사한다. 실제 질문이 필요할 때만 `POST /internal/ai/messages/generate`를 호출한다. 최초 연동의 과거 거래 알림 정책은 Spring이 정한다.
-2. userId와 type=CONTEXT_QUESTION, data가 필수다. requestId와 mood·moodlets는 선택이고 채팅과 같은 형식이다. sessionId는 보내지 않는다. data의 transactionId는 양의 정수, occurredAt은 ISO 날짜시각, amount는 음수가 아닌 정수 원, questionType·questionOptions는 위 **분류 결과의 순서와 값 그대로** 필수다. merchantOrPayee만 선택이고 최대 255자 또는 null이다. 개인 송금은 생략을 권장한다. 다른 메시지 유형은 422다.
+2. userId와 type=CONTEXT_QUESTION, data가 필수다. requestId와 mood는 선택이고 채팅과 같은 형식이다. sessionId는 보내지 않는다. data의 transactionId는 양의 정수, occurredAt은 ISO 날짜시각, amount는 음수가 아닌 정수 원, questionType·questionOptions는 위 **분류 결과의 순서와 값 그대로** 필수다. merchantOrPayee만 선택이고 최대 255자 또는 null이다. 개인 송금은 생략을 권장한다. 다른 메시지 유형은 422다.
 
 <!-- schema MessageGenerationRequest -->
 ```json
@@ -319,8 +326,8 @@ recurring 각 항목은 proposalKey 문자열, type FIXED, name 문자열, categ
 ## 7. 나머지 API와 통합 점검
 
 - `GET /health`는 status와 agent_runtime을 반환한다. 실제 모델 연결 검사는 별도로 한다. `POST /internal/v1/agent/events`는 202 수신 확인 전용이고 `GET /internal/v1/agents/{user_id}`는 그 사용자의 인메모리 Agent 상태다. `POST /internal/v1/initial-blocks`는 200 수신 확인 전용이다. 세 경로 모두 위 Polling Job을 만들지 않는다.
-- Spring에서 기존 즉시 응답 DTO를 접수증과 서비스별 결과 DTO로 분리한다. 저장할 키는 사용자·세션, 원본 요청의 업무 키, jobId, 채팅 messageId와 순번, 질문 ID, 제안 처리 상태다. UI에는 Spring이 소유권을 확인한 결과만 제공한다. 앱에 전달할 중계 경로·카드 저장 방식은 미합의다.
-- [후보 PR 97](https://github.com/KAU-DoThis/Back_end/pull/97), [질문 PR 96](https://github.com/KAU-DoThis/Back_end/pull/96), [알림 PR 98](https://github.com/KAU-DoThis/Back_end/pull/98)은 확인 시점 개발 계약이다. 병합 시 enum과 DTO를 다시 대조한다. 후보 목록 조회가 저장을 유발할 수 있어 채팅마다 재계산할지는 Spring에서 결정한다. 질문 문구를 조회 시 조합하는 기존 경로에는 생성 문장을 보관하고 재사용할 정책이 필요하다.
+- Spring에서 접수증과 서비스별 결과 DTO를 구분한다. 저장할 키는 사용자·세션, 원본 요청의 업무 키, jobId, 채팅 messageId와 순번, 질문 ID, 제안 처리 상태다. UI에는 Spring이 소유권을 확인한 결과만 제공한다. 앱에 전달할 중계 경로·카드 저장 방식은 미합의다.
+- 후보 목록 조회가 저장을 유발할 수 있어 채팅마다 재계산할지는 Spring에서 결정한다. 질문 문구를 조회 시 조합하는 기존 경로에는 생성 문장을 보관하고 재사용할 정책이 필요하다.
 - 사전 통합 검증에는 가상 사용자로 202→완료, 같은 키 재시도, 질문 응답, 후속 수정, 취소, 범위 누락, 목표 중복과 템플릿 대체를 포함한다. 실서비스 큐·푸시·원장 쓰기는 이번 로컬 검증 범위 밖이다.
 
 ## 8. 나눌 돈 배분 제안

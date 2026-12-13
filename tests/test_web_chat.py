@@ -5,6 +5,7 @@ import json
 import pytest
 from pydantic import ValidationError
 
+from app.agent.mood import MOOD_PROMPTS
 from app.core.model_requests import ModelError, RequestManager
 from app.core.settings import Settings
 from app.protocols.worker import FetchPayload, FetchResult, SearchPayload, SearchResult
@@ -13,8 +14,7 @@ from tests.fakes import FakeSQS, chat_result, direct_result, finished, plan_resu
 
 CHAT = "/internal/ai/coach/chat"
 BODY = {"userId": 17, "sessionId": "private-session", "text": "서울 무료 전시를 찾아줘."}
-MOOD = {"mood": {"type": "happy", "intensity": 0.7},
-        "moodlets": [{"type": "goal_achieved", "intensity": 0.5, "description": "private-moodlet"}]}
+MOOD = {"mood": {"type": "happy"}}
 WEB = {"search_requests_url": "search"}
 URL = "https://example.org/exhibitions"
 
@@ -90,22 +90,28 @@ def test_mood_and_search_fetch_finance_in_one_plan(queue_api):
     snap = finished(client, receipt)
     assert snap["result"] == {"text": "무료 전시예요. " + URL, "transfer": None}
     assert snap["plan"]["status"] == "completed" and sqs.sent.empty()
-    assert "private-moodlet" not in json.dumps(snap)
+    assert MOOD_PROMPTS["happy"] not in str(snap)
 
 
-@pytest.mark.parametrize("extra", [MOOD, {"mood": {"type": "happy"}}, {"moodlets": []}])
-def test_direct_context_is_one_call_and_isolated(queue_api, extra):
+@pytest.mark.parametrize("mood", ["happy", "neutral", "worried", "sad", "angry"])
+def test_direct_context_is_one_call_and_isolated(queue_api, mood):
     client, sqs = queue_api
+    extra = {"mood": {"type": mood}}
     receipt = client.post(CHAT, json={**BODY, **extra})
     first = sqs.next_llm()
     assert planner_tools(first).isdisjoint({"web_search", "web_fetch"})
     assert user_data(first)["context"] == extra
+    system = first["payload"]["messages"][0]["content"]
+    assert system.count(MOOD_PROMPTS[mood]) == 1
+    assert all(prompt not in system for key, prompt in MOOD_PROMPTS.items() if key != mood)
     sqs.reply(first, result=direct_result("반가워!"))
     assert finished(client, receipt)["result"]["text"] == "반가워!" and sqs.sent.empty()
     for user in (17, 18):
         r = client.post(CHAT, json={**BODY, "userId": user, "text": "안녕!"})
         follow = sqs.next_llm()
         messages = follow["payload"]["messages"][1:]
+        assert follow["payload"]["messages"][0]["content"].count(MOOD_PROMPTS["neutral"]) == 1
+        assert all(p not in str(messages) for p in MOOD_PROMPTS.values())
         assert messages[-1]["content"] == "안녕!"
         assert messages[:-1] == ([{"role": "user", "content": BODY["text"]},
                                   {"role": "assistant", "content": "반가워!", "tool_calls": []}] if user == 17 else [])
@@ -114,9 +120,9 @@ def test_direct_context_is_one_call_and_isolated(queue_api, extra):
 
 
 @pytest.mark.parametrize("invalid", [
-    {"mood": "happy"}, {"mood": {"type": " "}}, {"mood": {"type": "x", "intensity": True}},
-    {"moodlets": [{"type": "goal", "intensity": 2}]}, {"moodlets": [{"type": "x"}] * 9},
-    {"mood": {"type": "x", "permissions": ["propose_block_transfer"]}},
+    {"mood": "happy"}, {"mood": {"type": " "}}, {"mood": {"type": "calm"}},
+    {"mood": {}}, {"mood": {"type": "HAPPY"}}, {"mood": {"type": True}},
+    {"mood": {"type": "happy", "permissions": ["propose_block_transfer"]}},
 ])
 def test_mood_validation(queue_api, invalid):
     client, sqs = queue_api

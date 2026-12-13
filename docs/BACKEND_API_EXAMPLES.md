@@ -13,7 +13,7 @@ Content-Type: application/json
 
 ## 금융 스냅샷과 독립 문장 생성
 
-아래는 실제 계좌·카드 식별자를 제외한 최초 채팅이다. 직전 3개 달력 월 전체를 포함하며 거래가 없는 달도 분모에 넣는다. 새 Job에만 새 금융 자료가 적용된다. 상세한 중첩 DTO·응답·실패 예시는 [Spring 전달본](integration/BACKEND_AI_FINAL_HANDOFF.ko.md)에 있다.
+아래는 실제 계좌·카드 식별자를 제외한 최초 채팅이다. 카테고리와 진행 중인 목표를 확인하면 거래 원장 없이도 절약을 제안할 수 있다. 새 Job에만 새 금융 자료가 적용된다. 상세한 중첩 DTO·응답·실패 예시는 [Spring 전달본](integration/BACKEND_AI_FINAL_HANDOFF.ko.md)에 있다.
 
 POST /internal/ai/coach/chat
 
@@ -21,12 +21,7 @@ POST /internal/ai/coach/chat
 ```json
 {
   "userId":7,"sessionId":"room-a","requestId":"save-1","text":"카페 지출 목표를 2만원으로 제안해 줘.",
-  "transactionCoverage":{"from":"2026-09-01","to":"2026-12-12","complete":true},
-  "transactions":[{"transactionId":711,"occurredAt":"2026-10-10T11:00:00+09:00","amount":90000,
-    "direction":"OUT","categoryId":33,"excluded":false,"isCanceled":false,"isOwnAccountTransfer":false},
-    {"transactionId":712,"occurredAt":"2026-12-01T12:00:00+09:00","amount":5000,"direction":"OUT","categoryId":33},
-    {"transactionId":713,"occurredAt":"2026-12-03T12:00:00+09:00","amount":5000,"direction":"OUT","categoryId":33},
-    {"transactionId":714,"occurredAt":"2026-12-05T12:00:00+09:00","amount":5000,"direction":"OUT","categoryId":33}],
+  "mood":{"type":"neutral"},
   "categories":[{"categoryId":33,"code":"CAFE","name":"카페/간식","categoryType":"EXPENSE"}],
   "savingGoals":[],
   "savingSuggestions":[{"suggestionId":59,"category":{"categoryId":33,"code":"CAFE","name":"카페/간식"},
@@ -35,17 +30,14 @@ POST /internal/ai/coach/chat
 }
 ```
 
-2026-12-12에 기존 후보를 선택한 경우의 completed.result 예시다. 기준 지출액은 90,000 ÷ 3이며 후보의 15,000원과 구분한다.
+제안에 성공한 경우의 completed.result 예시다. 사용자가 말한 2만원과 후보 ID는 AI 응답에 포함되지 않는다.
 
 <!-- schema CoachChatResponse -->
 ```json
 {
-  "text":"‘카페/간식’ 카테고리 전체의 지출을 2026-12-12부터 2027-01-11까지 20,000원으로 줄여볼까요? 기준 지출액 30,000원 대비 예상 절약액은 10,000원이에요. 아직 목표는 설정되지 않았어요.",
+  "text":"‘카페/간식’ 카테고리 전체의 지출을 줄여 보는 건 어때요? 아직 목표는 설정되지 않았어요. 금액과 횟수는 제안 카드에서 확인해 주세요.",
   "transfer":null,
-  "savingGoalProposal":{"categoryId":33,"categoryCode":"CAFE","categoryName":"카페/간식",
-    "baseAmount":30000,"targetAmount":20000,"expectedSaving":10000,
-    "startDate":"2026-12-12","endDate":"2027-01-11","linkedBlockId":null,"suggestionId":59,
-    "requiresUserConfirmation":true}
+  "savingGoalProposal":{"categoryId":33}
 }
 ```
 
@@ -119,8 +111,7 @@ POST /internal/ai/coach/chat
   "userId": 7,
   "sessionId": "room-a",
   "text": "생활비에서 여행으로 5만 원 이동을 제안해줘.",
-  "mood": {"type": "happy", "intensity": 0.7},
-  "moodlets": [{"type": "goal_achieved", "description": "저축 목표 달성", "intensity": 0.5}],
+  "mood": {"type": "happy"},
   "blocks": [{"blockId": 1, "name": "생활비", "balance": 58000}, {"blockId": 2, "name": "여행", "balance": 0}]
 }
 ```
@@ -143,12 +134,12 @@ POST /internal/ai/coach/chat
 
 ```json
 {
-  "text": "‘생활비’에서 ‘여행’으로 50,000원 이동하는 제안이에요. 변경 내용을 확인해 주세요. 아직 잔액은 변경되지 않았어요.",
+  "text": "‘생활비’에서 ‘여행’으로 50,000원 이동하는 제안이에요. 좋아요! 이동할 내용을 함께 확인해 봐요. 아직 잔액은 변경되지 않았어요.",
   "transfer": {"fromBlockId": 1, "toBlockId": 2, "amount": 50000}
 }
 ```
 
-채팅에서는 `blocks`, `waitingFunds`, `mood`, `moodlets`를 각각 생략할 수 있다. 감정 데이터는 이번 요청의 말투에만 참고한다. `result.transfer`에 값이 있으면 확인 카드를 표시하고, 실제 변경은 Spring이 사용자 확인 후 처리한다. [Mood 입력 제약과 협의 항목](BACKEND_API.md#채팅의-감정-배경)
+채팅의 blocks, waitingFunds, mood는 생략할 수 있다. 기분은 최초 요청의 말투에만 적용한다. 이동 확정은 Spring이 사용자 확인 후 처리한다. [기분과 블록 상태](BACKEND_API.md#초불이-기분과-블록-상태)
 
 <details>
 <summary>같은 채팅 API로 “안녕!”을 보낸 경우</summary>
@@ -444,24 +435,24 @@ GET /internal/ai/jobs/819d4749-d3d6-42fd-9db6-cf0a93fbc73f?userId=7&sessionId=ro
   "jobId": "819d4749-d3d6-42fd-9db6-cf0a93fbc73f",
   "type": "coach.chat",
   "status": "running",
-  "activity": {"code": "waiting_for_model", "message": "모델 응답을 기다리고 있어요."},
+  "activity": {"code": "waiting_for_model", "message": "블록 상태를 살펴보고 있어요."},
   "progress": null,
   "details": {
     "planId": "48316532-cae8-4b65-bbbd-7b99cd298409", "planRevision": 1,
     "stepId": "3a6b561d-ed0e-4c33-8cc8-c81a5f20d4a6"
   },
-  "message": "블록을 확인하고 이동을 제안할게요.",
+  "message": "블록 상태를 살펴보고 있어요.",
   "plan": {
-    "planId": "48316532-cae8-4b65-bbbd-7b99cd298409", "title": "블록 간 이동 제안", "status": "running",
+    "planId": "48316532-cae8-4b65-bbbd-7b99cd298409", "title": "요청 내용 확인하기", "status": "running",
     "currentStepId": "3a6b561d-ed0e-4c33-8cc8-c81a5f20d4a6", "planRevision": 1,
     "createdAt": "2026-12-01T12:15:49.000102+00:00", "updatedAt": "2026-12-01T12:15:49.000102+00:00",
     "steps": [
       {
-        "stepId": "3a6b561d-ed0e-4c33-8cc8-c81a5f20d4a6", "title": "블록 조회", "status": "running",
+        "stepId": "3a6b561d-ed0e-4c33-8cc8-c81a5f20d4a6", "title": "블록 상태 살펴보기", "status": "running",
         "summary": null, "startedAt": "2026-12-01T12:15:49.000102+00:00", "endedAt": null
       },
       {
-        "stepId": "431dd6cc-932e-46ca-ba96-19da0dd5be03", "title": "이동 제안", "status": "pending",
+        "stepId": "431dd6cc-932e-46ca-ba96-19da0dd5be03", "title": "블록 이동 제안하기", "status": "pending",
         "summary": null, "startedAt": null, "endedAt": null
       }
     ]
@@ -493,26 +484,26 @@ GET /internal/ai/jobs/819d4749-d3d6-42fd-9db6-cf0a93fbc73f?userId=7&sessionId=ro
   "activity": null,
   "progress": null,
   "details": {"planId": "48316532-cae8-4b65-bbbd-7b99cd298409", "planRevision": 1, "stepId": null},
-  "message": "블록을 확인하고 이동을 제안할게요.",
+  "message": null,
   "plan": {
-    "planId": "48316532-cae8-4b65-bbbd-7b99cd298409", "title": "블록 간 이동 제안", "status": "completed",
+    "planId": "48316532-cae8-4b65-bbbd-7b99cd298409", "title": "요청 내용 확인하기", "status": "completed",
     "currentStepId": null, "planRevision": 1, "createdAt": "2026-12-01T12:15:49.000102+00:00",
     "updatedAt": "2026-12-01T12:15:49.006156+00:00",
     "steps": [
       {
-        "stepId": "3a6b561d-ed0e-4c33-8cc8-c81a5f20d4a6", "title": "블록 조회", "status": "completed",
+        "stepId": "3a6b561d-ed0e-4c33-8cc8-c81a5f20d4a6", "title": "블록 상태 살펴보기", "status": "completed",
         "summary": "블록 정보를 확인했어요.", "startedAt": "2026-12-01T12:15:49.000102+00:00",
         "endedAt": "2026-12-01T12:15:49.003632+00:00"
       },
       {
-        "stepId": "431dd6cc-932e-46ca-ba96-19da0dd5be03", "title": "이동 제안", "status": "completed",
-        "summary": "확인할 이동 제안 후보를 준비했어요.", "startedAt": "2026-12-01T12:15:49.003632+00:00",
+        "stepId": "431dd6cc-932e-46ca-ba96-19da0dd5be03", "title": "블록 이동 제안하기", "status": "completed",
+        "summary": "이동 제안을 준비했어요.", "startedAt": "2026-12-01T12:15:49.003632+00:00",
         "endedAt": "2026-12-01T12:15:49.006156+00:00"
       }
     ]
   },
   "result": {
-    "text": "‘생활비’에서 ‘여행’으로 50,000원 이동하는 제안이에요. 변경 내용을 확인해 주세요. 아직 잔액은 변경되지 않았어요.",
+    "text": "‘생활비’에서 ‘여행’으로 50,000원 이동하는 제안이에요. 좋아요! 이동할 내용을 함께 확인해 봐요. 아직 잔액은 변경되지 않았어요.",
     "transfer": {"fromBlockId": 1, "toBlockId": 2, "amount": 50000}
   },
   "error": null,
@@ -655,10 +646,10 @@ GET /internal/ai/users/7/sessions/room-a/plans?status=completed&offset=0&limit=1
 {
   "plans": [
     {
-      "planId": "48316532-cae8-4b65-bbbd-7b99cd298409", "title": "블록 간 이동 제안", "status": "completed",
+      "planId": "48316532-cae8-4b65-bbbd-7b99cd298409", "title": "요청 내용 확인하기", "status": "completed",
       "currentStepId": null, "planRevision": 1, "createdAt": "2026-12-01T12:15:49.000102+00:00",
       "updatedAt": "2026-12-01T12:15:49.006156+00:00", "userId": 7, "sessionId": "room-a",
-      "goal": "블록 간 이동 제안", "createdJobId": "819d4749-d3d6-42fd-9db6-cf0a93fbc73f", "currentJobId": null
+      "goal": "요청 내용 확인하기", "createdJobId": "819d4749-d3d6-42fd-9db6-cf0a93fbc73f", "currentJobId": null
     }
   ],
   "hasMore": false
@@ -679,7 +670,7 @@ GET /internal/ai/plans/48316532-cae8-4b65-bbbd-7b99cd298409?userId=7&sessionId=r
 ```json
 {
   "planId": "48316532-cae8-4b65-bbbd-7b99cd298409",
-  "title": "블록 간 이동 제안",
+  "title": "요청 내용 확인하기",
   "status": "completed",
   "currentStepId": null,
   "planRevision": 1,
@@ -687,19 +678,19 @@ GET /internal/ai/plans/48316532-cae8-4b65-bbbd-7b99cd298409?userId=7&sessionId=r
   "updatedAt": "2026-12-01T12:15:49.006156+00:00",
   "steps": [
     {
-      "stepId": "3a6b561d-ed0e-4c33-8cc8-c81a5f20d4a6", "title": "블록 조회", "status": "completed",
+      "stepId": "3a6b561d-ed0e-4c33-8cc8-c81a5f20d4a6", "title": "블록 상태 살펴보기", "status": "completed",
       "summary": "블록 정보를 확인했어요.", "startedAt": "2026-12-01T12:15:49.000102+00:00",
       "endedAt": "2026-12-01T12:15:49.003632+00:00"
     },
     {
-      "stepId": "431dd6cc-932e-46ca-ba96-19da0dd5be03", "title": "이동 제안", "status": "completed",
-      "summary": "확인할 이동 제안 후보를 준비했어요.", "startedAt": "2026-12-01T12:15:49.003632+00:00",
+      "stepId": "431dd6cc-932e-46ca-ba96-19da0dd5be03", "title": "블록 이동 제안하기", "status": "completed",
+      "summary": "이동 제안을 준비했어요.", "startedAt": "2026-12-01T12:15:49.003632+00:00",
       "endedAt": "2026-12-01T12:15:49.006156+00:00"
     }
   ],
   "userId": 7,
   "sessionId": "room-a",
-  "goal": "블록 간 이동 제안",
+  "goal": "요청 내용 확인하기",
   "createdJobId": "819d4749-d3d6-42fd-9db6-cf0a93fbc73f",
   "currentJobId": null,
   "revisions": []

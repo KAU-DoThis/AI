@@ -16,7 +16,7 @@ QUESTIONS = {
 
 def message(kind="UNKNOWN_ITEM", **data):
     return dict(userId=321, requestId="q-12", type="CONTEXT_QUESTION",
-                mood=dict(type="worried", intensity=.8), moodlets=[dict(type="happy", description="감정비밀")],
+                mood=dict(type="worried"),
                 data={**dict(transactionId=12457, merchantOrPayee="네이버페이" if kind == "UNKNOWN_ITEM" else "개인비밀",
                              occurredAt="2026-12-12T22:00:00+09:00", amount=38000, questionType=kind,
                              questionOptions=question_options(kind)), **data})
@@ -38,7 +38,7 @@ def test_generation_and_retry(queue_api, kind):
     assert not payload["tools"] and payload["response_format"]["type"] == "json_schema"
     prompt = json.dumps(payload["messages"], ensure_ascii=False)
     assert "차분하고 부드럽게" in prompt
-    assert all(s not in prompt for s in ("321", "12457", "2026", "38000", "개인비밀", "감정비밀", "네이버페이"))
+    assert all(s not in prompt for s in ("321", "12457", "2026", "38000", "개인비밀", "네이버페이"))
     sqs.reply(job, result=chat_result(None, structured={"question": QUESTIONS[kind]}))
     done = finished(client, receipt)
     assert done["status"] == "completed" and done["plan"] is None
@@ -66,7 +66,7 @@ def test_alternate_phrasing_and_untrusted_merchant(queue_api):
     message(questionType="OTHER"), message(questionOptions=["SELF_TRANSFER"]),
     message("LATE_NIGHT_FOOD", questionOptions=["OVERTIME", "MEETUP", "JUST_BECAUSE"]),
     message("PERSONAL_TRANSFER", questionOptions=question_options("UNKNOWN_ITEM")),
-    message(occurredAt="어제"), dict(message(), mood={"type": "x", "intensity": 3}),
+    message(occurredAt="어제"), dict(message(), mood={"type": "anxious"}),
 ])
 def test_request_validation(client, body):
     assert client.post(ROUTE, json=body).status_code == 422

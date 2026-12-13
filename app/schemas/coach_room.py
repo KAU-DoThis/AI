@@ -27,6 +27,7 @@ class BlockContext(BaseModel):
     )
     status: NonEmptyText | None = None
     status_label: str | None = Field(default=None, alias="statusLabel", strict=True)
+    status_sub_label: str | None = Field(default=None, alias="statusSubLabel", strict=True)
 
 
 class WaitingFundContext(BaseModel):

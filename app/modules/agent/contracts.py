@@ -53,6 +53,7 @@ class AgentInput:
     context: dict[str, Any] = field(default_factory=dict)
     inbox: InputInbox | None = None
     recall: Callable[[str], Awaitable[list[str]]] | None = None
+    system_context: str = ""  # Host instructions, separate from user data and history.
 
     @property
     def input_version(self) -> int:

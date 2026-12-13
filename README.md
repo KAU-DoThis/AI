@@ -74,6 +74,7 @@ volumes:
 
 - [서버 구조와 실행 수명](docs/ARCHITECTURE.md)
 - [백엔드 API와 폴링 계약](docs/BACKEND_API.md)
+- [초불이 채팅 최신 연동 가이드](docs/integration/COACH_CHAT_INTEGRATION.ko.md) · [변경 및 검증 결과](docs/integration/COACH_CHAT_CHANGES_2026-12-13.ko.md)
 - [백엔드 최종 연동 명세](docs/integration/BACKEND_AI_FINAL_HANDOFF.ko.md) · [앱 카드·질문 표시](docs/integration/FRONTEND_AI_ACTIONS.ko.md) · [금융 도구·테스트 보고](docs/integration/FINANCIAL_AGENT_IMPLEMENTATION.ko.md)
 - [Worker 구현 계약](docs/WORKER_PROTOCOL.md) · [JSON Schema](docs/worker/schemas) · [요청·응답 예제](docs/worker/examples)
 - [이전 버전에서 전환](docs/MIGRATION.md)

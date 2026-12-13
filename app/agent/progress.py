@@ -5,6 +5,38 @@ from app.agent.plans import public_steps, steps_for_revision
 from app.core.jobs.store import now
 
 _ACTIVITIES = {"working": "요청을 처리하고 있어요.", "waiting_for_model": "모델 응답을 기다리고 있어요."}
+_STEPS = {
+    "get_blocks": ("블록 상태 살펴보기", "블록 상태를 살펴보고 있어요."),
+    "get_waiting_funds": ("나눌 돈 확인하기", "나눌 돈을 확인하고 있어요."),
+    "get_transactions": ("거래 내역 확인하기", "거래 내역을 확인하고 있어요."),
+    "analyze_spending": ("소비 내역 살펴보기", "어디에 얼마나 썼는지 살펴보고 있어요."),
+    "get_categories": ("카테고리 확인하기", "카테고리를 확인하고 있어요."),
+    "get_saving_goals": ("현재 절약 목표 확인하기", "현재 절약 목표를 확인하고 있어요."),
+    "get_saving_suggestions": ("절약할 곳 찾아보기", "어디서 지출을 줄일 수 있을지 살펴보고 있어요."),
+    "propose_saving_goal": ("절약 목표 제안하기", "절약 목표를 제안할 수 있는지 확인하고 있어요."),
+    "propose_block_transfer": ("블록 이동 제안하기", "블록 이동 조건을 확인하고 있어요."),
+    "ask_user": ("필요한 내용 물어보기", "답변에 필요한 내용을 여쭤볼게요."),
+    "web_search": ("공개 자료 찾아보기", "관련 자료를 찾고 있어요."),
+    "web_fetch": ("자료 내용 살펴보기", "찾은 자료를 읽고 있어요."),
+}
+_CHECK = ("요청 내용 확인하기", "요청 내용을 확인하고 있어요.")
+_ANSWER = ("답변 정리하기", "답변을 정리하고 있어요.")
+_REPLAN = "추가 요청을 반영하고 있어요."
+
+
+def _step_label(step, last):
+    tools = step.get("tools", [])
+    if len(tools) == 1:
+        return _STEPS.get(tools[0], _CHECK)
+    if set(tools) == {"get_blocks", "get_waiting_funds"}:
+        return "블록과 나눌 돈 확인하기", "블록과 나눌 돈을 함께 확인하고 있어요."
+    if tools:
+        return "필요한 정보 살펴보기", "요청에 필요한 정보를 살펴보고 있어요."
+    if step.get("optionalTools"):
+        return "추가로 필요한 일 확인하기", "추가로 필요한 일이 있는지 살펴보고 있어요."
+    if step.get("hasExcerpt"):
+        return "알려주신 내용 살펴보기", "알려주신 내용을 살펴보고 있어요."
+    return _ANSWER if last else ("확인한 내용 살펴보기", "앞서 확인한 내용을 살펴보고 있어요.")
 
 
 class Progress:
@@ -12,27 +44,49 @@ class Progress:
     def __init__(self, ctx, plans):
         self.ctx, self.plans = ctx, plans
         self.plan = None
-        self.private_plan = False
+        self._chat = ctx.job.type == "coach.chat"
+        self._messages = {}
 
     def _public_plan(self, title, goal, steps, message):
-        if not self.private_plan:
+        if not self._chat:
             return title, goal, steps, message
-        # The agent keeps its own instructions. Never persist model-provided
-        # titles or descriptions derived from transaction evidence on replan.
-        public = [{**({"stepId": s["stepId"]} if "stepId" in s else {}),
-                   "title": f"요청 확인 {n}단계"} for n, s in enumerate(steps, 1)]
-        return "금융 요청 확인", "금융 요청 확인", public, "요청에 필요한 정보를 확인하고 있어요."
+        # Even a chat without a ledger can contain private data. Keep model text
+        # and tool metadata out of both current and historical plan projections.
+        public = []
+        for index, step in enumerate(steps):
+            label, detail = _step_label(step, index == len(steps) - 1)
+            self._messages[label] = detail
+            item = {"title": label}
+            if "stepId" in step:
+                item["stepId"] = step["stepId"]
+            public.append(item)
+        heading = public[0]["title"] if len(public) == 1 else "요청 내용 확인하기"
+        return heading, heading, public, _REPLAN if self.plan else "요청을 확인하고 있어요."
 
     def activity(self, code):
-        self.ctx.activity(code, _ACTIVITIES[code])
+        message = _ACTIVITIES[code]
+        if self._chat:
+            message = self.ctx.job.message or ("답변을 준비하고 있어요." if code == "waiting_for_model" else _CHECK[1])
+        self.ctx.activity(code, message)
 
     def model(self, state):
         if state not in {"request", "response", "failed"}:
             raise ValueError("Invalid model event")
+        if self._chat and not self.plan and self.ctx.job.inbox.applied > 1:
+            self.ctx.job.message = _REPLAN
         self.activity("waiting_for_model" if state == "request" else "working")
         self.ctx.event("model." + state)
 
     def tool(self, name, state):
+        if self._chat and self.ctx.active:
+            if state == "running":
+                self.ctx.job.message = _STEPS.get(name, _CHECK)[1]
+            elif state == "failed":
+                self.ctx.job.message = "요청을 진행할 수 있는지 다시 살펴보고 있어요."
+            elif self.plan and self.plan.current_step == self.plan.steps[-1]["stepId"]:
+                self.ctx.job.message = _ANSWER[1]
+            else:
+                self.ctx.job.message = "확인한 내용을 정리하고 있어요."
         self.ctx.event("tool." + state, name=name)
 
     def _record(self, kind, step_id=None, *, message=None):
@@ -70,7 +124,9 @@ class Progress:
         plan = self.plan
         if not plan or not self.ctx.active:
             raise ValueError("Cannot interrupt an inactive plan")
-        summary = "새 사용자 입력으로 이 단계의 실행을 중단했어요."
+        if self._chat:
+            self.ctx.job.message = _REPLAN
+        summary = "추가 요청을 반영하려고 이 단계를 멈췄어요."
         if plan.current_step:
             self._end_current("interrupted", summary)
         for step in plan.steps:
@@ -115,6 +171,8 @@ class Progress:
             if plan.current_step or not step or step["status"] not in {"pending", "failed", "interrupted"}:
                 raise ValueError("Step unavailable")
             plan.current_step = step_id
+            if self._chat:
+                self.ctx.job.message = self._messages[step["title"]]
             step.update(status="running", summary=None, startedAt=now(), endedAt=None)
             self._record("step.running", step_id)
         elif plan.current_step is None or plan.current_step != step_id:
@@ -128,6 +186,8 @@ class Progress:
         self.release(discard=True)
 
     def release(self, *, discard=False, outcome=None):
+        if self._chat:
+            self.ctx.job.message = None
         if plan := self.plan:
             if plan.current_step:
                 if outcome == "failed":

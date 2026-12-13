@@ -7,8 +7,8 @@
 | POST 경로 | 입력 | 완료된 Job의 result |
 |---|---|---|
 | /internal/ai/coach/room | userId, sessionId, blocks, waitingFunds. 두 배열 필수, 빈 배열 허용 | greeting, 서로 다른 suggestions 3개 |
-| /internal/ai/coach/chat | userId, sessionId, **text**, 선택적 금융 스냅샷, mood, moodlets | text, transfer(객체 또는 null), 제안 시에만 savingGoalProposal |
-| /internal/ai/messages/generate | userId, type=CONTEXT_QUESTION, data, 선택적 mood, moodlets | title, text |
+| /internal/ai/coach/chat | userId, sessionId, **text**, 선택적 금융 스냅샷, mood | text, transfer(객체 또는 null), 제안 시에만 savingGoalProposal |
+| /internal/ai/messages/generate | userId, type=CONTEXT_QUESTION, data, 선택적 mood | title, text |
 | /internal/ai/waiting-funds/allocation/propose | userId, waitingFund, blocks | waitingFundId, allocations, allocatedAmount, remainingAmount, text |
 | /internal/v1/classify | transactions 1~1000건, 선택적 userId | results |
 | /internal/v1/classify/initial | transactions 1~5000건, 선택적 userId | results, recurring |
@@ -43,7 +43,7 @@ chat에서 blocks/waitingFunds가 누락 또는 null이면 미제공, []면 비�
 
 [연동 명세](integration/BACKEND_AI_FINAL_HANDOFF.ko.md)에 전체 필드 표와 검증된 예시가 있다. 채팅은 blocks, waitingFunds 외에 transactions, transactionCoverage, categories, savingGoals, savingSuggestions를 받는다. 누락·null과 빈 배열을 구별한다. 본문 2MiB 초과는 413, 거래 3,000건 초과·중복 ID·범위 밖 거래는 422다. transactionCoverage의 from과 to는 KST 양끝 포함 날짜이며 complete는 전체 기간 제공 여부다.
 
-절약 목표 제안에는 실제 categoryId와 이름·코드, 원 단위 baseAmount, targetAmount, expectedSaving, 시작·종료일, 선택적 linkedBlockId·suggestionId와 requiresUserConfirmation=true가 있다. 시작 월 직전 3개 월 전체가 필요하다. 목표 조회 자료와 실제 카테고리가 있어야 한다. Spring은 한 건의 사용자 확인 이후에 현재 상태로 재검증한다.
+절약 목표 제안은 `savingGoalProposal: {"categoryId": 12}`만 추가한다. 최초 요청의 categories에서 EXPENSE 유형과 ID를 확인하고 savingGoals에서 ACTIVE 중복을 검사한다. 전체 거래는 필요 없다. Spring이 목표 금액·횟수·기간과 카드 문장을 계산하고 승인과 등록을 담당한다. 기존 목표의 지난달 지출과 실적, 진행률은 전달받은 값을 보존한다. [신규 스냅샷과 현재 Spring 전송 범위](integration/COACH_CHAT_INTEGRATION.ko.md)
 
 전액 취소는 excluded=true로 결과를 유지하고 모델과 질문을 생략한다. Spring이 중복·규칙 검사를 마친 거래에만 문장 생성 Job을 접수한다. data에는 transactionId, occurredAt, amount, questionType, questionOptions와 선택적 merchantOrPayee를 넣는다. userId 단독 범위로 폴링한다. 생성 실패 시 Spring 템플릿을 쓰고 취소 시 자동 발송하지 않는다. 거래 질문의 답변은 Spring이 받는다.
 
@@ -59,28 +59,24 @@ Spring은 최초 요청과 후속 메시지를 모두 같은 `POST /internal/ai/
 
 **한 Job이 여러 사용자 메시지와 최종 답변 하나를 처리한다.** 202는 메시지 접수 확인이다. UI는 `messageId`로 사용자 메시지를 식별하고, 같은 Job의 모든 접수증에 대해 폴링 하나를 유지한다. 이미 받은 메시지를 재전송하면 Job이 완료된 뒤에도 보관 기간 안에서는 최초의 ID·순번·appended 값과 **현재** Job 상태를 받는다. `messageSeq`는 그 Job에서 1부터 시작하는 서버 접수 순서다. Job 상태의 `acceptedInputSeq`는 마지막 접수 순번이고 `appliedInputSeq`는 에이전트가 모델 입력으로 구성한 마지막 순번이다. 이벤트 커서 `lastEventSeq`는 별도로 관리한다.
 
-후속 요청은 `userId`, `sessionId`, `text`와 재전송용 키만 보내면 된다. 금융 스냅샷 전체와 `mood`, `moodlets`는 최초 요청 값을 Job 전체에서 사용한다. 후속 요청에 이 필드를 보내면 DTO 검증과 멱등성 비교에는 포함되며, 생략·null·빈 배열도 기존 실행 컨텍스트를 덮어쓰지 않는다. 새 입력 뒤에는 최신 조건으로 다시 만든 이동 또는 절약 목표 제안 한 건만 결과에 포함될 수 있다.
+후속 요청은 `userId`, `sessionId`, `text`와 재전송용 키만 보내면 된다. 금융 스냅샷 전체와 `mood`는 최초 요청 값을 Job 전체에서 사용한다. 후속 요청에 이 필드를 보내면 DTO 검증과 멱등성 비교에는 포함되며, 생략·null·빈 배열도 기존 실행 컨텍스트를 덮어쓰지 않는다. 새 입력 뒤에는 최신 조건으로 다시 만든 이동 또는 절약 목표 제안 한 건만 결과에 포함될 수 있다.
 
 “그만해” 같은 일반 입력은 다음 안전한 실행 지점에서 해석한다. 중단 확인을 답하면 Job은 `completed`이고 이전 계획은 `discarded`가 된다. 화면의 즉시 취소 버튼은 기존 `/jobs/{jobId}/cancel`을 사용해 `cancelled` 상태를 받는다. 계획 변경 시에는 같은 planId의 `planRevision`과 단계 목록을 함께 갱신한다.
 
-## 채팅의 감정 배경
+## 초불이 기분과 블록 상태
 
 `POST /internal/ai/coach/chat` 요청 예시다.
 
 ```json
 {
-  "userId": 7, "sessionId": "room-a", "text": "초불아 뭐하고 있어?",
-  "mood": {"type": "happy", "intensity": 0.7},
-  "moodlets": [{"type": "goal_achieved", "description": "저축 목표 달성", "intensity": 0.5}]
+  "userId": 7, "sessionId": "room-a", "text": "생활비 블록을 살펴봐 줘.",
+  "mood": {"type": "worried"},
+  "blocks": [{"blockId": 1, "name": "생활비", "balance": 30000,
+              "status": "CAUTION", "statusLabel": "주의", "statusSubLabel": "소비 속도가 빨라요"}]
 }
 ```
 
-| 필드 | AI 서버에서 받는 값 |
-|---|---|
-| `mood` | 선택적 객체 또는 null. 객체를 보내면 `type`은 필수 문자열(앞뒤 공백 제거 후 1~64자), `intensity`는 선택적 숫자 0~1 또는 null |
-| `moodlets` | 선택적 배열 또는 null. 최대 8개, 빈 배열 허용. 각 객체는 같은 `type`·`intensity` 규칙과 선택적 `description`(1~256자 또는 null)을 사용 |
-
-두 필드는 각각 생략할 수 있다. 내부 객체에 정의되지 않은 필드나 허용 범위를 벗어난 값은 HTTP 422다. Spring이 계산한 값을 이번 채팅의 말투 배경으로 전달한다. 기존 접수·폴링 형식과 최종 `text`·`transfer`는 동일하다. 이 입력 형태는 AI 서버의 구현안이며, 사용할 감정 코드, 강도 척도와 Moodlet 개수·설명 길이는 Spring 팀과 합의가 필요하다.
+mood.type은 happy, neutral, worried, sad, angry 중 하나다. mood 생략 또는 null은 neutral이며 미지원 값과 정의되지 않은 키는 422다. Spring이 정한 초불이 기분을 말투에만 사용한다. 블록 상태 SAFE·CAUTION·DANGER와 두 문자열 라벨은 상담용 데이터다. statusSubLabel은 null일 수 있다.
 
 ## 상태, 이벤트, 취소
 
@@ -140,7 +136,7 @@ Spring은 `POST /internal/ai/coach/chat`에 `userId`, `sessionId`, `text`와 이
 
 | 필드 | 화면에서 사용할 값 |
 |---|---|
-| `message` | 현재 계획의 짧은 안내 문구. 계획이 바뀌면 새 값을 표시한다. 최종 답변은 `result.text`에 있다. |
+| `message` | 현재 단계·조회·재계획·답변 작성에 맞춰 갱신되는 안내 문구. 완료 시 null이다. 최종 답변은 `result.text`에 있다. |
 | `plan` | 계획 제목과 전체 단계의 최신 공개 상태. `steps` 순서대로 표시하고 `currentStepId`에 해당하는 단계를 강조한다. |
 | `plan.steps[].summary` | 단계가 끝났을 때 서버가 기록한 공개 요약. `startedAt`과 `endedAt`은 서버 시각이며, 해당 전이 전에는 null이다. |
 
@@ -155,14 +151,14 @@ Spring은 `POST /internal/ai/coach/chat`에 `userId`, `sessionId`, `text`와 이
 ```json
 {
   "status": "running",
-  "message": "블록을 확인하고 이동 제안을 준비할게요.",
+  "message": "블록 상태를 살펴보고 있어요.",
   "plan": {
-    "planId": "p1", "title": "여행 자금 이동 준비", "status": "running",
+    "planId": "p1", "title": "요청 내용 확인하기", "status": "running",
     "planRevision": 1, "currentStepId": "s1",
     "createdAt": "2026-12-01T01:00:01+00:00", "updatedAt": "2026-12-01T01:00:01+00:00",
     "steps": [
-      {"stepId":"s1","title":"현재 블록 확인","status":"running","summary":null,"startedAt":"2026-12-01T01:00:01+00:00","endedAt":null},
-      {"stepId":"s2","title":"이동 제안 준비","status":"pending","summary":null,"startedAt":null,"endedAt":null}
+      {"stepId":"s1","title":"블록 상태 살펴보기","status":"running","summary":null,"startedAt":"2026-12-01T01:00:01+00:00","endedAt":null},
+      {"stepId":"s2","title":"블록 이동 제안하기","status":"pending","summary":null,"startedAt":null,"endedAt":null}
     ]
   },
   "result": null, "error": null
@@ -211,7 +207,7 @@ Spring은 `POST /internal/ai/coach/chat`에 `userId`, `sessionId`, `text`와 이
 
 시작하지 않은 단계는 pending으로 남는다. 첫 모델 호출에서 실패했다면 `plan`도 null이다. 상태 GET과 이벤트 GET은 작업을 추가 실행하지 않는다. 기존 클라이언트는 같은 URL과 종료 상태, `result.text`와 `result.transfer`를 계속 사용할 수 있다.
 
-제안 카드는 `result.transfer`에 값이 있을 때 표시한다. 앞 단계에서 제안 후보를 준비했더라도, 뒤 단계에서 조건을 검토해 제안을 생략하면 최종 transfer는 null이다. 단계 요약은 실행 내역이며 금융 작업의 승인 상태는 Spring에서 관리한다.
+이동 제안 카드는 `result.transfer`에 값이 있을 때 표시한다. 앞 단계에서 제안 후보를 준비했더라도, 뒤 단계에서 조건을 검토해 제안을 생략하면 최종 transfer는 null이다. 단계 요약은 실행 내역이며 금융 작업의 승인 상태는 Spring에서 관리한다.
 
 ## 중복, 보관, 오류
 

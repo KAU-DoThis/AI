@@ -9,6 +9,7 @@ from typing import Any
 from uuid import uuid4
 from app.modules.agent.contracts import Agent, AgentResult
 from app.modules.agent.tools import ToolExecution
+from app.schemas.coach_chat import MoodType
 
 @dataclass(frozen=True)
 class ChatExecution:
@@ -18,6 +19,7 @@ class ChatExecution:
     agent_id: str
     result: AgentResult
     tool_executions: tuple[ToolExecution, ...] = ()
+    mood: MoodType = "neutral"
 
 @dataclass
 class UserSession:
