@@ -61,16 +61,24 @@ def _protect(value, context, *, url=False):
     if private(context.session_id) and len(context.session_id) >= 4:
         reject()
     for row in [*(snapshot.get("blocks") or ()), *(snapshot.get("waitingFunds") or ())]:
-        if any(private(row.get(k)) for k in ("name", "balance", "targetAmount", "amount", "label", "description")):
+        if any(private(row.get(k)) for k in ("name", "balance", "targetAmount", "amount", "label", "description",
+                                             "statusLabel", "statusSubLabel")):
             reject()
     if finance:
         for row in finance.transactions or ():
             if any(private(v) for v in (row.merchant_or_payee, row.amount, row.context_tag,
                                         row.dutch_pay.my_share if row.dutch_pay else None)):
                 reject()
-        for item in (*(finance.goals or ()), *(finance.suggestions or ())):
-            if any(private(v) for v in (item.base_amount, item.expected_saving, getattr(item, "target_amount", None),
-                                        getattr(item, "spent", None), getattr(item, "action", None))):
+        for goal in finance.goals or ():
+            if any(private(v) for v in (
+                goal.last_month_amount, goal.base_amount, goal.average_amount, goal.target_amount,
+                goal.spent_amount, goal.spent, goal.expected_saving, goal.confirmed_saving,
+                goal.category_name, goal.category.name if goal.category else None,
+                goal.linked_block.name if goal.linked_block else None,
+            )):
+                reject()
+        for item in finance.suggestions or ():
+            if any(private(v) for v in (item.base_amount, item.expected_saving, item.action)):
                 reject()
     if scope and (scope.restricted or scope.memories):
         # In turns with private evidence, do not accept new model-authored

@@ -11,6 +11,7 @@ from app.core.errors import ServiceError
 from app.modules.memory.contracts import ConversationSnapshot
 from app.modules.memory.service import MemoryService
 from app.agent.chat_session import ChatExecution, UserSession
+from app.agent.mood import MOOD_PROMPTS
 from app.modules.agent.contracts import Agent, AgentError, AgentInput, AgentResult, InputInbox
 from app.modules.agent.tools import ToolContext, ToolExecution, ToolExecutor, ToolRegistry
 from app.schemas.coach_chat import CoachChatRequest
@@ -122,6 +123,7 @@ class AgentManager:
             recall = None
             if self._memory is not None:
                 recall = self._memory.recall_for(user.user_id, request.session_id, history)
+            mood = request.mood.type if request.mood else "neutral"
             model_context = request.model_context()
             if request.has_finance:
                 model_context["todayKst"] = context.snapshot["finance"].today.isoformat()
@@ -131,7 +133,7 @@ class AgentManager:
 
             with public_input(user_texts, request.has_finance, recall) as guarded:
                 turn = AgentInput(request.text, history, progress, context=model_context, inbox=inbox,
-                                  recall=guarded)
+                                  recall=guarded, system_context=MOOD_PROMPTS[mood])
                 result = await user.engine.run(turn, executor)
             if not isinstance(result, AgentResult) or not result.message.strip():
                 raise AgentError("INVALID_RESPONSE")
@@ -141,7 +143,7 @@ class AgentManager:
             if inbox is not None and not (result.input_version == inbox.applied == inbox.version):
                 raise AgentError("INVALID_RESPONSE")
             execution = ChatExecution(execution_id, user.user_id, request.session_id, user.agent_id,
-                                      result, executor.executions())
+                                      result, executor.executions(), mood=mood)
             if self._result_processor:
                 execution = self._result_processor(execution)
             exchange = turn.user_messages(result.input_version)

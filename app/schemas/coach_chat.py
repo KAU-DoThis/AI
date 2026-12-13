@@ -1,5 +1,5 @@
 """Backend -> AI chat contract; actual mutations belong to the backend."""
-from typing import Annotated
+from typing import Annotated, Literal
 
 from app.schemas.jobs import RequestKey
 from app.schemas.finance import FinanceFields, SavingGoalProposal
@@ -21,14 +21,12 @@ ChatText = Annotated[
 ]
 
 
+MoodType = Literal["happy", "neutral", "worried", "sad", "angry"]
+
+
 class Mood(BaseModel):
-    model_config = ConfigDict(strict=True, extra="forbid", allow_inf_nan=False)
-    type: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)]
-    intensity: float | None = Field(default=None, ge=0, le=1)
-
-
-class Moodlet(Mood):
-    description: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=256)] | None = None
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    type: MoodType
 
 
 class CoachChatRequest(FinanceFields):
@@ -46,10 +44,9 @@ class CoachChatRequest(FinanceFields):
         default=None, alias="waitingFunds", max_length=128
     )
     mood: Mood | None = None
-    moodlets: list[Moodlet] | None = Field(default=None, max_length=8)
 
     def model_context(self) -> dict:
-        return self.model_dump(include={"mood", "moodlets"}, exclude_none=True)
+        return self.model_dump(include={"mood"}, exclude_none=True)
 
     @field_validator("session_id", "request_id")
     @classmethod
@@ -62,7 +59,7 @@ class CoachChatRequest(FinanceFields):
         return {
             "finance": self.finance_snapshot(),
             "blocks": None if self.blocks is None else [
-                block.model_dump(by_alias=True, exclude_none=True) for block in self.blocks
+                block.model_dump(by_alias=True, exclude_unset=True) for block in self.blocks
             ],
             "waitingFunds": None if self.waiting_funds is None else [
                 fund.model_dump(by_alias=True, exclude_none=True) for fund in self.waiting_funds

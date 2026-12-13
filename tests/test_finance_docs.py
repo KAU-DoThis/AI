@@ -1,7 +1,6 @@
-"""Keep handoff examples executable, including the dev baseline example."""
+"""Keep handoff examples executable, including the category-only proposal."""
 import json
 import re
-from datetime import date
 from pathlib import Path
 
 from app.schemas.classify import ClassifyRequest, ClassifyResponse, InitialClassifyRequest, InitialClassifyResponse
@@ -11,7 +10,11 @@ from app.schemas.jobs import ChatAccepted, JobSnapshot, QuestionInteraction, Use
 from app.schemas.messages import GeneratedMessage, MessageGenerationRequest
 from app.services.classify import classify, classify_initial
 from app.services.messages import MessageGenerationService
-from app.tools.finance import GoalArguments, propose_saving_goal
+from app.agent.chat_session import ChatExecution
+from app.modules.agent.contracts import AgentResult
+from app.modules.agent.tools import ToolContext, ToolExecutor
+from app.services.coach_chat import build_chat_response
+from app.tools.fintris_chat import build_fintris_chat_tools
 
 ROOT = Path(__file__).resolve().parents[1] / "docs"
 MODELS = [ChatAccepted, JobSnapshot, CoachRoomRequest, CoachRoomResponse, CoachChatRequest, CoachChatResponse,
@@ -38,11 +41,7 @@ async def test_handoff_examples(classifier):
     examples = load_examples(ROOT / "integration" / "BACKEND_AI_FINAL_HANDOFF.ko.md")
     assert set(examples) == {model.__name__ for model in MODELS}
     chat = CoachChatRequest.model_validate(examples["CoachChatRequest"][0])
-    chat._today = date(2026, 12, 12)
-    expected = examples["CoachChatResponse"][-1]["savingGoalProposal"]
-    args = GoalArguments.model_validate({k: expected[k] for k in ("categoryId", "targetAmount", "linkedBlockId")})
-    proposal = propose_saving_goal(args, chat.finance_snapshot(), chat.snapshot()["blocks"])
-    assert proposal["savingGoalProposal"] == expected
+    await check_proposal(chat, examples["CoachChatResponse"][-1])
     batch = ClassifyRequest.model_validate(examples["ClassifyRequest"][0])
     result = ClassifyResponse(results=await classify(classifier, batch.transactions))
     assert result.model_dump(mode="json") == examples["ClassifyResponse"][0]
@@ -60,10 +59,7 @@ async def test_handoff_examples(classifier):
 async def test_public_examples():
     examples = load_examples(ROOT / "BACKEND_API_EXAMPLES.md", '<a id="coach">')
     request = CoachChatRequest.model_validate(examples["CoachChatRequest"][0])
-    request._today = date(2026, 12, 12)
-    args = GoalArguments(categoryId=33, targetAmount=20000, suggestionId=59)
-    proposal = propose_saving_goal(args, request.finance_snapshot(), None)
-    assert proposal["savingGoalProposal"] == examples["CoachChatResponse"][0]["savingGoalProposal"]
+    await check_proposal(request, examples["CoachChatResponse"][0])
 
     async def worker(task, payload):
         return {"structured_output": {"question": "어떤 용도로 보낸 돈이야?"}}
@@ -71,3 +67,26 @@ async def test_public_examples():
     message = MessageGenerationRequest.model_validate(examples["MessageGenerationRequest"][0])
     generated = await MessageGenerationService(worker, "test").generate(message)
     assert generated.model_dump() == examples["GeneratedMessage"][0]
+
+
+async def check_proposal(chat, expected):
+    context = ToolContext(chat.user_id, chat.session_id, "example", chat.snapshot())
+    executor = ToolExecutor(build_fintris_chat_tools(), context)
+    args = expected["savingGoalProposal"]
+    receipt = await executor.execute("propose_saving_goal", args, input_version=1)
+    assert receipt["ok"] and receipt["data"]["savingGoalProposal"] == args
+    execution = ChatExecution("example", chat.user_id, chat.session_id, "agent",
+                              AgentResult("제안", [], input_version=1), executor.executions(),
+                              mood=chat.mood.type if chat.mood else "neutral")
+    assert build_chat_response(execution).model_dump(by_alias=True) == expected
+
+
+async def test_latest_chat_contract():
+    examples = load_examples(ROOT / "integration" / "COACH_CHAT_INTEGRATION.ko.md")
+    body, = examples["CoachChatRequest"]
+    assert json.loads((ROOT.parent / "examples" / "coach_chat_request.json").read_text(encoding="utf-8")) == body
+    chat = CoachChatRequest.model_validate(body)
+    normal, transfer, saving = examples["CoachChatResponse"]
+    assert normal["transfer"] is None and "savingGoalProposal" not in normal
+    assert transfer["transfer"]["amount"] == 50000 and "savingGoalProposal" not in transfer
+    await check_proposal(chat, saving)

@@ -56,7 +56,7 @@ class SimpleAgent:
         """A planned step yields to its planner when its input or tool scope changes."""
         version = request.input_version if input_version is None else input_version
         turn = request.user_messages(version)
-        system = "\n".join(filter(None, (self._system_prompt, instructions)))
+        system = "\n".join(filter(None, (self._system_prompt, request.system_context, instructions)))
         messages = [{"role": "system", "content": system},
                     *deepcopy(request.history), *request.model_messages(version)]
         first_user_index = 1 + len(request.history)

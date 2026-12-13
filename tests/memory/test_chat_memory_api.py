@@ -7,6 +7,7 @@ from contextlib import closing, contextmanager
 import pytest
 from fastapi.testclient import TestClient
 
+from app.agent.mood import MOOD_PROMPTS
 from app.core.settings import Settings
 from app.main import create_app
 from tests.conftest import TEST_TOKEN
@@ -37,9 +38,10 @@ def test_idle_archive_recalls_in_new_room_of_same_user_after_restart(monkeypatch
     preference = "그리고 월세는 매달 25일에 내."
     events = ["제주도 자전거 여행을 저축 목표로 정했다.", "월세 납부일은 매월 25일이다."]
     with server(path) as (client, sqs):
-        first = client.post(CHAT, json={**OWNER, "text": goal,
+        first = client.post(CHAT, json={**OWNER, "text": goal, "mood": {"type": "angry"},
                                         "blocks": [{"blockId": 27, "name": "snapshot-only", "balance": 70000}]})
         stale = sqs.next_llm()
+        assert MOOD_PROMPTS["angry"] in stale["payload"]["messages"][0]["content"]
         followup = client.post(CHAT, json={**OWNER, "requestId": "rent", "text": preference})
         assert followup.json()["jobId"] == first.json()["jobId"]
         sqs.reply(stale, result=direct_result("이전 응답"))
@@ -54,6 +56,8 @@ def test_idle_archive_recalls_in_new_room_of_same_user_after_restart(monkeypatch
         retiring = client.portal.start_task_soon(agents.cleanup_idle)
         summary_request = sqs.next_llm()
         transcript = summary_request["payload"]["messages"][-1]["content"]
+        assert all(p not in str((user.rooms, user.unarchived, summary_request)) for p in MOOD_PROMPTS.values())
+        assert '"mood"' not in transcript
         assert all(text in transcript for text in [goal, preference, final_reply])
         assert "snapshot-only" not in transcript and "이전 응답" not in transcript
         assert stored_events(path) == []

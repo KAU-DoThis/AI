@@ -2,7 +2,7 @@
 
 2026-12-12 KST · 로컬 AI 서버 · [백엔드 연동 명세](BACKEND_AI_FINAL_HANDOFF.ko.md) · [앱 표시 가이드](FRONTEND_AI_ACTIONS.ko.md)
 
-**나눌 돈 AI 제안**은 [백엔드 팀 전달용 가이드](WAITING_FUND_ALLOCATION.ko.md)와 11절에 정리했다. 1~10절의 구현 범위와 테스트 수치는 이전 금융 에이전트 작업 기준이다.
+**나눌 돈 AI 제안**은 [백엔드 팀 전달용 가이드](WAITING_FUND_ALLOCATION.ko.md)와 11절에 정리했다. 측정값, 테스트 수와 변경 파일은 당시 작업 기록이다. 채팅 계약은 12월 13일 기준으로 갱신했다. [최신 연동 가이드](COACH_CHAT_INTEGRATION.ko.md)
 
 ## 1. 결과와 검증 범위
 
@@ -10,14 +10,14 @@
 
 기준 브랜치는 `feat/agent-sqs-runtime`, 커밋은 `198cae73a8297c6294249c8a0196d2bb2ab9f9ef`다. 기존 미커밋 변경이 들어 있는 로컬 트리에서 작업했다. 작업 전 149개 파일의 SHA-256을 기준으로 이번 변경을 구분했다. 브랜치 변경, 초기화, 커밋, 푸시, 배포는 하지 않았다. [이전 현황 조사](CURRENT_INTEGRATION_AUDIT.ko.md)는 구현 전 기록으로 보존했다.
 
-**AI 구현 완료와 양쪽 서버 연결은 별개의 상태다.** [Spring dev](https://github.com/KAU-DoThis/Back_end/tree/7b61c39c7424da28c7b2677e74cf99bc8f32f199)의 기존 코치 클라이언트는 동기 응답을 읽는다. 202 이후 statusUrl을 조회하도록 변경해야 한다. 배포 상태를 시험하지 않았으며 백엔드·프론트엔드 코드를 수정하지 않았다.
+Spring dev의 202 폴링과 카드 처리, 아직 전달하지 않는 금융 자료는 [현재 연동 차이](COACH_CHAT_INTEGRATION.ko.md#1-현재-백엔드와-적용할-계약)를 참고한다.
 
 ### 참고한 백엔드 기준
 
 | 확인한 소스 | 적용한 판단 |
 |---|---|
 | [dev 거래 조회·집계](https://github.com/KAU-DoThis/Back_end/blob/7b61c39c7424da28c7b2677e74cf99bc8f32f199/src/main/java/com/dothis/fintris/transaction/repository/TransactionRepository.java)와 [카테고리 시드](https://github.com/KAU-DoThis/Back_end/blob/7b61c39c7424da28c7b2677e74cf99bc8f32f199/src/main/java/com/dothis/fintris/category/service/CategorySeeder.java) | OUT·취소·제외 조건과 더치페이 내 몫을 반영했다. 지출 12개·이체 4개 코드는 동일하다. 실제 ID는 스냅샷에서 확인한다. |
-| [목표 PR 89](https://github.com/KAU-DoThis/Back_end/pull/89), [dev 계산기](https://github.com/KAU-DoThis/Back_end/blob/7b61c39c7424da28c7b2677e74cf99bc8f32f199/src/main/java/com/dothis/fintris/saving/service/SavingGoalCalculator.java), [PR 92](https://github.com/KAU-DoThis/Back_end/pull/92) | dev의 직전 3개 달력 월 기준을 사용한다. 조회 당시 열려 있던 92의 직전 한 달·횟수 목표는 적용하지 않았다. |
+| [목표 PR 92](https://github.com/KAU-DoThis/Back_end/pull/92) · [카드 PR 111](https://github.com/KAU-DoThis/Back_end/pull/111) | 지난달 지출·횟수 기반의 카드 계산은 Spring에서 한다. |
 | [후보 PR 97](https://github.com/KAU-DoThis/Back_end/pull/97) | baseCount는 문자열 또는 null이다. 후보의 이번 달 기준액을 목표 기준액으로 복사하지 않는다. |
 | [맥락 질문 PR 96](https://github.com/KAU-DoThis/Back_end/pull/96), [알림 PR 98](https://github.com/KAU-DoThis/Back_end/pull/98) | 기존 템플릿과 선택지·규칙·알림 흐름은 Spring 소유다. AI는 문장만 생성한다. |
 | [거래 동기화 PR 37](https://github.com/KAU-DoThis/Back_end/pull/37), [DB PR 34](https://github.com/KAU-DoThis/Back_end/pull/34) | 실제 계좌 소유 판정·중복 제거·원장 저장은 Spring에서 처리한다. |
@@ -62,11 +62,11 @@ flowchart TD
 ## 3. 금융 자료와 계산
 
 - 최초 채팅 요청의 blocks·waitingFunds에 transactions, transactionCoverage, categories, savingGoals, savingSuggestions를 추가했다. 미제공과 빈 배열을 구분한다. 거래 분류 전 TransactionIn과 분류·맥락 반영 후 TransactionContext는 별개다. 상세 타입·범위·예시는 [전달본 3절](BACKEND_AI_FINAL_HANDOFF.ko.md)에 있다.
-- 중첩 category, dutchPay.myShare, block과 평면 categoryId·categoryCode를 지원한다. CategoryResponse.type과 categoryType을 모두 받는다. 입력끼리 ID와 코드가 충돌하거나 중복 거래가 있으면 422다. 시각은 오프셋을 KST로 변환하고 지역 시각은 KST로 해석한다. 신규 필드가 제공되면 오늘 날짜만 todayKst로 모델에 알려 준다.
+- 중첩 category, dutchPay.myShare, block과 평면 categoryId·categoryCode를 지원한다. CategoryResponse.type과 categoryType을 모두 받는다. 입력끼리 ID와 코드가 충돌하거나 중복 거래가 있으면 422다. 시각은 오프셋을 KST로 변환하고 지역 시각은 KST로 해석한다. 금융 자료가 제공되면 오늘 날짜를 todayKst로 모델에 알려 준다.
 - 최초 요청 시점의 날짜와 금융 자료는 후속 입력·질문 재개에도 고정한다. 새 Job은 같은 사용자라도 독립된 스냅샷을 갖는다. 튜플과 동결된 DTO를 공유해 도구마다 거래 전체를 깊게 복사하지 않는다. 가변 블록·대기금·도구 실행 기록은 기존 복사를 유지한다.
 - HTTP 채팅 본문은 실제 수신량 기준 2MiB까지, 거래는 3,000건까지다. 카테고리 128개, 목표·후보 각 256개다. 기본 권장 기간은 직전 3개월과 이번 달이다. 초기 분류의 5,000건과 별도 한도다.
 - NOT_PROVIDED, UNKNOWN, OUTSIDE, PARTIAL, COMPLETE를 구분한다. 거래가 일부면 observedSpending·observedCount와 관측 목록만 참고한다. 전체 합계·평균·비교를 비워 두고 최종 문구에도 범위 경고를 붙인다. 필터 범위가 완전하고 결과가 비었으면 0원·0건이며 건당 평균은 null이다.
-- 합산은 취소·제외가 아닌 OUT에만 적용한다. dev의 coalesce(myShare, amount)를 따르고 isOwnAccountTransfer 또는 SELF_TRANSFER도 제외한다. dev의 집계 쿼리는 자기이체를 excluded에 의존하므로 해당 플래그가 누락된 경우 차이가 날 수 있다. 미분류·검토 중도 총액에는 넣고 별도 건수를 제공한다. 목표는 같은 categoryId만 합산한다.
+- 합산은 취소·제외가 아닌 OUT에만 적용한다. dev의 coalesce(myShare, amount)를 따르고 isOwnAccountTransfer 또는 SELF_TRANSFER도 제외한다. dev의 집계 쿼리는 자기이체를 excluded에 의존하므로 해당 플래그가 누락된 경우 차이가 날 수 있다. 미분류·검토 중도 총액에는 넣고 별도 건수를 제공한다. 기존 목표는 백엔드가 제공한 실적을 그대로 읽는다.
 - 건당 평균과 월평균은 정수 내림이다. 전체 달력 월을 포함할 때 월평균과 월별 0원 행을 제공한다. 월 전체의 비교는 같은 개수의 직전 달력 월, 월초부터 일부 날짜는 전달 같은 일수(말일 보정), 그 밖의 날짜는 바로 앞 같은 일수다. 양쪽 범위가 완전하고 직전 조건에 맞는 거래가 있을 때만 차이를 계산한다. 임의 기간 비교는 Spring 월별 API보다 넓은 AI 도구의 규칙이다.
 
 ### 자원 측정
@@ -79,15 +79,15 @@ ToolRegistry에 기본 10개와 선택적 웹 도구 2개를 등록한다. Plann
 
 | 도구 | 인자와 동작 |
 |---|---|
-| get_blocks | 인자 없이 최초 블록·잔액 조회 |
+| get_blocks | 인자 없이 최초 블록·잔액·status·statusLabel·statusSubLabel 조회 |
 | get_waiting_funds | 인자 없이 최초 나눌 돈 조회 |
 | propose_block_transfer | from_block_id, to_block_id, amount, 선택 require_sufficient_balance. 이동 제안 한 건 |
 | get_transactions | 아래 공통 필터 외 direction IN/OUT, sort NEWEST/OLDEST/AMOUNT_DESC/AMOUNT_ASC. 원금 기준 정렬·필터, spendingAmount로 내 몫 확인 |
 | analyze_spending | 공통 필터의 금액은 실제 지출 기준. groupBy CATEGORY/MERCHANT/MONTH/WEEKDAY, orderBy COUNT/AMOUNT. 월별 그룹은 전체 달력 월 120개월까지 |
 | get_categories | categoryId, categoryCode, categoryType으로 실제 ID와 지출·이체 유형 확인 |
-| get_saving_goals | categoryId, categoryCode, status 선택. 전체 또는 ACTIVE의 지출액·소진율·연결 블록 조회 |
+| get_saving_goals | categoryId, categoryCode, status 선택. 기준·목표·실적·남은 일수·진행률·연결 블록을 수치 변경 없이 조회 |
 | get_saving_suggestions | categoryId, categoryCode, status 선택. 기본 PENDING, 명시적 DISMISSED·GOAL_SET 조회 가능 |
-| propose_saving_goal | 필수 categoryId·targetAmount, 선택 startDate·endDate·linkedBlockId·suggestionId. 기준액과 예상액을 인자로 받지 않음 |
+| propose_saving_goal | 실제 EXPENSE의 categoryId 하나만 받는다. 진행 중인 목표 중복 확인 후 같은 ID를 제안한다. |
 | ask_user | question, 선택 options·allowFreeText. 같은 채팅 Job에서 대기 |
 | web_search | 공개 query. SEARCH_REQUESTS_URL 설정 시 사용 |
 | web_fetch | 공개 url. 같은 선택적 Web Worker 사용 |
@@ -97,14 +97,12 @@ ToolRegistry에 기본 10개와 선택적 웹 도구 2개를 등록한다. Plann
 **계획 예시**
 
 - 지난달 배달/외식은 analyze_spending에 전달의 양끝 날짜와 DELIVERY_DINING을 지정한다. 자주 방문한 카페는 CAFE, MERCHANT, COUNT로 집계한다. 추가 거래가 필요하지 않으면 같은 목록을 다시 요청하지 않는다.
-- 절약 상담은 소비와 진행 중인 목표, PENDING 후보를 대조한다. 여행 목표에 연결할 때는 GOAL 블록과 카테고리를 확인하고 모호한 금액은 ask_user로 묻는다. 조건부 제안은 optionalTools에 둔다.
+- 절약 상담은 소비와 진행 중인 목표, PENDING 후보를 대조한다. 절약할 카테고리가 모호하면 ask_user로 묻는다. 조건부 제안은 optionalTools에 둔다.
 - 야근 택시는 가맹점 키워드와 contextTag로 구분해 분석한다. 목표 카드에는 교통 전체를 명시한다. 인사·일반 대화는 DIRECT로 처리할 수 있다. 실제 선택은 모델이 담당한다.
 
 ## 5. 행동 제안과 하위 호환성
 
-금융 도구에는 변경 권한이 없다. 절약 목표는 EXPENSE인 실제 카테고리, ACTIVE 중복 없음, 전달된 목표 목록, 유효한 날짜와 선택적 GOAL 블록, 같은 카테고리의 PENDING 후보를 검증한다. 후보 없이 직접 제안할 수 있다. 시작일은 오늘, 종료일은 시작일에 한 달을 더해 하루를 뺀 날짜가 기본이다. 종료일은 오늘과 시작일보다 이르면 안 된다.
-
-`app/modules/analysis/spending.py`의 `BASELINE_MONTHS=3`과 `baseline`에 기준액 정책을 분리했다. 시작 월 직전 3개 달력 월 지출 합계 ÷ 3 내림이다. 기간 부족, 진행 중인 기준 월, 0원 미만 또는 기준액 이상의 목표, 불명확한 연결 조건은 거절한다. 예상 절약액은 기준액에서 목표 지출액을 뺀 값이다. 백엔드 변경 시 계산 함수·프롬프트·문서와 예시 회귀 테스트를 함께 바꾼다.
+신규 제안은 최초 categories와 savingGoals로 실제 지출 카테고리와 진행 중인 목표의 중복을 확인한다. 거래 전체, 기간, 금액, 후보, 연결 블록은 요구하지 않는다. 사용자가 말한 횟수나 금액을 강제하지 않는다. Spring이 지난달 지출을 기준으로 제안 카드의 숫자와 문구를 결정한다.
 
 `app/services/coach_chat.py`의 행동별 처리기가 이번 Job의 최신 입력 순번인 ToolExecution만 사용한다. 최종 생략·거절이나 상충하는 성공 기록은 제안 없이 끝낸다. 같은 성공의 반복은 하나로 합친다. 이동과 목표가 둘 다 있으면 사용자에게 먼저 한 건을 고르도록 안내한다. 성공한 제안은 서버가 문구를 만들고 채팅 기록에도 같은 문구를 저장한다. LLM이 쓴 JSON은 행동으로 해석하지 않는다. 일반 응답과 블록 이동은 기존 text·transfer 두 필드를 유지하고 목표 제안이 있을 때만 savingGoalProposal을 추가한다. 사용자 승인과 최신 조건 검증은 Spring의 책임이다.
 
@@ -118,10 +116,10 @@ ToolRegistry에 기본 10개와 선택적 웹 도구 2개를 등록한다. Plann
 
 - 원장·임의 추가 필드·카드 및 계좌 식별자는 기본 프롬프트에 넣지 않는다. 금융 조회 결과는 선택된 모델 호출에 포함되므로 신뢰하는 Worker에서만 처리해야 한다. 명백한 지시문·링크·식별자 형태의 가맹점명은 숨기고 모든 이름을 데이터로 처리하도록 지시한다. 정규식은 모든 우회 표현이나 민감정보를 판정하지 못한다. Spring에서도 발송 전 마스킹이 필요하다.
 - 웹 도구는 정규화한 입력과 금융 값·개인 기억을 대조한다. 신규 금융 자료 또는 회수한 기억이 있는 턴에는 사용자 메시지의 구절과 URL, 해당 턴 검색 결과의 URL로 출처를 제한한다. 안전한 검색도 거절될 수 있다. 복잡한 변형·추론까지 완전한 차단을 보증하지 않는다.
-- 신규 금융 스냅샷이 있는 Job은 제목·단계명·진행 문구를 서버에서 정한다. 이벤트는 도구명과 상태만 포함한다. 422는 원본과 임의 키를 노출하지 않는다. 분류 경고 로그는 알려진 필드명 또는 other와 건수만 남긴다. 문장 생성에는 원시 거래 정보와 Moodlet 설명을 보내지 않는다.
+- 모든 채팅 Job은 제목·단계명·진행 문구를 서버에서 정한다. 이벤트는 도구명과 상태만 포함한다. 422는 원본과 임의 키를 노출하지 않는다. 분류 경고 로그는 알려진 필드명 또는 other와 건수만 남긴다. 독립 문장 생성 모델에는 질문 목적과 말투만 보낸다.
 - 장기 기억 입력에 전체 원장이나 도구 응답은 넣지 않는다. 사용자 발언·ask_user 대화·최종 제안 문구에 포함된 금액과 이름은 대화 요약에 남을 수 있다. 금융 자료와 제안 문구의 별도 보존·마스킹 정책은 운영 전 검토가 필요하다.
 
-## 8. 테스트 결과
+## 8. 12월 12일 당시 테스트 결과
 
 | 단계 | 결과 |
 |---|---|
@@ -136,9 +134,9 @@ ToolRegistry에 기본 10개와 선택적 웹 도구 2개를 등록한다. Plann
 - FakeSQS는 채팅 POST → Planner → 금융 조회 5개와 블록 조회 → 분석 → ask_user 대기와 답변 → 목표 제안 → 완료 폴링 및 동일한 대화 기록을 확인한다. 별도로 재계획·취소·조건부 생략·다른 Job과 사용자 격리·웹 전달 차단을 검증했다.
 - 초기 실행에서 도구 문자열 검증의 유니코드 정규식이 Worker의 JSON Schema 검사를 통과하지 못했다. 제어문자 검사 위치를 DTO 검증기로 옮겨 해결했고 실제 등록 경로를 다시 통과했다.
 - 일반·초기 각각 100건에 대해 순서와 건수, 네 유형 선택지, 취소와 자기이체, Jeff·LLM 실패를 검증했다. 문장 생성은 인증·멱등·취소·타임아웃·비활성·전송 실패·부적절한 문구·감정·채팅 무영향을 포함한다.
-- 전달본 JSON 16개와 기존 API 문서에 새로 추가한 4개를 실제 모델로 검증했다. 목표 금액 계산, 일반·초기 분류 결과, 모의 Worker의 생성 문장도 예시와 대조한다.
+- 전달본 JSON 16개와 기존 API 문서에 새로 추가한 4개를 실제 모델로 검증했다. 당시 목표 금액 계산, 일반·초기 분류 결과, 모의 Worker의 생성 문장도 예시와 대조했다. 현재 제안 계약의 검증 결과는 [12월 13일 보고서](COACH_CHAT_CHANGES_2026-12-13.ko.md)에 있다.
 
-## 9. 변경 파일 전체
+## 9. 12월 12일 당시 변경 파일 전체
 
 작업 시작 시점 대비 신규 13개, 수정 19개, 삭제 0개다. 기존에 미커밋 상태였던 파일도 이 작업에서 달라졌다면 수정으로 센다.
 
@@ -156,8 +154,8 @@ ToolRegistry에 기본 10개와 선택적 웹 도구 2개를 등록한다. Plann
 
 ## 10. 다음 통합에서 확인할 사항
 
-1. Spring이 동기 파서를 202 접수와 폴링으로 교체하고 원본 요청과 멱등 키, 후속 입력 순번, 질문·제안 상태를 저장해야 한다. 계좌 소유 판단, 분류 적용, 중복 방지와 액션 승인은 Spring에서 완성한다.
-2. 미병합 PR의 기준 기간·횟수 목표·후보 필드·질문 저장·알림 생성 시점을 확정한다. SELF_TRANSFER 답변을 추가하려면 소비 제외와 블록 재반영을 함께 설계한다. 현재는 카테고리 전체만 추적한다.
+1. Spring의 최초 요청에 카테고리·목표·기분과 분석에 필요한 거래 범위를 연결하고 같은 Job의 폴링과 카드 중복을 방지한다.
+2. 과거 기준 목표 구분, 전월 거래가 적은 카테고리의 카드 정책, 후보 전송 형식을 확정한다.
 3. 실제 모델의 도구 선택 정확도, 질문 표현 검증 통과율, 100건 순차 모델 호출의 시간과 대량 동시 Job 메모리를 스테이징에서 측정한다. 보수적인 한국어 검증은 자연스러운 다른 표현도 거절할 수 있다. 모델의 모든 자유 문장과 분류 정확도를 보증하지 않는다.
 4. 문장 유형 확장, MindMap, 별도 금융 원장·역호출, 사용자 답변 학습, 실제 금융 변경·푸시 발송은 구현하지 않았다. 새 Worker·환경 변수·DB 마이그레이션은 요구하지 않는다. 백엔드·앱 중계 계약과 실서비스 배포는 별도 작업이다.
 

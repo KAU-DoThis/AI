@@ -46,7 +46,7 @@ def test_planner_retries_with_ordered_user_roles_and_checks_followup_source(queu
     sqs.reply(step, result=chat_result("대학생과 1년 이하 조건을 확인했어요."))
     done = finished(client, receipt)
     assert done["status"] == "completed" and "1년 이하" in done["result"]["text"]
-    assert [s["title"] for s in done["plan"]["steps"]] == ["가입 조건 검토"]
+    assert [s["title"] for s in done["plan"]["steps"]] == ["알려주신 내용 살펴보기"]
 
 
 def test_step_change_revises_actual_tool_scope_and_preserves_completed_step(queue_api):
@@ -67,6 +67,7 @@ def test_step_change_revises_actual_tool_scope_and_preserves_completed_step(queu
     # The old step did not execute its required proposal. Its stale answer cannot fail it.
     sqs.reply(stale_step, result=chat_result("이동을 완료했어요."))
     planner = sqs.next_llm()
+    assert client.get(url).json()["message"] == "추가 요청을 반영하고 있어요."
     state = planner_state(planner)
     assert state["completedSteps"]["1"]["summary"] == "생활비 잔액을 확인했어요."
     assert state["availableEvidence"]["1"]["output"]["data"]["blocks"] == [BLOCK]
@@ -78,11 +79,12 @@ def test_step_change_revises_actual_tool_scope_and_preserves_completed_step(queu
     assert [t["name"] for t in revised_step["payload"]["tools"]] == ["get_waiting_funds"]
     assert json.loads(users(revised_step)[0])["toolEvidence"]["get_blocks"]["data"]["blocks"] == [BLOCK]
     revised = client.get(url).json()
-    assert revised["message"] == "두 잔액을 함께 확인할게요."
+    assert revised["message"] == "나눌 돈을 확인하고 있어요."
+    assert [s["title"] for s in revised["plan"]["steps"]] == ["블록 상태 살펴보기", "나눌 돈 확인하기"]
     assert revised["plan"]["planRevision"] == 2 and revised["plan"]["steps"][0] == done_step
     assert revised["plan"]["currentStepId"] == revised["plan"]["steps"][1]["stepId"]
     details = client.get("/internal/ai/plans/" + before["planId"], params=OWNER).json()
-    assert details["goal"] == "잔액 점검"
+    assert details["goal"] == "요청 내용 확인하기"
     assert [s["status"] for s in details["revisions"][0]["steps"]] == ["completed", "interrupted", "interrupted"]
     sqs.reply(revised_step, result=chat_result(None, [call("get_waiting_funds")]))
     sqs.reply(sqs.next_llm(), result=chat_result("생활비에 2만 원이 있어요."))

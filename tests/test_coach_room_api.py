@@ -14,7 +14,7 @@ def room_context():
         "userId": 42,
         "sessionId": "room-session-test",
         "blocks": [
-            {"blockId": 10, "name": "생활비", "balance": 150000},
+            {"blockId": 10, "name": "생활비", "balance": 150000, "statusSubLabel": "예산 안에서 사용 중"},
             {"blockId": 11, "name": "여행", "balance": 200000},
         ],
         "waitingFunds": [{"waitingFundId": 20, "amount": 100000, "label": "급여"}],

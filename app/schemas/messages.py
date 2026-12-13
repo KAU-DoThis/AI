@@ -7,7 +7,7 @@ from pydantic.alias_generators import to_camel
 from app.modules.classifier.categories import CATEGORIES
 from app.modules.classifier.pipeline import question_options
 from app.schemas.classify import QuestionType
-from app.schemas.coach_chat import Mood, Moodlet
+from app.schemas.coach_chat import Mood
 from app.schemas.finance import Id, Timestamp, Won
 from app.schemas.jobs import RequestKey
 
@@ -38,7 +38,6 @@ class MessageGenerationRequest(BaseModel):
     type: Literal["CONTEXT_QUESTION"]
     data: ContextQuestionData
     mood: Mood | None = None
-    moodlets: list[Moodlet] | None = Field(None, max_length=8)
 
 
 class GeneratedQuestion(BaseModel):

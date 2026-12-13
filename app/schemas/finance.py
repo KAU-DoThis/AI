@@ -19,6 +19,8 @@ MAX_CHAT_BYTES = 2 * 1024 * 1024
 LONG_MAX = 2**63 - 1
 Id = Annotated[int, Field(strict=True, gt=0, le=LONG_MAX)]
 Won = Annotated[int, Field(strict=True, ge=0, le=LONG_MAX)]
+Count = Annotated[int, Field(strict=True, ge=0, le=LONG_MAX)]
+Rate = Annotated[int, Field(strict=True, ge=0)] | Annotated[float, Field(strict=True, ge=0, allow_inf_nan=False)]
 Code = Annotated[str, StringConstraints(strict=True, pattern=r"^[A-Z][A-Z0-9_]{0,63}$")]
 
 
@@ -158,24 +160,52 @@ class TransactionContext(Projection):
 
 
 class SavingGoalContext(Projection):
-    saving_goal_id: Id
-    category: CategoryRef
-    base_amount: Won
-    target_amount: Won
-    expected_saving: Won
+    """Chat fields and the nested goal API projection, without guessing a baseline period."""
+    saving_goal_id: Id | None = None
+    category_id: Id | None = None
+    category_code: Code | None = None
+    category_name: Label | None = None
     start_date: Day
     end_date: Day
-    status: Code
-    spent: Won
-    progress_rate: Annotated[float, Field(strict=True, ge=0, allow_inf_nan=False)] | None = None
+    days_left: Annotated[int, Field(strict=True)] | None = None
+    last_month_amount: Won | None = None
+    last_month_count: Count | None = None
+    average_amount: Won | None = None
+    target_amount: Won | None = None
+    target_count: Count | None = None
+    spent_amount: Won | None = None
+    spent_count: Count | None = None
+    progress_rate: Rate | None = None
+    expected_saving: Won | None = None
+    status: Code | None = None
     linked_block: BlockRef | None = None
     suggestion_id: Id | None = None
     confirmed_saving: Won | None = None
+    waiting_fund_id: Id | None = None
+    # Keep these under their original names even on pre-migration records.
+    category: CategoryRef | None = None
+    base_amount: Won | None = None
+    base_count: Count | None = None
+    spent: Won | None = None
+
+    @property
+    def category_key(self) -> tuple[int | None, str | None]:
+        if self.category:
+            return self.category.category_id, self.category.code
+        return self.category_id, self.category_code
 
     @model_validator(mode="after")
-    def ordered(self):
+    def check_goal(self):
         if self.end_date < self.start_date:
             raise ValueError("Invalid goal period")
+        if not (self.category or self.category_id or self.category_code or self.category_name):
+            raise ValueError("Missing goal category")
+        if self.category and (self.category_id not in (None, self.category.category_id)
+                              or self.category_code not in (None, self.category.code)
+                              or self.category_name not in (None, self.category.name)):
+            raise ValueError("Conflicting goal category")
+        if self.spent is not None and self.spent_amount not in (None, self.spent):
+            raise ValueError("Conflicting goal spending")
         return self
 
 
@@ -223,12 +253,16 @@ class FinanceFields(BaseModel):
         for rows, attr in ((self.transactions, "transaction_id"), (self.categories, "category_id"),
                            (self.categories, "code"), (self.saving_goals, "saving_goal_id"),
                            (self.saving_suggestions, "suggestion_id")):
-            if rows and len({getattr(r, attr) for r in rows}) != len(rows):
+            keys = [key for r in rows or () if (key := getattr(r, attr)) is not None]
+            if len(set(keys)) != len(keys):
                 raise ValueError("Duplicate snapshot identifier")
         ids, codes = {}, {}
-        for category in [*(self.categories or ()), *(s.category for s in self.saving_suggestions or ()),
-                         *(g.category for g in self.saving_goals or ())]:
-            cid, code = category.category_id, category.code
+        references = [(c.category_id, c.code) for c in self.categories or ()]
+        references.extend((s.category.category_id, s.category.code) for s in self.saving_suggestions or ())
+        references.extend(g.category_key for g in self.saving_goals or ())
+        for cid, code in references:
+            if cid is None or code is None:
+                continue
             if ids.setdefault(cid, code) != code or codes.setdefault(code, cid) != cid:
                 raise ValueError("Inconsistent category reference")
         period = self.transaction_coverage
@@ -258,20 +292,3 @@ class FinanceFields(BaseModel):
 class SavingGoalProposal(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, extra="forbid", frozen=True)
     category_id: Id
-    category_code: Code
-    category_name: Label
-    base_amount: Won
-    target_amount: Won
-    expected_saving: Won
-    start_date: Day
-    end_date: Day
-    linked_block_id: Id | None
-    suggestion_id: Id | None
-    requires_user_confirmation: StrictBool
-
-    @model_validator(mode="after")
-    def consistent(self):
-        if (not self.requires_user_confirmation or self.end_date < self.start_date
-                or self.expected_saving <= 0 or self.expected_saving != self.base_amount - self.target_amount):
-            raise ValueError("Invalid proposal")
-        return self

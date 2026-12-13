@@ -1,7 +1,7 @@
 """Model-facing, bounded reads of one Job's snapshot. No backend or storage client."""
 import json
 from collections import defaultdict
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -9,9 +9,9 @@ from pydantic.alias_generators import to_camel
 
 from app.modules.agent.tools import Tool, ToolRejected
 from app.modules.analysis.spending import (
-    baseline, coverage_status, full_months, previous_period, shift_month, spending,
+    coverage_status, full_months, previous_period, shift_month, spending,
 )
-from app.schemas.finance import Code, Day, FinanceSnapshot, Id, KST, LONG_MAX, Label, SavingGoalProposal, Won
+from app.schemas.finance import Code, Day, FinanceSnapshot, Id, KST, Label, SavingGoalProposal, Won
 
 SAVING_TOOL_NAME = "propose_saving_goal"
 
@@ -116,7 +116,7 @@ def _transaction(row):
     return data
 
 
-def get_transactions(args: Transactions, snapshot, blocks):
+def get_transactions(args: Transactions, snapshot):
     start, end, result = _window(snapshot, args)
     rows = [r for r in snapshot.transactions or ()
             if (not args.direction or args.direction == r.direction) and args.matches(r, start, end, r.amount)]
@@ -162,7 +162,7 @@ def _groups(args, expenses, start, months):
     return groups
 
 
-def analyze_spending(args: Analysis, snapshot, blocks):
+def analyze_spending(args: Analysis, snapshot):
     start, end, result = _window(snapshot, args)
     expenses = list(_expenses(snapshot, args, start, end))
     count, total = len(expenses), sum(a for _, a in expenses)
@@ -199,7 +199,7 @@ def _tool(name, description, model, handler, *, reusable=True):
 
     async def run(arguments, context):
         snapshot = context.snapshot.get("finance") or FinanceSnapshot(datetime.now(KST).date())
-        return handler(arguments["query"], snapshot, context.snapshot.get("blocks"))
+        return handler(arguments["query"], snapshot)
 
     return Tool(name, description, model.model_json_schema(), validate, run, reusable_across_inputs=reusable)
 
@@ -216,76 +216,49 @@ class Suggestions(CategoryFilter):
     status: Literal["PENDING", "DISMISSED", "GOAL_SET"] = "PENDING"
 
 
-def _catalog(args, snapshot, source, key, predicate):
+def _catalog(args, snapshot, source, key, predicate, *, exclude_unset=False):
     rows = [row for row in source or () if predicate(row)]
     return _page(_metadata(source, snapshot), key, rows, args,
-                 lambda row: row.model_dump(mode="json", by_alias=True))
+                 lambda row: row.model_dump(mode="json", by_alias=True, exclude_unset=exclude_unset))
 
 
-def get_categories(args, snapshot, blocks):
+def get_categories(args, snapshot):
     return _catalog(args, snapshot, snapshot.categories, "categories",
                     lambda r: args.matches_category(r.category_id, r.code)
                     and (not args.category_type or args.category_type == r.category_type))
 
 
-def get_saving_goals(args, snapshot, blocks):
+def get_saving_goals(args, snapshot):
+    # Preserve explicit nulls without fabricating fields missing from this projection.
     return _catalog(args, snapshot, snapshot.goals, "savingGoals",
-                    lambda r: args.matches_category(r.category.category_id, r.category.code)
-                    and (not args.status or args.status == r.status))
+                    lambda r: args.matches_category(*r.category_key) and (not args.status or args.status == r.status),
+                    exclude_unset=True)
 
 
-def get_saving_suggestions(args, snapshot, blocks):
+def get_saving_suggestions(args, snapshot):
     return _catalog(args, snapshot, snapshot.suggestions, "savingSuggestions",
                     lambda r: args.matches_category(r.category.category_id, r.category.code)
                     and args.status == r.status)
 
 
-class GoalArguments(Arguments):
-    category_id: Id
-    target_amount: Won
-    start_date: Day | None = None
-    end_date: Day | None = None
-    linked_block_id: Id | None = None
-    suggestion_id: Id | None = None
-
-
-def propose_saving_goal(args, snapshot, blocks):
-    category = next((c for c in snapshot.categories or () if c.category_id == args.category_id), None)
+def propose_saving_goal(args: SavingGoalProposal, snapshot: FinanceSnapshot):
+    if snapshot.categories is None:
+        raise ToolRejected("CATEGORIES_NOT_PROVIDED")
+    category = next((c for c in snapshot.categories if c.category_id == args.category_id), None)
     if not category or category.category_type != "EXPENSE":
         raise ToolRejected("INVALID_GOAL_CATEGORY")
     if snapshot.goals is None:
         raise ToolRejected("GOALS_NOT_PROVIDED")
-    if any(g.category.category_id == args.category_id and g.status == "ACTIVE" for g in snapshot.goals):
-        raise ToolRejected("ACTIVE_GOAL_EXISTS")
-    if args.suggestion_id is not None and not any(
-        s.suggestion_id == args.suggestion_id and s.status == "PENDING" and s.category.category_id == args.category_id
-        for s in snapshot.suggestions or ()
-    ):
-        raise ToolRejected("INVALID_SUGGESTION")
-    if args.linked_block_id is not None:
-        matches = [b for b in blocks or () if b["blockId"] == args.linked_block_id]
-        if len(matches) != 1 or matches[0].get("type") != "GOAL":
-            raise ToolRejected("INVALID_GOAL_BLOCK")
-    start = args.start_date or snapshot.today
-    try:
-        end = args.end_date or shift_month(start, 1) - timedelta(days=1)
-        if end < start or end < snapshot.today:
-            raise ToolRejected("INVALID_GOAL_PERIOD")
-        base = baseline(snapshot, category.category_id, start)
-    except (ValueError, OverflowError):
-        raise ToolRejected("INVALID_GOAL_PERIOD") from None
-    if base is None or base > LONG_MAX:
-        raise ToolRejected("BASELINE_UNAVAILABLE")
-    if args.target_amount >= base:
-        raise ToolRejected("TARGET_NOT_BELOW_BASELINE")
-    proposal = SavingGoalProposal(
-        categoryId=category.category_id, categoryCode=category.code, categoryName=category.name,
-        baseAmount=base, targetAmount=args.target_amount, expectedSaving=base - args.target_amount,
-        startDate=start, endDate=end, linkedBlockId=args.linked_block_id, suggestionId=args.suggestion_id,
-        requiresUserConfirmation=True,
-    )
+    for goal in snapshot.goals:
+        if goal.status in {"CANCELED", "CONFIRMED", "ALLOCATED"}:
+            continue
+        cid, code = goal.category_key
+        if cid is None and code is None:
+            raise ToolRejected("GOALS_INCOMPLETE")
+        if cid == category.category_id or code == category.code:
+            raise ToolRejected("ACTIVE_GOAL_EXISTS" if goal.status == "ACTIVE" else "GOALS_INCOMPLETE")
     return {"status": "PROPOSAL_PREPARED", "requiresUserConfirmation": True,
-            "savingGoalProposal": proposal.model_dump(mode="json", by_alias=True)}
+            "categoryName": category.name, "savingGoalProposal": args.model_dump(by_alias=True)}
 
 
 def finance_tools():
@@ -297,11 +270,11 @@ def finance_tools():
               "complete=false면 관측분뿐.", Analysis, analyze_spending),
         _tool("get_categories", "백엔드 실제 카테고리 ID·코드·이름·유형을 확인한다. 표시 순서는 ID가 아니다.",
               Categories, get_categories),
-        _tool("get_saving_goals", "절약 목표의 지출·진행률·연결 블록을 확인한다. 진행 중만 보면 status=ACTIVE.",
+        _tool("get_saving_goals", "기존 목표의 지난달 기준·목표·실적·진행률·연결 블록을 제공된 그대로 조회한다. 진행 중은 status=ACTIVE.",
               Goals, get_saving_goals),
         _tool("get_saving_suggestions", "백엔드 절약 후보를 조회한다. 추천은 기본 PENDING만. 후보 기준액은 목표 기준액과 다르다.",
               Suggestions, get_saving_suggestions),
-        _tool(SAVING_TOOL_NAME, "카테고리 전체의 목표 지출액(원)을 제안만 한다. 직전 3개월 평균보다 작아야 한다. "
-              "기준·예상액은 서버 계산. 직접 제안은 suggestionId 생략, 연결은 GOAL 블록만 가능.",
-              GoalArguments, propose_saving_goal, reusable=False),
+        _tool(SAVING_TOOL_NAME, "사용자가 절약 목표 제안을 원할 때 실제 지출 카테고리 ID 하나만 제안한다. "
+              "진행 중인 목표와 중복을 확인한다. 금액·횟수·기간은 백엔드가 정하고 사용자가 카드에서 확인한다.",
+              SavingGoalProposal, propose_saving_goal, reusable=False),
     ]

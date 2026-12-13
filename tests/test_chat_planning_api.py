@@ -61,11 +61,11 @@ def test_snapshot_progress_and_context_across_steps(queue_api):
     url = receipt.json()["statusUrl"]
     snapshot = client.get(url).json()
     assert snapshot["status"] == "running" and snapshot["result"] is None
-    assert snapshot["message"] == "요청한 블록을 확인할게요."
+    assert snapshot["message"] == "블록과 나눌 돈을 함께 확인하고 있어요."
     plan = snapshot["plan"]
     one, two = plan["steps"]
-    assert plan["title"] == "블록 점검" and plan["status"] == "running"
-    assert [one["title"], two["title"]] == ["자료 확인", "결과 안내"]
+    assert plan["title"] == "요청 내용 확인하기" and plan["status"] == "running"
+    assert [one["title"], two["title"]] == ["블록과 나눌 돈 확인하기", "답변 정리하기"]
     assert len({plan["planId"], one["stepId"], two["stepId"]}) == 3
     assert plan["currentStepId"] == one["stepId"] and one["status"] == "running"
     assert one["startedAt"] and one["endedAt"] is None
@@ -86,6 +86,7 @@ def test_snapshot_progress_and_context_across_steps(queue_api):
     last = sqs.next_llm()
     context = json.dumps(last["payload"]["messages"], ensure_ascii=False)
     assert evidence in context and marker in context
+    assert client.get(url).json()["message"] == "답변을 정리하고 있어요."
     running = client.get(url).json()["plan"]
     previous, current = running["steps"]
     assert running["planId"] == plan["planId"] and running["currentStepId"] == two["stepId"]

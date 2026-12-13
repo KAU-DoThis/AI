@@ -46,15 +46,13 @@ def _validate_question(kind, question):
         raise ValueError("Question does not match purpose")
 
 
-def _tone(request):
-    moods = ([request.mood] if request.mood else []) + (request.moodlets or [])
-    # Descriptions and arbitrary mood names never leave the service.
-    for mood in sorted(moods, key=lambda m: m.intensity if m.intensity is not None else .5, reverse=True):
-        if mood.type.lower() in {"sad", "angry", "worried", "anxious", "tired", "stress", "불안", "슬픔"}:
-            return "차분하고 부드럽게"
-        if mood.type.lower() in {"happy", "excited", "joy", "goal_achieved", "기쁨"}:
-            return "밝고 가볍게"
-    return "편안하고 친근하게"
+_TONES = {
+    "happy": "밝고 가볍게",
+    "neutral": "편안하고 친근하게",
+    "worried": "차분하고 부드럽게",
+    "sad": "조심스럽고 다정하게",
+    "angry": "비난 없이 짧고 분명하게",
+}
 
 
 def _prefix(data):
@@ -78,7 +76,7 @@ class MessageGenerationService:
 
     async def _question(self, body):
         kind = body.data.question_type
-        brief = {"purpose": _PURPOSE[kind], "tone": _tone(body)}
+        brief = {"purpose": _PURPOSE[kind], "tone": _TONES[body.mood.type if body.mood else "neutral"]}
         result = await self.request_model("llm.chat", {
             "model": self.model,
             "messages": [{"role": "system", "content": _PROMPT},
