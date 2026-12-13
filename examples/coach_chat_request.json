@@ -7,5 +7,7 @@
     {"blockId": 1, "name": "생활비", "balance": 250000},
     {"blockId": 2, "name": "여행", "balance": 100000}
   ],
-  "waitingFunds": []
+  "waitingFunds": [],
+  "mood": {"type": "happy", "intensity": 0.7},
+  "moodlets": [{"type": "goal_achieved", "description": "저축 목표 달성", "intensity": 0.5}]
 }

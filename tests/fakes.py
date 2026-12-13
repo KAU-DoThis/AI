@@ -46,9 +46,9 @@ class FakeSQS:
             raise OSError('simulated ack failure')
         self.deleted.append(ReceiptHandle)
 
-    def reply(self, request, *, result=None, ok=True, retryable=False, receipt=None):
+    def reply(self, request, *, result=None, ok=True, retryable=False, receipt=None, code="MODEL_UNAVAILABLE"):
         data = {'version': 1, 'request_id': request['request_id'], 'ok': ok, 'result': result,
-                'error': None if ok else {'code': 'MODEL_UNAVAILABLE', 'message': 'private reason', 'retryable': retryable}}
+                'error': None if ok else {'code': code, 'message': 'private reason', 'retryable': retryable}}
         self.replies.put({'Body': json.dumps(data),
                           'ReceiptHandle': receipt or request['request_id']})
 

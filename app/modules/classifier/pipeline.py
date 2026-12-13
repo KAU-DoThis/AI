@@ -12,7 +12,7 @@ AI는 금액·상태를 계산하지 않는다. 여기서 정하는 건 카테�
 """
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from app.modules.classifier import rules
 from app.modules.classifier.dictionary import MerchantDictionary
@@ -68,10 +68,14 @@ class Classifier:
 
     async def classify(self, tx: TransactionIn) -> ClassificationOut:
         d = self._decide(tx)
-        if d == _UNKNOWN:
+        if tx.is_canceled:
+            # Preserve an existing local match for display, never send a cancelled
+            # transaction to either worker or create a review/context question.
+            d = replace(d, excluded=True, question=None)
+        elif d == _UNKNOWN:
             d = await self._ask_models(tx)
-        question = d.question or ("LOW_CONFIDENCE" if d.conf < self._threshold else None)
-        if question is None and d.code in _LATE_NIGHT_CODES and _is_late_night(tx):
+        question = None if d.excluded else d.question or ("LOW_CONFIDENCE" if d.conf < self._threshold else None)
+        if not d.excluded and question is None and d.code in _LATE_NIGHT_CODES and _is_late_night(tx):
             question = "LATE_NIGHT_FOOD"
         # 야간 질문은 맥락만 묻는 것이라 카테고리는 확정 상태로 둔다
         review = question is not None and question != "LATE_NIGHT_FOOD"
@@ -85,7 +89,7 @@ class Classifier:
             excluded=d.excluded,
             needs_question=question is not None,
             question_type=question,
-            question_options=_options(question, d.code),
+            question_options=question_options(question, d.code),
             matched_keyword=d.keyword,
         )
 
@@ -124,12 +128,12 @@ class Classifier:
         """Jeff가 맡기라고 하면 sLM이 카테고리를 고른다. Jeff가 꺼져 있으면 sLM이 바로 판단한다.
 
         Jeff가 ask를 골랐거나 답이 없거나, sLM이 모르면 사용자에게 묻는다.
-        로그엔 거래 ID·고른 길만 (가맹점·금액은 남기지 않는다).
+        로그엔 선택한 경로만 남긴다.
         """
         route = "slm"
         if self._jeff is not None:
             route = await self._jeff.route(tx)
-            logger.info("jeff tx=%s route=%s", tx.transaction_id, route or "none")
+            logger.info("jeff route=%s", route or "none")
         if route == "slm" and self._slm is not None and (code := await self._slm.category(tx)):
             return _Decision(code, 4, _CONF_SLM)
         return _UNKNOWN
@@ -150,7 +154,7 @@ def _is_late_night(tx: TransactionIn) -> bool:
     return h >= _LATE_NIGHT_START or h < _LATE_NIGHT_END
 
 
-def _options(question: QuestionType | None, guess: str | None) -> list[str]:
+def question_options(question: QuestionType | None, guess: str | None = None) -> list[str]:
     if question is None:
         return []
     base = _OPTIONS[question]

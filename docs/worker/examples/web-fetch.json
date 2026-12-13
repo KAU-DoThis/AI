@@ -1,0 +1,26 @@
+{
+  "request": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-000000000008",
+    "task": "web.fetch",
+    "payload": {
+      "url": "https://example.org/exhibitions"
+    },
+    "reply_to": "https://sqs.ap-northeast-2.amazonaws.com/000000000000/fintris-results",
+    "expires_at": 1893456000
+  },
+  "response": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-000000000008",
+    "ok": true,
+    "result": {
+      "title": "전시 안내",
+      "url": "https://example.org/exhibitions/winter",
+      "content": "겨울 전시는 토요일 오전 10시에 무료로 입장할 수 있습니다.",
+      "content_type": "text/html",
+      "fetched_at": "2026-12-01T01:00:00Z",
+      "truncated": false
+    },
+    "error": null
+  }
+}

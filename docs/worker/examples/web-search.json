@@ -1,0 +1,29 @@
+{
+  "request": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-000000000007",
+    "task": "web.search",
+    "payload": {
+      "query": "서울 무료 전시"
+    },
+    "reply_to": "https://sqs.ap-northeast-2.amazonaws.com/000000000000/fintris-results",
+    "expires_at": 1893456000
+  },
+  "response": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-000000000007",
+    "ok": true,
+    "result": {
+      "results": [
+        {
+          "title": "전시 안내",
+          "url": "https://example.org/exhibitions",
+          "snippet": "무료 전시 일정과 입장 안내",
+          "source": "예시 문화관",
+          "published_at": "2026-11-30T09:00:00+09:00"
+        }
+      ]
+    },
+    "error": null
+  }
+}

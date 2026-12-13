@@ -1,6 +1,6 @@
 # Fintris Worker 프로토콜 v1
 
-Jeff 요청 큐는 `jeff.decide`, LLM 요청 큐는 `llm.chat`을 받는다. 두 Worker는 같은 결과 큐로 답한다. 큐 종류는 SQS Standard다. JSON은 UTF-8이며 AI 서버는 송신 본문을 256 KiB까지 허용한다. 계약의 기계 판독본과 요청·응답 쌍은 [schemas](worker/schemas)와 [examples](worker/examples)에 있다.
+Jeff 요청 큐는 `jeff.decide`, LLM 요청 큐는 `llm.chat`, 선택적 Web 요청 큐는 `web.search`와 `web.fetch`를 받는다. 모든 Worker는 같은 결과 큐로 답한다. 큐 종류는 SQS Standard다. JSON은 UTF-8이며 AI 서버는 송신 본문을 256 KiB까지 허용한다. 계약의 기계 판독본과 요청·응답 쌍은 [schemas](worker/schemas)와 [examples](worker/examples)에 있다.
 
 ## 공통 메시지
 
@@ -30,6 +30,12 @@ Jeff 요청 큐는 `jeff.decide`, LLM 요청 큐는 `llm.chat`을 받는다. 두
 
 성공 result에는 `content`(문자열 또는 null), `tool_calls`(배열), `finish_reason`이 필요하다. 일반 응답은 공백이 아닌 content와 `stop`을 반환한다. 구조화 요청은 요청한 스키마를 만족하는 객체를 `structured_output`에 넣는다. content는 null이어도 된다. 서버는 Draft 2020-12로 객체와 도구 인자를 검증하며 외부 스키마를 내려받지 않는다. 서비스는 추가 도메인 제약도 검증한다. 예를 들어 room 추천 세 개는 서로 달라야 한다. `length`로 종료한 출력은 불완전하므로 서버가 해당 모델 호출을 실패시킨다. 분류 서비스에서는 해당 거래의 질문 정책을 적용한다. [구조화 출력 예제](worker/examples/structured.json)
 
+### 금융 도구와 거래 맥락 질문
+
+v1 task는 그대로다. Planner에는 등록된 금융 도구 이름과 설명을 제공한다. 단계 실행에는 허용된 도구의 parameters만 포함한다. 신규 도구 인자는 camelCase이고 기존 propose_block_transfer는 snake_case를 유지한다. Worker가 백엔드로 금융 조회를 보내거나 DB를 변경하지 않는다. 서버가 반환한 거래 페이지와 집계의 complete, coverageStatus, nextOffset을 보존한다.
+
+메시지 생성도 llm.chat의 json_schema를 사용한다. question 한 필드로 한글·공백과 끝 물음표를 포함한 4~72자 질문을 생성한다. title·금액·거래처·선택지를 생성하지 않는다. 처리 결과는 content=null, tool_calls=[], finish_reason=stop, structured_output에 question을 넣는다. 서버는 질문 목적과 표현을 추가 검증한다. 문장 실패는 모델 재호출 없이 Job 실패로 반환한다.
+
 ### 도구 왕복
 
 1. Worker는 `finish_reason="tool_calls"`와 한 개 이상의 `{id,name,arguments}`를 반환한다. SDK가 인자를 JSON 문자열로 주면 Worker가 객체로 파싱한다. 파싱할 수 없으면 실패를 반환한다.
@@ -44,6 +50,22 @@ Jeff 요청 큐는 `jeff.decide`, LLM 요청 큐는 `llm.chat`을 받는다. 두
 기본 별칭 `merchant-route`의 지원 범위는 가맹점 분류 라우팅이다. 배포된 Worker가 별도로 지원 범위를 추가해야 다른 의사결정에 사용할 수 있다. 이 별칭은 `slm`과 `ask` 선택지 쌍, 학습 형식의 merchant_or_payee, amount, direction, account_type, occurred_at(분 단위 현지 시각)을 받는다.
 
 payload에는 model, state 객체, 둘 이상의 고유한 `{id,description}` choices, 선택적 instructions가 들어간다. result는 `choice`와 모든 choice ID를 정확히 한 번씩 포함하는 probabilities 객체다. 값은 0~1의 유한한 수이고 합계의 허용 오차는 0.000001이다. AI 서버는 P(ask)에 서비스 임계값을 적용한다. 최댓값과 최종 서비스 라우팅은 다를 수 있다. [Jeff 성공](worker/examples/jeff-success.json) · [Jeff 실패](worker/examples/jeff-failure.json)
+
+## Web Worker 연동
+
+`SEARCH_REQUESTS_URL` 한 곳에서 수신하고 `task`로 작업을 구분한다. 두 작업 모두 유효한 `request_id`를 복사하여 허용된 `reply_to`(`MODEL_REPLIES_URL`)에 응답한다. AI 서버는 대기 중인 요청의 task를 찾아 해당 결과 스키마로 검증한다. **아래는 AI 서버에 구현한 v1 확장안이며 외부 Web Worker와 운영 합의 전이다.**
+
+| task | 입력 payload | 성공 result |
+|---|---|---|
+| `web.search` | `{"query":"서울 무료 전시"}` | `{"results":[{"url":"https://example.org/exhibitions","title":"전시 안내","snippet":"무료 입장"}]}` |
+| `web.fetch` | `{"url":"https://example.org/exhibitions"}` | `{"url":"https://example.org/exhibitions/winter","content":"토요일 10시 무료 입장","title":"전시 안내"}` |
+
+- 검색어는 공백만으로 이루어질 수 없고 최대 256자다. 결과는 최대 20건이며, 0건은 성공 `{"results":[]}`다. 항목마다 공개 `url`이 필수다. `title`, `snippet`, `source`, `published_at`은 선택적 문자열이다.
+- 수집은 공개 HTTP(S) URL(최대 2,048자)을 받는다. 성공 시 최종 `url`과 공백이 아닌 `content`(최대 65,536자)가 필수다. `title`, `content_type`, `fetched_at`은 선택적 문자열이고 `truncated`는 기본 false인 boolean이다. 날짜 메타데이터는 시간대가 있는 ISO 8601 문자열을 권장한다. 상세 필드 길이는 [검색 스키마](worker/schemas/web-search-result.json)와 [수집 스키마](worker/schemas/web-fetch-result.json)에 있다.
+- 조회 불가·접근 차단은 실패 봉투의 `PAGE_UNAVAILABLE`·`URL_BLOCKED`로 반환한다. 검색·수집 인프라 오류는 `SEARCH_FAILED`·`FETCH_FAILED`를 사용한다. 기한 초과는 `EXPIRED_REQUEST`다. 실패 시 `result`는 null이고 `error`에는 `code`, `message`, `retryable`이 필요하다. 취소·시간 초과 뒤 도착한 응답과 중복 응답은 공통 ACK 규칙을 따른다.
+- **HTTP 연결을 여는 Web Worker에서 SSRF 방어를 적용해야 한다.** 최초 URL과 매 리다이렉트에서 스킴·자격증명·호스트를 검사하고 DNS의 실제 IPv4/IPv6 목적지를 확인한다. 사설·루프백·링크 로컬·클라우드 메타데이터와 기타 비공개 목적지를 차단하고, 검증한 주소로 연결해 DNS 재해석으로 인한 우회를 막는다. 리다이렉트 횟수, 연결·읽기 시간 및 압축 해제 후 본문 크기도 제한한다. AI 서버는 DNS 조회·HTTP 연결을 수행하지 않는다.
+
+큐 주소·권한·Worker 배포, 결과 메타데이터·크기, 오류 코드와 DNS·리다이렉트 처리 기준은 양측 연동 시 확인한다. [검색 왕복](worker/examples/web-search.json) · [수집 왕복](worker/examples/web-fetch.json) · [접근 실패 왕복](worker/examples/web-fetch-failure.json)
 
 ## 오류 및 수명
 

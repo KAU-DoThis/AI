@@ -1,7 +1,6 @@
 """One logical user agent per process. The manager knows only the Agent protocol."""
 from __future__ import annotations
 import asyncio
-import json
 import logging
 import time
 from copy import deepcopy
@@ -9,15 +8,40 @@ from dataclasses import dataclass
 from typing import Any, Awaitable, Callable
 from uuid import uuid4
 from app.core.errors import ServiceError
+from app.modules.memory.contracts import ConversationSnapshot
+from app.modules.memory.service import MemoryService
 from app.agent.chat_session import ChatExecution, UserSession
-from app.modules.agent.contracts import Agent, AgentError, AgentInput, AgentResult
-from app.modules.agent.tools import ToolContext, ToolExecutor, ToolRegistry
+from app.modules.agent.contracts import Agent, AgentError, AgentInput, AgentResult, InputInbox
+from app.modules.agent.tools import ToolContext, ToolExecution, ToolExecutor, ToolRegistry
 from app.schemas.coach_chat import CoachChatRequest
+from app.tools.web import public_input
 
 log = logging.getLogger(__name__)
 
 class ChatError(ServiceError):
     pass
+
+
+def _archive_dialogue(exchange: list[dict], receipts: tuple[ToolExecution, ...]) -> list[dict]:
+    """Place questions displayed by ask_user and their answers between the ordinary chat messages."""
+    questions: dict[int, list[dict]] = {}
+    for receipt in receipts:
+        if receipt.name != "ask_user" or not receipt.output.get("ok"):
+            continue
+        data = receipt.output["data"]
+        if not isinstance(data, dict) or not isinstance(data.get("question"), str):
+            continue
+        messages = questions.setdefault(max(1, receipt.input_version), [])
+        messages.append({"role": "assistant", "content": data["question"]})
+        if isinstance(data.get("answer"), str):
+            messages.append({"role": "user", "content": data["answer"]})
+    if not questions:
+        return exchange
+    dialogue = []
+    for index, message in enumerate(exchange, 1):
+        dialogue.append(message)
+        dialogue.extend(questions.get(index, []))
+    return dialogue
 
 
 @dataclass(frozen=True)
@@ -39,13 +63,15 @@ class AgentManager:
                  tools: ToolRegistry | None = None, limits: ManagerLimits | None = None,
                  on_idle: Callable[[dict[str, Any]], Awaitable[None]] | None = None,
                  has_pending: Callable[[int], bool] | None = None,
-                 result_processor: Callable[[ChatExecution], ChatExecution] | None = None):
+                 result_processor: Callable[[ChatExecution], ChatExecution] | None = None,
+                 memory: MemoryService | None = None):
         self._factory = agent_factory
         self._tools = tools if tools is not None else ToolRegistry([])
         self._limits = limits or ManagerLimits()
         self._on_idle = on_idle
         self._has_pending = has_pending or (lambda _: False)
         self._result_processor = result_processor
+        self._memory = memory
         self._agents: dict[int, UserSession] = {}
         self._lock = asyncio.Lock()
         self._closing = False
@@ -72,7 +98,8 @@ class AgentManager:
         self._agents[user_id] = user
         return user, True
 
-    async def chat(self, request: CoachChatRequest, *, job_id=None, progress=None) -> ChatExecution:
+    async def chat(self, request: CoachChatRequest, *, job_id=None, progress=None,
+                   inbox: InputInbox | None = None) -> ChatExecution:
         if self._factory is None:
             raise ChatError("NOT_CONFIGURED")
         user, _ = self._get_or_create(request.user_id)
@@ -82,6 +109,7 @@ class AgentManager:
         if request.session_id not in user.rooms and len(user.rooms) >= self._limits.max_sessions_per_user:
             raise ChatError("CAPACITY")
         user.running = True
+        user.mark_active()
         try:
             if user.engine is None:
                 user.engine = self._factory()
@@ -91,18 +119,39 @@ class AgentManager:
             execution_id = job_id or uuid4().hex
             context = ToolContext(user.user_id, request.session_id, execution_id, request.snapshot())
             executor = ToolExecutor(self._tools, context)
-            result = await user.engine.run(AgentInput(request.text, history, progress), executor)
+            recall = None
+            if self._memory is not None:
+                recall = self._memory.recall_for(user.user_id, request.session_id, history)
+            model_context = request.model_context()
+            if request.has_finance:
+                model_context["todayKst"] = context.snapshot["finance"].today.isoformat()
+
+            def user_texts():
+                return tuple(m.text for m in inbox.messages) if inbox else (request.text,)
+
+            with public_input(user_texts, request.has_finance, recall) as guarded:
+                turn = AgentInput(request.text, history, progress, context=model_context, inbox=inbox,
+                                  recall=guarded)
+                result = await user.engine.run(turn, executor)
             if not isinstance(result, AgentResult) or not result.message.strip():
+                raise AgentError("INVALID_RESPONSE")
+            # Admission and completion run on one event loop. From the engine's
+            # final version check through history commit and JobManager._finish
+            # the production chat handler must not yield.
+            if inbox is not None and not (result.input_version == inbox.applied == inbox.version):
                 raise AgentError("INVALID_RESPONSE")
             execution = ChatExecution(execution_id, user.user_id, request.session_id, user.agent_id,
                                       result, executor.executions())
             if self._result_processor:
                 execution = self._result_processor(execution)
-            # Store only the exchange the user saw, including the verified proposal wording.
-            turns.append([{"role": "user", "content": request.text},
-                          {"role": "assistant", "content": execution.result.message}])
+            exchange = turn.user_messages(result.input_version)
+            exchange.append({"role": "assistant", "content": execution.result.message})
+            turns.append(exchange)
+            if self._memory is not None:
+                dialogue = _archive_dialogue(exchange, execution.tool_executions)
+                user.unarchived.setdefault(request.session_id, []).append((execution_id, dialogue))
             while (len(turns) > self._limits.max_history_turns or
-                   (turns and len(json.dumps(turns, ensure_ascii=False)) > self._limits.max_history_chars)):
+                   sum(len(m["content"]) for turn in turns for m in turn) > self._limits.max_history_chars):
                 turns.pop(0)
             return execution
         except AgentError as exc:
@@ -122,7 +171,7 @@ class AgentManager:
             if event.event_id not in user.event_ids and len(user.event_ids) >= self._limits.max_inbox:
                 raise ChatError("CAPACITY")
             accepted = user.enqueue(event)
-            user.last_activity = time.monotonic()
+            user.mark_active()
             return EventReceipt(event_id=event.event_id, user_id=event.user_id,
                                 agent_id=user.agent_id, agent_created=created,
                                 duplicate=not accepted, pending_events=len(user.inbox))
@@ -136,31 +185,86 @@ class AgentManager:
         async with self._lock:
             return self._agents.get(user_id)
 
+    def _idle(self, user: UserSession) -> bool:
+        # Receive-only events can live indefinitely. They pin their inbox, not archived chat history.
+        can_release = not user.inbox or (self._memory is not None and user.engine is not None)
+        return (can_release and not user.running and not self._has_pending(user.user_id)
+                and time.monotonic() - user.last_activity >= self._limits.idle_seconds)
+
+    async def _archive_idle(self, user: UserSession) -> bool:
+        last_activity = user.last_activity
+
+        def begin_write() -> bool:
+            if user.last_activity != last_activity or not self._idle(user):
+                return False
+            # New chat can interrupt inference. Once a write starts it must acknowledge its prefix.
+            user.summary_task = None
+            return True
+
+        if self._memory is not None:
+            for room in list(user.unarchived):
+                turns = user.unarchived[room]
+                count = len(turns)
+                archive_id = turns[-1][0]
+                messages = [message for _, dialogue in turns for message in dialogue]
+                snapshot = ConversationSnapshot(user.user_id, room, archive_id, messages)
+                archive = asyncio.create_task(self._memory.remember(snapshot, begin_write=begin_write))
+                user.summary_task = archive
+                try:
+                    saved = await asyncio.shield(archive)
+                except asyncio.CancelledError:
+                    if not asyncio.current_task().cancelling():
+                        return False  # New activity cancelled inference.
+                    if user.summary_task is not None:
+                        archive.cancel()
+                        await asyncio.gather(archive, return_exceptions=True)
+                        raise
+                    # The store owns an in-flight transaction. Acknowledge exactly its prefix before shutdown.
+                    try:
+                        saved = await archive
+                    except Exception as exc:
+                        log.warning("Idle chat archive failed during shutdown (%s)", type(exc).__name__)
+                        raise asyncio.CancelledError from None
+                finally:
+                    user.summary_task = None
+                if not saved:
+                    return False
+                # A new turn may have been appended while SQLite committed this prefix.
+                del turns[:count]
+                if not turns:
+                    del user.unarchived[room]
+                if asyncio.current_task().cancelling():
+                    raise asyncio.CancelledError
+                if user.last_activity != last_activity or not self._idle(user):
+                    return False
+        if self._on_idle is not None:
+            await self._on_idle({"userId": user.user_id, "agentId": user.agent_id,
+                                 "sessions": deepcopy(user.rooms)})
+        return user.last_activity == last_activity and self._idle(user)
+
     async def cleanup_idle(self) -> int:
-        now = time.monotonic()
-        async with self._lock:
-            stale = [u for u in self._agents.values()
-                     if not u.retiring and not u.running and not u.inbox and not self._has_pending(u.user_id)
-                     and now - u.last_activity >= self._limits.idle_seconds]
-            for user in stale:
-                user.retiring = True
         removed = 0
-        for user in stale:
-            try:
-                if self._on_idle is not None:
-                    await self._on_idle({"userId": user.user_id, "agentId": user.agent_id,
-                                         "sessions": deepcopy(user.rooms)})
-            except Exception:
-                # Never discard history after a configured persistence hook fails.
-                user.retiring = False
-                user.last_activity = time.monotonic()
-                log.warning("Agent archive hook failed; retaining in-memory state")
+        for user in list(self._agents.values()):
+            if self._agents.get(user.user_id) is not user or user.archiving or not self._idle(user):
                 continue
-            await self._stop_user(user)
-            async with self._lock:
-                if self._agents.get(user.user_id) is user:
-                    del self._agents[user.user_id]
-                    removed += 1
+            user.archiving = True
+            try:
+                if not await self._archive_idle(user):
+                    continue
+            except Exception as exc:
+                log.warning("Idle chat archive failed (%s); retaining dialogue for retry", type(exc).__name__)
+                continue
+            finally:
+                user.archiving = False
+            # No await between the final idle check and detaching this generation.
+            engine, user.engine = user.engine, None
+            if user.inbox:
+                user.rooms.clear()
+            else:
+                user.retiring = True
+                del self._agents[user.user_id]
+                removed += 1
+            await self._stop_engine(engine)
         return removed
 
     async def _sweep(self) -> None:
@@ -168,10 +272,10 @@ class AgentManager:
             await asyncio.sleep(self._limits.cleanup_interval_seconds)
             await self.cleanup_idle()
 
-    async def _stop_user(self, user: UserSession) -> None:
-        if user.engine is not None:
+    async def _stop_engine(self, engine: Agent | None) -> None:
+        if engine is not None:
             try:
-                await user.engine.aclose()
+                await engine.aclose()
             except Exception:
                 log.warning("Agent close failed")
 
@@ -183,5 +287,5 @@ class AgentManager:
         if self._sweeper is not None:
             self._sweeper.cancel()
             await asyncio.gather(self._sweeper, return_exceptions=True)
-        await asyncio.gather(*(self._stop_user(u) for u in list(self._agents.values())))
+        await asyncio.gather(*(self._stop_engine(u.engine) for u in list(self._agents.values())))
         self._agents.clear()

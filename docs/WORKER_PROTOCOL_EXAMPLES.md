@@ -1,8 +1,8 @@
 # AI 서버 ↔ 워커 · SQS 요청·응답 예시
 
-[도구 왕복](#tool) · [채팅의 첫 판단](#planning) · [일반 텍스트·구조화 출력](#llm) · [Jeff 분류·실패](#jeff)
+[도구 왕복](#tool) · [채팅의 첫 판단](#planning) · [일반 텍스트·구조화 출력](#llm) · [Jeff 분류·실패](#jeff) · [웹 검색·본문 수집](#web)
 
-**`LLM_REQUESTS_URL`에서 `llm.chat`을, `JEFF_REQUESTS_URL`에서 `jeff.decide`를 읽는다.** 아래 입력 JSON 하나가 SQS 메시지 본문 하나다. 워커는 허용된 `reply_to` 결과 큐(`MODEL_REPLIES_URL`)에 출력 JSON 하나를 보낸다. 같은 왕복에서는 `request_id`를 그대로 복사한다.
+**LLM 워커는 `LLM_REQUESTS_URL`, Jeff는 `JEFF_REQUESTS_URL`, 웹 워커는 `SEARCH_REQUESTS_URL`에서 읽는다.** 아래 입력 JSON 하나가 SQS 메시지 본문 하나다. 워커는 허용된 `reply_to` 결과 큐(`MODEL_REPLIES_URL`)에 출력 JSON 하나를 보낸다. 같은 왕복에서는 `request_id`를 그대로 복사한다.
 
 큐 URL과 `expires_at`은 예시 값이다. 실제 호출은 배포된 큐 URL과 요청별 만료 시각(Unix 초)을 사용한다. 예시의 시스템 지시문은 짧게 적었다.
 
@@ -105,6 +105,8 @@
 <a id="planning"></a>
 
 ## 코치 채팅의 첫 판단 · DIRECT 또는 PLAN
+
+아래는 웹 큐를 비운 환경의 계획 스키마다. 웹 큐를 설정하면 허용 도구 열거형에 `web_search`와 `web_fetch`가 추가된다. 워커는 각 요청에 실려 온 스키마를 따른다.
 
 첫 모델 호출에는 AI 서버가 허용하는 두 응답 형태를 `payload.response_format.schema`에 담는다. 워커는 모델의 결정을 `result.structured_output`에 넣어 보낸다.
 
@@ -538,3 +540,86 @@
 </details>
 
 **큐 처리 순서** — `reply_to`와 `expires_at`을 확인하고, 결과 `SendMessage` 성공 후 원래 요청을 `DeleteMessage` 한다. 같은 `request_id`가 재전달되면 같은 결과를 재전송할 수 있어야 한다. [전체 워커 계약](WORKER_PROTOCOL.md)
+
+<a id="web"></a>
+
+## Web Worker · 검색과 본문 수집
+
+두 요청을 같은 `SEARCH_REQUESTS_URL`에서 읽고 `task`로 구분한다. 아래는 AI 서버가 검증하는 규격이며 운영 Worker와의 합의 전이다.
+
+### 검색어로 페이지 찾기
+
+**입력 · 검색 요청 큐**
+
+```json
+{
+  "version": 1,
+  "request_id": "00000000-0000-4000-8000-000000000007",
+  "task": "web.search",
+  "payload": {
+    "query": "서울 무료 전시"
+  },
+  "reply_to": "https://sqs.ap-northeast-2.amazonaws.com/000000000000/fintris-results",
+  "expires_at": 1893456000
+}
+```
+
+**출력 · 공용 결과 큐**
+
+```json
+{
+  "version": 1,
+  "request_id": "00000000-0000-4000-8000-000000000007",
+  "ok": true,
+  "result": {
+    "results": [
+      {
+        "title": "전시 안내",
+        "url": "https://example.org/exhibitions",
+        "snippet": "무료 전시 일정과 입장 안내",
+        "source": "예시 문화관",
+        "published_at": "2026-11-30T09:00:00+09:00"
+      }
+    ]
+  },
+  "error": null
+}
+```
+
+### URL로 본문 가져오기
+
+**입력 · 검색 요청 큐**
+
+```json
+{
+  "version": 1,
+  "request_id": "00000000-0000-4000-8000-000000000008",
+  "task": "web.fetch",
+  "payload": {
+    "url": "https://example.org/exhibitions"
+  },
+  "reply_to": "https://sqs.ap-northeast-2.amazonaws.com/000000000000/fintris-results",
+  "expires_at": 1893456000
+}
+```
+
+**출력 · 공용 결과 큐**
+
+```json
+{
+  "version": 1,
+  "request_id": "00000000-0000-4000-8000-000000000008",
+  "ok": true,
+  "result": {
+    "title": "전시 안내",
+    "url": "https://example.org/exhibitions/winter",
+    "content": "겨울 전시는 토요일 오전 10시에 무료로 입장할 수 있습니다.",
+    "content_type": "text/html",
+    "fetched_at": "2026-12-01T01:00:00Z",
+    "truncated": false
+  },
+  "error": null
+}
+```
+
+검색 결과가 없으면 `ok: true`와 `result: {"results":[]}`를 반환한다. 수집에 실패한 경우의 전체 왕복은 [접근 실패 JSON](worker/examples/web-fetch-failure.json)에 있다.

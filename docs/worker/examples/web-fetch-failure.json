@@ -1,0 +1,23 @@
+{
+  "request": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-000000000009",
+    "task": "web.fetch",
+    "payload": {
+      "url": "https://example.org/closed"
+    },
+    "reply_to": "https://sqs.ap-northeast-2.amazonaws.com/000000000000/fintris-results",
+    "expires_at": 1893456000
+  },
+  "response": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-000000000009",
+    "ok": false,
+    "result": null,
+    "error": {
+      "code": "PAGE_UNAVAILABLE",
+      "message": "Page is no longer available.",
+      "retryable": false
+    }
+  }
+}

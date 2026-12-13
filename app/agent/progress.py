@@ -12,6 +12,16 @@ class Progress:
     def __init__(self, ctx, plans):
         self.ctx, self.plans = ctx, plans
         self.plan = None
+        self.private_plan = False
+
+    def _public_plan(self, title, goal, steps, message):
+        if not self.private_plan:
+            return title, goal, steps, message
+        # The agent keeps its own instructions. Never persist model-provided
+        # titles or descriptions derived from transaction evidence on replan.
+        public = [{**({"stepId": s["stepId"]} if "stepId" in s else {}),
+                   "title": f"요청 확인 {n}단계"} for n, s in enumerate(steps, 1)]
+        return "금융 요청 확인", "금융 요청 확인", public, "요청에 필요한 정보를 확인하고 있어요."
 
     def activity(self, code):
         self.ctx.activity(code, _ACTIVITIES[code])
@@ -36,6 +46,7 @@ class Progress:
             raise ValueError("Plan creation requires a running job without an attached plan")
         if message is not None and (not isinstance(message, str) or not message.strip()):
             raise ValueError("Invalid plan message")
+        title, goal, steps, message = self._public_plan(title, goal, steps, message)
         plan = self.plans.create(job.user, job.session, job.job_id, title, goal, steps)
         self.plan = plan
         plan.current_job = job.job_id
@@ -54,15 +65,32 @@ class Progress:
         plan.status = "running"
         self._record("plan.attached")
 
-    def revise_plan(self, title, steps):
+    def interrupt_remaining(self):
+        """Close unfinished steps before the planner evaluates new user input."""
+        plan = self.plan
+        if not plan or not self.ctx.active:
+            raise ValueError("Cannot interrupt an inactive plan")
+        summary = "새 사용자 입력으로 이 단계의 실행을 중단했어요."
+        if plan.current_step:
+            self._end_current("interrupted", summary)
+        for step in plan.steps:
+            if step["status"] == "pending":
+                step.update(status="interrupted", summary=summary, endedAt=now())
+                self._record("step.interrupted", step["stepId"])
+
+    def revise_plan(self, title, steps, *, goal=None, message=None):
         plan = self.plan
         if not plan or not self.ctx.active or plan.current_step or not title.strip() or plan.revision >= 64:
             raise ValueError("Cannot revise plan")
+        title, goal, steps, message = self._public_plan(title, goal, steps, message)
         updated = steps_for_revision(steps, plan.steps)
-        plan.revisions.append(dict(planRevision=plan.revision, title=plan.title, steps=public_steps(plan.steps)))
+        plan.revisions.append(dict(planRevision=plan.revision, title=plan.title, goal=plan.goal,
+                                   steps=public_steps(plan.steps)))
         plan.title, plan.steps = title, updated
+        if goal is not None:
+            plan.goal = goal
         plan.revision += 1
-        self._record("plan.revised")
+        self._record("plan.revised", message=message)
 
     def steps(self):
         if not self.plan:
