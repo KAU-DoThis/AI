@@ -43,6 +43,7 @@ def test_planner_retries_with_ordered_user_roles_and_checks_followup_source(queu
     step = sqs.next_llm()
     assert users(step)[1:] == [info, term]
     assert json.loads(users(step)[0])["plan"]["steps"][0]["inputExcerpt"] == term
+    assert "instruction" not in json.loads(users(step)[0])
     sqs.reply(step, result=chat_result("대학생과 1년 이하 조건을 확인했어요."))
     done = finished(client, receipt)
     assert done["status"] == "completed" and "1년 이하" in done["result"]["text"]
@@ -77,6 +78,7 @@ def test_step_change_revises_actual_tool_scope_and_preserves_completed_step(queu
                                          title="잔액 점검", text="두 잔액을 함께 확인할게요."))
     revised_step = sqs.next_llm()
     assert [t["name"] for t in revised_step["payload"]["tools"]] == ["get_waiting_funds"]
+    assert "get_waiting_funds" in json.loads(users(revised_step)[0])["instruction"]
     assert json.loads(users(revised_step)[0])["toolEvidence"]["get_blocks"]["data"]["blocks"] == [BLOCK]
     revised = client.get(url).json()
     assert revised["message"] == "나눌 돈을 확인하고 있어요."
@@ -111,6 +113,7 @@ def test_partial_step_receipt_satisfies_revised_step_without_repeat_execution(qu
     sqs.reply(replanner, result=plan_result([selection]))
     revised_step = sqs.next_llm()
     assert json.loads(users(revised_step)[0])["toolEvidence"]["get_blocks"]["data"]["blocks"] == [BLOCK]
+    assert "instruction" not in json.loads(users(revised_step)[0])
     sqs.reply(revised_step, result=chat_result("생활비는 2만 원이에요."))
     done = finished(client, receipt)
     assert done["status"] == "completed" and done["plan"]["planRevision"] == 2 and sqs.sent.empty()

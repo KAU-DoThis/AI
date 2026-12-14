@@ -150,6 +150,24 @@ def test_conditional_transfer_is_a_verified_business_outcome(queue_api):
     assert "이동을 완료" not in done["result"]["text"]
 
 
+def test_failed_prerequisite_blocks_an_otherwise_valid_proposal(queue_api):
+    client, sqs = queue_api
+    steps = [plan_step("블록 조회", "get_blocks"), plan_step("이동 제안", TRANSFER)]
+    blocks = [*BLOCKS, {"blockId": 3, "name": "a" * 33000, "balance": 0}]
+    receipt, model = start_plan(client, sqs, steps, blocks=blocks)
+    sqs.reply(model, result=chat_result(None, [tool_call("get_blocks", "read")]))
+    after = sqs.next_llm()
+    assert tool_outputs(after)["read"]["error"] == "TOOL_RESULT_TOO_LARGE"
+    sqs.reply(after, result=chat_result("블록을 확인하지 못했어."))
+    sqs.reply(sqs.next_llm(), result=chat_result(None, [tool_call(TRANSFER, "candidate", **ARGS)]))
+    prepared = sqs.next_llm()
+    assert tool_outputs(prepared)["candidate"]["ok"]
+    sqs.reply(prepared, result=chat_result("이동 제안을 준비했어."))
+    done = finished(client, receipt)
+    assert done["status"] == "completed"
+    assert done["result"]["transfer"] is None and "보류" in done["result"]["text"]
+
+
 def test_step_can_recover_from_invalid_proposal_arguments(queue_api):
     client, sqs = queue_api
     receipt, model = start_plan(client, sqs, [plan_step("이동 제안", "get_blocks", TRANSFER)], blocks=BLOCKS)
@@ -241,19 +259,52 @@ def test_plan_step_limit_is_enforced_before_registration(queue_api):
     assert not client.app.state.runtime.plans.plans and sqs.sent.empty()
 
 
-@pytest.mark.parametrize("failure", ["missing-evidence", "worker-error", "tool-result-too-large"])
-def test_failed_step_does_not_run_later_step_or_commit_history(queue_api, failure):
+def test_large_tool_output_is_a_gap_and_an_independent_step_still_runs(queue_api):
     client, sqs = queue_api
-    blocks = [{**BLOCKS[0], "name": "a" * 33000}] if failure == "tool-result-too-large" else BLOCKS
-    receipt, active = start_plan(client, sqs, [plan_step("블록 조회", "get_blocks"), plan_step("정리")], blocks=blocks)
-    if failure == "tool-result-too-large":
-        sqs.reply(active, result=chat_result(None, [tool_call("get_blocks", "overflow")]))
-        active = sqs.next_llm()
-        assert tool_outputs(active)["overflow"] == {"ok": False, "error": "TOOL_RESULT_TOO_LARGE"}
-    if failure == "worker-error":
-        sqs.reply(active, ok=False)
-    else:
-        sqs.reply(active, result=chat_result("모두 확인했어요."))
+    steps = [plan_step("블록", "get_blocks"), plan_step("나눌 돈", "get_waiting_funds"), plan_step("정리")]
+    receipt, model = start_plan(client, sqs, steps, blocks=[{**BLOCKS[0], "name": "a" * 33000}],
+                                waitingFunds=[{"waitingFundId": 3, "label": "기타", "amount": 34000}])
+    sqs.reply(model, result=chat_result(None, [tool_call("get_blocks", "overflow")]))
+    after = sqs.next_llm()
+    assert tool_outputs(after)["overflow"] == {"ok": False, "error": "TOOL_RESULT_TOO_LARGE"}
+    sqs.reply(after, result=chat_result("블록은 확인하지 못했어."))
+    read = sqs.next_llm()
+    data = json.loads(read["payload"]["messages"][-1]["content"])
+    assert data["toolFailures"] == {"get_blocks": "TOOL_RESULT_TOO_LARGE"} and not data["toolEvidence"]
+    sqs.reply(read, result=chat_result(None, [tool_call("get_waiting_funds", "fund")]))
+    sqs.reply(sqs.next_llm(), result=chat_result("나눌 돈은 확인했어."))
+    final = sqs.next_llm()
+    data = json.loads(final["payload"]["messages"][-1]["content"])
+    assert data["toolFailures"] == {"get_blocks": "TOOL_RESULT_TOO_LARGE"}
+    assert list(data["toolEvidence"]) == ["get_waiting_funds"]
+    text = "블록 잔액은 못 봤지만 나눌 돈은 34,000원이야."
+    sqs.reply(final, result=chat_result(text))
+    done = finished(client, receipt)
+    assert done["status"] == done["plan"]["status"] == "completed"
+    assert done["result"] == {"text": text, "transfer": None}
+    assert "못했어요" in done["plan"]["steps"][0]["summary"]
+    user = client.portal.call(client.app.state.runtime.agents.get_agent, BODY["userId"])
+    assert user.rooms[BODY["sessionId"]][-1][-1]["content"] == text
+    assert "TOOL_RESULT_TOO_LARGE" not in str(user.rooms)
+
+
+def test_premature_answer_requires_an_actual_tool_call(queue_api):
+    client, sqs = queue_api
+    receipt, model = start_plan(client, sqs, [plan_step("조회", "get_blocks")], blocks=BLOCKS)
+    sqs.reply(model, result=chat_result("모두 확인했어요."))
+    correction = sqs.next_llm()
+    assert "모두 확인했어요" not in str(correction)
+    sqs.reply(correction, result=chat_result(None, [tool_call("get_blocks", "correct")]))
+    after = sqs.next_llm()
+    assert tool_outputs(after)["correct"]["ok"]
+    sqs.reply(after, result=chat_result("생활비 잔액은 20,000원이야."))
+    assert finished(client, receipt)["result"]["text"] == "생활비 잔액은 20,000원이야."
+
+
+def test_failed_model_before_any_tool_does_not_run_later_step_or_commit_history(queue_api):
+    client, sqs = queue_api
+    receipt, active = start_plan(client, sqs, [plan_step("블록 조회", "get_blocks"), plan_step("정리")], blocks=BLOCKS)
+    sqs.reply(active, ok=False)
     state = finished(client, receipt)
     assert state["status"] == state["plan"]["status"] == "failed"
     assert state["result"] is None and state["plan"]["currentStepId"] is None

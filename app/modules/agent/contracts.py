@@ -95,6 +95,8 @@ class AgentResult:
     # Conditional operations omitted after their last execution in this run.
     omitted_tools: tuple[str, ...] = ()
     input_version: int = 0
+    # Failed or missing requirements in the final plan, excluding repaired attempts.
+    unverified_tools: tuple[str, ...] = ()
 
 class Agent(Protocol):
     async def run(self, request: AgentInput, tools: ToolExecutor) -> AgentResult: ...

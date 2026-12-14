@@ -5,7 +5,7 @@ from concurrent.futures import Future
 
 import pytest
 
-from app.agent.mood import MOOD_PROMPTS
+from app.agent.mood import MOOD_PROMPTS, coach_voice
 from app.schemas.coach_chat import CoachChatRequest
 from tests.fakes import chat_result, direct_result, finished, plan_result, plan_step, until
 
@@ -43,10 +43,11 @@ def test_inflight_planner_uses_ordered_inputs_and_saves_one_exchange(queue_api):
     sqs.reply(original, result=direct_result("오래된 응답"))
     fresh = sqs.next_llm()
     assert users(fresh)[-2:] == ["나는 대학생이야", "1년 이하로 해줘"]
-    assert json.loads(users(fresh)[0]) == {"request": "내 상황에 맞는 적금 찾아줘", "context": {"mood": {"type": "sad"}}}
+    assert users(fresh)[0] == "내 상황에 맞는 적금 찾아줘"
     for call in (original, fresh):
         messages = call["payload"]["messages"]
         assert messages[0]["content"].count(MOOD_PROMPTS["sad"]) == 1
+        assert coach_voice("sad", has_history=True) not in messages[0]["content"]
         assert MOOD_PROMPTS["angry"] not in str(messages)
         assert "angry" not in str(messages[1:])
     sqs.reply(fresh, result=direct_result("대학생 대상 1년 이하 조건을 확인할게요."))
@@ -57,10 +58,10 @@ def test_inflight_planner_uses_ordered_inputs_and_saves_one_exchange(queue_api):
     # Replays must find the original message, even with a different active Job.
     next_job = send(client, "다음 이야기", "next", mood={"type": "happy"})
     history = sqs.next_llm()
-    assert MOOD_PROMPTS["happy"] in history["payload"]["messages"][0]["content"]
+    assert coach_voice("happy", has_history=True) in history["payload"]["messages"][0]["content"]
     assert MOOD_PROMPTS["sad"] not in str(history)
     assert users(history)[:-1] == ["내 상황에 맞는 적금 찾아줘", "나는 대학생이야", "1년 이하로 해줘"]
-    assert json.loads(users(history)[-1]) == {"request": "다음 이야기", "context": {"mood": {"type": "happy"}}}
+    assert users(history)[-1] == "다음 이야기"
     assert [m["content"] for m in history["payload"]["messages"] if m["role"] == "assistant"] == [done["result"]["text"]]
     replay = send(client, "1년 이하로 해줘", "duration").json()
     assert replay == {**third.json(), "status": "completed"}

@@ -60,6 +60,26 @@ def test_registered_question_input(queue_api):
             tool.validate(invalid)
 
 
+def test_question_after_history_finishes_before_next_step(queue_api):
+    client, sqs = queue_api
+    earlier = client.post(CHAT, json={**BODY, "text": "안녕"})
+    sqs.reply(sqs.next_llm(), result=direct_result("반가워요!"))
+    assert finished(client, earlier)["status"] == "completed"
+    steps = [plan_step("조건 확인", "ask_user"), plan_step("조회", "get_blocks")]
+    receipt, first = start_question(client, sqs, steps=steps)
+    assert answer(client, receipt, first["interaction"]["questionId"], "150만원").status_code == 200
+    resumed = sqs.next_llm()
+    users = [m["content"] for m in resumed["payload"]["messages"] if m["role"] == "user"]
+    assert users[0] == "안녕"
+    assert [s["tools"] for s in json.loads(users[1])["plan"]["steps"]] == [["ask_user"]]
+    sqs.reply(resumed, result=chat_result("조건을 확인했어요."))
+    lookup = sqs.next_llm()
+    assert [t["name"] for t in lookup["payload"]["tools"]] == ["get_blocks"]
+    sqs.reply(lookup, result=chat_result(None, [tool_call("balance", "get_blocks", {})]))
+    sqs.reply(sqs.next_llm(), result=chat_result("잔액을 확인할 수 없어요."))
+    assert finished(client, receipt)["status"] == "completed"
+
+
 def test_repeated_questions_resume_original_plan_and_preserve_evidence(queue_api):
     client, sqs = queue_api
     blocks = [{"blockId": 1, "name": "여행", "balance": 500}]

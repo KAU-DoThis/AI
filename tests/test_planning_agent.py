@@ -131,3 +131,66 @@ async def test_optional_tools_validate_authority_and_actual_source(first):
     with pytest.raises(AgentError):
         await planner.run(AgentInput("show me"), executor(read))
     model.assert_not_awaited()
+
+
+@pytest.mark.parametrize("error", [RuntimeError("private"), TimeoutError("private"), ValueError("private")])
+async def test_failed_tool_does_not_erase_success_or_leak_details(error):
+    good = Tool("read", "read", {}, dict, AsyncMock(return_value={"number": 5}))
+    bad = Tool("broken", "other source", {}, dict, AsyncMock(side_effect=error))
+    batch = [ToolCall("a", "broken", {}), ToolCall("b", "read", {})]
+    planner, _, model = agent([step("broken", "read"), step()],
+                              [ModelReply(None, batch), ModelReply("일부만 확인"), ModelReply("5만 확인했어.")])
+    tools = executor(good, bad)
+    result = await planner.run(AgentInput("두 자료를 확인해 줘"), tools)
+    assert result.message == "5만 확인했어." and result.tools_used == ["read"]
+    assert not tools.executions()[0].reusable_across_inputs
+    assert "private" not in str(model.await_args_list)
+    data = json.loads(model.await_args.args[0][-1]["content"])
+    assert data["toolFailures"] == {"broken": "TOOL_FAILED"}
+    assert data["toolEvidence"] == {"read": {"ok": True, "data": {"number": 5}}}
+
+
+async def test_later_failure_preserves_earlier_success_of_same_tool():
+    read = Tool("read", "read", {}, dict, AsyncMock(side_effect=[7, RuntimeError()]))
+    calls = [ToolCall("one", "read", {"q": 1}), ToolCall("two", "read", {"q": 2})]
+    planner, _, model = agent([step("read"), step()],
+                              [ModelReply(None, calls), ModelReply("첫 번째만 확인"), ModelReply("7")])
+    await planner.run(AgentInput("compare"), executor(read))
+    context = json.loads(model.await_args.args[0][-1]["content"])
+    assert context["toolEvidence"]["read"]["data"] == 7
+    assert context["toolFailures"] == {"read": "TOOL_FAILED"}
+
+
+async def test_error_can_be_repaired_and_does_not_taint_later_evidence():
+    read = Tool("read", "read", {}, dict, AsyncMock(side_effect=[TimeoutError(), "ok"]))
+    planner, _, model = agent([step("read"), step()], [
+        ModelReply(None, [ToolCall("one", "read", {"q": 1})]),
+        ModelReply(None, [ToolCall("two", "read", {"q": 2})]), ModelReply("확인"), ModelReply("완료")])
+    await planner.run(AgentInput("read"), executor(read))
+    context = json.loads(model.await_args.args[0][-1]["content"])
+    assert context["toolEvidence"]["read"]["data"] == "ok" and "toolFailures" not in context
+
+
+async def test_cancellation_from_tool_is_never_a_partial_answer():
+    import asyncio
+    read = Tool("read", "read", {}, dict, AsyncMock(side_effect=asyncio.CancelledError()))
+    planner, _, model = agent([step("read")], [ModelReply(None, [ToolCall("one", "read", {})])])
+    with pytest.raises(asyncio.CancelledError):
+        await planner.run(AgentInput("read"), executor(read))
+    assert model.await_count == 1
+
+
+async def test_redundant_real_excerpt_never_replaces_a_tool_receipt():
+    read = Tool("read", "read", {}, dict, AsyncMock(return_value=5))
+    planner, _, model = agent([step("read", inputExcerpt="내 자료")],
+                              [ModelReply(None, [ToolCall("a", "read", {})]), ModelReply("확인했어.")])
+    await planner.run(AgentInput("내 자료 확인"), executor(read))
+    assert "inputExcerpt" not in model.await_args_list[0].args[0][-1]["content"]
+    read.handler.assert_awaited_once()
+    planner, _, model = agent([step("read", inputExcerpt="invented")],
+                              [ModelReply("근거 없는 답"), ModelReply("근거 없는 답"), ModelReply("확인할 수 없어.")])
+    result = await planner.run(AgentInput("내 자료 확인"), executor(read))
+    context = json.loads(model.await_args.args[0][-1]["content"])
+    assert not result.tools_used and result.message == "확인할 수 없어."
+    assert not model.await_args.args[1] and context["toolFailures"] == {"read": "NOT_EXECUTED"}
+    assert "invented" not in str(model.await_args_list) and "근거 없는 답" not in str(model.await_args_list)

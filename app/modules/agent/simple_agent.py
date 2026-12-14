@@ -13,6 +13,16 @@ _Reply = TypeVar("_Reply")
 MAX_REPLY_CHARS = 16000
 
 
+class FinishWithEvidence(Exception):
+    """Return control to the planner for one bounded, tool-free answer."""
+
+
+_RECOVERY = """도구 실행이 일부 실패했어. 이미 성공한 결과를 살려서 요청을 계속 처리해.
+허용된 도구 안에서 잘못된 인자를 바로잡거나 다른 방법을 선택해. 실패한 입력을 그대로 반복하거나 거절된 조건을 우회하지 마.
+더 확인하기 어렵다면 지금 답할 수 있는 범위와 한계를 구분해서 말해. 실패를 성공으로 표현하지 마.
+도구를 호출하지 않고 답하면 작업은 즉시 끝나. 기다려 달라고 하거나 나중에 다시 확인할 거라고 약속하지 마."""
+
+
 @dataclass
 class CallBudget:
     """Remaining allowances in one run, including the initial planning call."""
@@ -52,7 +62,7 @@ class SimpleAgent:
 
     async def run_loop(self, request: AgentInput, tools: ToolExecutor, budget: CallBudget,
                        *, allowed_tools: set[str] | None = None, instructions: str = "",
-                       input_version: int | None = None) -> AgentResult:
+                       input_version: int | None = None, required_tools: set[str] | None = None) -> AgentResult:
         """A planned step yields to its planner when its input or tool scope changes."""
         version = request.input_version if input_version is None else input_version
         turn = request.user_messages(version)
@@ -77,10 +87,18 @@ class SimpleAgent:
 
         used: list[str] = []
         count = 0
+        failed_rounds = 0
+        missing = set(required_tools or ())
+        reminded = False
         seen_ids: set[str] = set()
         schemas = [tool for tool in tools.schemas() if allowed_tools is None or tool["name"] in allowed_tools]
-        for _ in range(self._max_steps):
+        for round_index in range(self._max_steps):
             sync_inputs()
+            if input_version is not None and failed_rounds and (
+                failed_rounds >= 2 or budget.tools == 0 or budget.models <= 1
+                or round_index == self._max_steps - 1 or count >= self._max_tool_calls
+            ):
+                raise FinishWithEvidence
             while request.recall is not None and recalled_version != version and budget.models > 0:
                 model_request = await request.with_recalled_memories(version)
                 if sync_inputs():
@@ -90,7 +108,10 @@ class SimpleAgent:
             if request.inbox is not None and budget.models > 0:
                 request.inbox.mark_applied(version)
             try:
-                reply = await budget.call(request.progress, self._model, deepcopy(messages), deepcopy(schemas))
+                outgoing = deepcopy(messages)
+                if failed_rounds:
+                    outgoing[0]["content"] += "\n" + _RECOVERY
+                reply = await budget.call(request.progress, self._model, outgoing, deepcopy(schemas))
             except Exception:
                 if sync_inputs():
                     continue
@@ -118,6 +139,7 @@ class SimpleAgent:
                     batch_ids.add(call.id)
                 completed_calls = []
                 outputs = []
+                failed = False
                 for call in reply.tool_calls:
                     if version != request.input_version:
                         break
@@ -128,6 +150,8 @@ class SimpleAgent:
                         request.progress.tool(call.name, "running")
                     output = await tools.execute(call.name, call.arguments,
                                                  input_version=version, call_id=call.id)
+                    missing.discard(call.name)
+                    failed |= not output["ok"]
                     if request.progress:
                         request.progress.tool(call.name, "completed" if output["ok"] else "failed")
                     completed_calls.append({"id": call.id, "name": call.name, "arguments": call.arguments})
@@ -135,6 +159,7 @@ class SimpleAgent:
                                     "content": json.dumps(output, ensure_ascii=False)})
                     if output["ok"] and call.name not in used:
                         used.append(call.name)
+                failed_rounds = failed_rounds + 1 if failed else 0
                 # Publish only calls that ran. A later user message can then follow the
                 # last tool result without leaving a dangling tool_call_id in the wire history.
                 if completed_calls:
@@ -146,6 +171,17 @@ class SimpleAgent:
                 continue
             if reply.finish_reason not in {None, "stop"} or not (reply.content or "").strip():
                 raise AgentError("INVALID_RESPONSE")
+            if missing and not failed_rounds:
+                # Never accept a claim of execution without a receipt. Discard
+                # the premature prose and give the model one bounded correction.
+                if not reminded and budget.models >= 2 and budget.tools and round_index + 1 < self._max_steps:
+                    reminded = True
+                    messages[0]["content"] += (
+                        "\n아직 실행 기록이 없는 필수 도구: " + ", ".join(sorted(missing))
+                        + ". 실행했다고 말하지 말고 지금 실제로 호출해."
+                    )
+                    continue
+                raise FinishWithEvidence
             text = reply.content.strip()
             turn.append({"role": "assistant", "content": text})
             return AgentResult(text, turn, used, input_version=version)

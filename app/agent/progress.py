@@ -46,6 +46,7 @@ class Progress:
         self.plan = None
         self._chat = ctx.job.type == "coach.chat"
         self._messages = {}
+        self._answered_partially = False
 
     def _public_plan(self, title, goal, steps, message):
         if not self._chat:
@@ -180,6 +181,14 @@ class Progress:
         else:
             self._end_current(state, summary)
 
+    def finish_partial(self):
+        """Close unstarted steps without claiming that their tools ran."""
+        for step in self.plan.steps:
+            if step["status"] == "pending":
+                step.update(status="interrupted", summary="확인된 자료로 답변을 마쳤어요.", endedAt=now())
+                self._record("step.interrupted", step["stepId"])
+        self._answered_partially = True
+
     def discard_plan(self):
         if not self.ctx.active:
             raise ValueError("Cannot discard an inactive job's plan")
@@ -200,6 +209,7 @@ class Progress:
             elif outcome in {"failed", "cancelled"}:
                 plan.status = outcome
             else:
-                plan.status = "completed" if all(s["status"] == "completed" for s in plan.steps) else "paused"
+                done = self._answered_partially or all(s["status"] == "completed" for s in plan.steps)
+                plan.status = "completed" if done else "paused"
             self._record("plan.released")
             self.plan = None

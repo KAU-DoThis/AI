@@ -37,7 +37,8 @@ async def test_planner_refreshes_recall_on_replan_and_reuses_it_through_the_step
     recall = AsyncMock(side_effect=[["기차 여행을 선호해."], ["가벼운 제품을 선호해."]])
     inbox = ChatInbox()
     inbox.append(first)
-    request = AgentInput(first, context={"mood": {"type": "happy"}}, inbox=inbox, recall=recall)
+    request = AgentInput(first, context={"todayKst": "2026-12-14"}, inbox=inbox, recall=recall,
+                         system_context="초불이의 말투")
     decide = AsyncMock(side_effect=[plan(first), plan(update)])
     calls = []
 
@@ -54,11 +55,12 @@ async def test_planner_refreshes_recall_on_replan_and_reuses_it_through_the_step
                                (decisions[1], "가벼운 제품을 선호해."), (calls[1], "가벼운 제품을 선호해."),
                                (calls[2], "가벼운 제품을 선호해.")]:
         model_input = json.loads(user_contents(messages)[0])
-        assert model_input["context"] == {"mood": {"type": "happy"}, "recalledMemories": [expected]}
+        assert model_input["context"] == {**request.context, "recalledMemories": [expected]}
+        assert messages[0]["content"].count(request.system_context) == 1
         assert expected not in messages[0]["content"]
     assert user_contents(calls[-1])[1:] == [update]
     assert user_contents(result.messages) == [first, update]
-    assert request.context == {"mood": {"type": "happy"}}
+    assert request.context == {"todayKst": "2026-12-14"}
 
 
 @pytest.mark.parametrize("planned", [False, True])

@@ -46,7 +46,8 @@ class CoachChatRequest(FinanceFields):
     mood: Mood | None = None
 
     def model_context(self) -> dict:
-        return self.model_dump(include={"mood"}, exclude_none=True)
+        # This travels in the user message. The coach's mood belongs only in system_context.
+        return {"todayKst": self._today.isoformat()} if self.has_finance else {}
 
     @field_validator("session_id", "request_id")
     @classmethod

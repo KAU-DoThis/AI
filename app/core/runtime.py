@@ -5,13 +5,14 @@ from app.agent.chat_manager import AgentManager, ManagerLimits
 from app.agent.plans import PlanStore
 from app.core.jobs import JobManager
 from app.core.jobs.store import TERMINAL
-from app.core.model_requests import RequestManager
+from app.core.model_requests import ModelError, RequestManager
 from app.core.model_requests.transport import create_sqs
 from app.core.settings import Settings
 from app.modules.agent.planning import PlanningAgent
 from app.modules.agent.simple_agent import SimpleAgent
 from app.services.coach_chat import (
-    ChatModel, FINTRIS_CHAT_PROMPT, FINTRIS_PLANNER_PROMPT, finalize_chat_execution, summarize_chat_tools,
+    ChatModel, FINTRIS_CHAT_PROMPT, FINTRIS_PLANNER_PROMPT, fallback_chat_answer, finalize_chat_execution,
+    summarize_chat_tools,
 )
 from app.services.handlers import Services
 from app.modules.memory.factory import create_memory
@@ -42,6 +43,7 @@ class Runtime:
             SimpleAgent(model.complete, FINTRIS_CHAT_PROMPT), model.decide, FINTRIS_PLANNER_PROMPT,
             max_plan_steps=settings.chat_plan_max_steps, max_model_calls=settings.chat_max_model_calls,
             max_tool_calls=settings.chat_max_tool_calls, summarize_tools=summarize_chat_tools,
+            model_errors=(ModelError,), fallback_answer=fallback_chat_answer,
         )
 
     async def start(self):
