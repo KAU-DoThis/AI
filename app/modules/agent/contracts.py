@@ -92,10 +92,8 @@ class AgentResult:
     # A complete new turn, including tool calls/results, NOT the entire history.
     messages: list[Message]
     tools_used: list[str] = field(default_factory=list)
-    # Conditional operations omitted after their last execution in this run.
-    omitted_tools: tuple[str, ...] = ()
     input_version: int = 0
-    # Failed or missing requirements in the final plan, excluding repaired attempts.
+    # Unresolved tool failures in the final plan, excluding repaired attempts.
     unverified_tools: tuple[str, ...] = ()
 
 class Agent(Protocol):

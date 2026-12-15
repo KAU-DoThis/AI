@@ -4,8 +4,10 @@ from __future__ import annotations
 import json
 import re
 from copy import deepcopy
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Awaitable, Callable
+
+from .contracts import AgentError, ToolCall
 
 
 @dataclass(frozen=True)
@@ -29,6 +31,19 @@ class ToolRejected(Exception):
         super().__init__(code)
 
 
+class ToolNotApplicable(ToolRejected):
+    """A disallowed operation, not a failed prerequisite or a source of evidence."""
+
+
+@dataclass(frozen=True)
+class ToolScope:
+    """Host-only context for a tool's preflight check. Never sent to the worker."""
+    user_inputs: tuple[str, ...] = ()
+    succeeded: frozenset[str] = frozenset()
+    verified: frozenset[str] = frozenset()
+    batch: frozenset[str] = frozenset()
+
+
 @dataclass(frozen=True)
 class Tool:
     name: str
@@ -37,6 +52,9 @@ class Tool:
     validate: Callable[[dict[str, Any]], dict[str, Any]]
     handler: Callable[[dict[str, Any], ToolContext], Awaitable[Any]]
     reusable_across_inputs: bool | Callable[[Any], bool] = True
+    check: Callable[[dict, ToolScope], None] | None = None
+    interaction: bool = False  # Registered by the host, never part of a worker schema.
+    defer_until_answer: frozenset[str] = frozenset()
 
     def can_reuse(self, output: dict[str, Any]) -> bool:
         if not output["ok"]:
@@ -55,6 +73,7 @@ class ToolExecution:
     input_version: int = 0
     call_id: str | None = None
     reusable_across_inputs: bool = True
+    not_applicable: bool = False
 
 
 class ToolRegistry:
@@ -66,6 +85,8 @@ class ToolRegistry:
             if tool.name in self._tools:
                 raise ValueError("Duplicate tool name")
             self._tools[tool.name] = tool
+        self.interactions = frozenset(t.name for t in self._tools.values() if t.interaction)
+        self.names = frozenset(self._tools)
 
     def schemas(self) -> list[dict[str, Any]]:
         return deepcopy([
@@ -86,21 +107,83 @@ class ToolExecutor:
         self._context = deepcopy(context)
         self._max_result_chars = max_result_chars
         self._executions: list[ToolExecution] = []
+        self._plan_version: int | None = None
+        self._scope = ToolScope()
+
+    def set_plan_scope(self, version: int, user_inputs: tuple[str, ...]) -> None:
+        self._plan_version = version
+        self._scope = ToolScope(user_inputs=user_inputs)
 
     def schemas(self) -> list[dict[str, Any]]:
         return self._registry.schemas()
+
+    @property
+    def interactions(self) -> frozenset[str]:
+        return self._registry.interactions
+
+    def step_permissions(self) -> frozenset[str]:
+        """This request's service registry is the authority for all ordinary steps."""
+        return self._registry.names
+
+    def _tool_scope(self, version: int, batch: frozenset[str]) -> ToolScope:
+        scope = self._scope if version == self._plan_version else ToolScope()
+        succeeded = frozenset(r.name for r in self._executions if r.input_version == version and r.output["ok"])
+        latest = {r.name: r for r in self._executions if r.input_version == version or r.reusable_across_inputs}
+        verified = frozenset(name for name, r in latest.items() if r.output["ok"])
+        return replace(scope, succeeded=succeeded, verified=verified, batch=batch)
+
+    def deferred_tools(self, calls: list[ToolCall], version: int, batch: frozenset[str]) -> set[str]:
+        """Arguments emitted alongside a question cannot incorporate its answer."""
+        deferred = set()
+        for call in calls:
+            tool = self._registry.get(call.name)
+            if not tool or not tool.interaction or batch.isdisjoint(tool.defer_until_answer):
+                continue
+            # Check before either sibling runs, regardless of the model's call order.
+            # The real call still gets checked with the latest successes and recorded.
+            try:
+                if tool.check:
+                    tool.check(tool.validate(deepcopy(call.arguments)), self._tool_scope(version, batch))
+            except ToolNotApplicable:
+                continue  # A prohibited confirmation must not suppress a valid sibling.
+            except (ToolRejected, ValueError, TypeError):
+                pass  # An invalid request for input cannot establish a required condition.
+            deferred.update(tool.defer_until_answer)
+        return deferred
 
     def executions(self, since: int = 0) -> tuple[ToolExecution, ...]:
         """Return isolated receipts for THIS turn only; callers cannot edit them."""
         return tuple(deepcopy(self._executions[since:]))
 
+    def answers(self) -> list:
+        """Keep all explicit answers in order, excluding interrupted or refused calls."""
+        return [deepcopy(r.output["data"]) for r in self._executions
+                if r.name in self.interactions and r.reusable_across_inputs and r.output["ok"]]
+
+    def interrupted_question(self, version: int) -> dict | None:
+        for r in reversed(self._executions):
+            if r.input_version == version and r.name in self.interactions and r.output["ok"]:
+                data = r.output["data"]
+                if isinstance(data, dict) and "interruptedBy" in data:
+                    return deepcopy(data)
+        return None
+
     async def execute(self, name: str, arguments: dict[str, Any], *,
-                      input_version: int = 0, call_id: str | None = None) -> dict[str, Any]:
+                      input_version: int = 0, call_id: str | None = None,
+                      batch_tools: frozenset[str] = frozenset(),
+                      allowed_tools: frozenset[str] | None = None) -> dict[str, Any]:
+        # Recheck the same immutable grant used to advertise and preflight the batch.
+        if self._plan_version is not None and (allowed_tools is None or input_version != self._plan_version):
+            raise AgentError("INVALID_RESPONSE")
+        if allowed_tools is not None and (name not in allowed_tools or not allowed_tools <= self.step_permissions()):
+            raise AgentError("INVALID_RESPONSE")
         rejected = False
+        not_applicable = False
         try:
-            output = await self._execute(name, arguments)
+            output = await self._execute(name, arguments, input_version, batch_tools)
         except ToolRejected as exc:
             rejected = True
+            not_applicable = isinstance(exc, ToolNotApplicable)
             output = {"ok": False, "error": exc.code}
         except Exception:
             # asyncio cancellation is a BaseException and must propagate.
@@ -110,10 +193,12 @@ class ToolExecutor:
         self._executions.append(ToolExecution(
             name, deepcopy(output), rejected, deepcopy(arguments), input_version, call_id,
             reusable_across_inputs=bool(tool and tool.can_reuse(output)),
+            not_applicable=not_applicable,
         ))
         return output
 
-    async def _execute(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+    async def _execute(self, name: str, arguments: dict[str, Any], version: int,
+                       batch: frozenset[str]) -> dict[str, Any]:
         if not isinstance(name, str):
             return {"ok": False, "error": "TOOL_NOT_FOUND"}
         tool = self._registry.get(name)
@@ -125,6 +210,8 @@ class ToolExecutor:
             validated = tool.validate(deepcopy(arguments))
         except (ValueError, TypeError):
             return {"ok": False, "error": "INVALID_ARGUMENTS"}
+        if tool.check:
+            tool.check(validated, self._tool_scope(version, batch))
         # Identity is host-owned; changes to the copied context do not persist.
         result = await tool.handler(validated, deepcopy(self._context))
         encoded = json.dumps(result, ensure_ascii=False, allow_nan=False)

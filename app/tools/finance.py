@@ -7,13 +7,31 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic.alias_generators import to_camel
 
-from app.modules.agent.tools import Tool, ToolRejected
+from app.modules.agent.tools import Tool, ToolRejected, ToolScope
 from app.modules.analysis.spending import (
     coverage_status, full_months, previous_period, shift_month, spending,
 )
 from app.schemas.finance import Code, Day, FinanceSnapshot, Id, KST, Label, SavingGoalProposal, Won
 
 SAVING_TOOL_NAME = "propose_saving_goal"
+
+
+def proposal_check(*reads: str):
+    """Validate a proposed action against the Job, independently of plan text and web data."""
+    def check(arguments: dict, scope: ToolScope) -> None:
+        if not scope.user_inputs:
+            return  # Standalone snapshot handlers have no chat loop or user turn.
+        if not scope.verified.issuperset(reads):
+            raise ToolRejected("PROPOSAL_SOURCE_MISSING")
+        # A read-only request or cancellation cannot be turned into a proposal
+        # by a model, retrieved memory or page. Never select or invoke a tool here.
+        latest = "".join(scope.user_inputs[-1].split()).rstrip("!.?~")
+        if any(phrase in latest for phrase in ("제안하지마", "옮기지마", "만들지마", "조회만", "그건취소")):
+            raise ToolRejected("PROPOSAL_NOT_REQUESTED")
+        if latest.endswith(("알려줘", "보여줘", "확인해줘", "조회해줘", "조회", "요약해줘", "검색해줘",
+                            "얼마야", "남았어", "모았어", "달성했어", "어때", "취소", "그만")):
+            raise ToolRejected("PROPOSAL_NOT_REQUESTED")
+    return check
 
 
 class Arguments(BaseModel):
@@ -193,7 +211,7 @@ def analyze_spending(args: Analysis, snapshot):
     return result
 
 
-def _tool(name, description, model, handler, *, reusable=True):
+def _tool(name, description, model, handler, *, reusable=True, check=None):
     def validate(arguments):
         return {"query": model.model_validate(arguments)}
 
@@ -201,7 +219,7 @@ def _tool(name, description, model, handler, *, reusable=True):
         snapshot = context.snapshot.get("finance") or FinanceSnapshot(datetime.now(KST).date())
         return handler(arguments["query"], snapshot)
 
-    return Tool(name, description, model.model_json_schema(), validate, run, reusable_across_inputs=reusable)
+    return Tool(name, description, model.model_json_schema(), validate, run, reusable_across_inputs=reusable, check=check)
 
 
 class Categories(CategoryFilter):
@@ -275,6 +293,8 @@ def finance_tools():
         _tool("get_saving_suggestions", "백엔드 절약 후보를 조회한다. 추천은 기본 PENDING만. 후보 기준액은 목표 기준액과 다르다.",
               Suggestions, get_saving_suggestions),
         _tool(SAVING_TOOL_NAME, "사용자가 절약 목표 제안을 원할 때 실제 지출 카테고리 ID 하나만 제안한다. "
-              "진행 중인 목표와 중복을 확인한다. 금액·횟수·기간은 백엔드가 정하고 사용자가 카드에서 확인한다.",
-              SavingGoalProposal, propose_saving_goal, reusable=False),
+              "진행 중인 목표와 중복을 확인하고 지출 카테고리가 확정된 경우에만 제안한다. "
+              "금액·횟수·기간은 묻지 않는다. 성공하면 답변으로 마친다. 조건 결정과 카드 승인·등록은 백엔드와 앱이 처리한다.",
+              SavingGoalProposal, propose_saving_goal, reusable=False,
+              check=proposal_check("get_categories", "get_saving_goals")),
     ]

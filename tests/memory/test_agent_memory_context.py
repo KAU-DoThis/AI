@@ -16,10 +16,10 @@ def executor():
     return ToolExecutor(ToolRegistry([]), ToolContext(1, "room", "job", {}))
 
 
-def plan(source):
+def plan():
     return {"type": "PLAN", "text": "살펴볼게요.", "plan": {"title": "안내", "steps": [
-        {"title": "검토", "description": "입력 확인", "tools": [], "inputExcerpt": source},
-        {"title": "답변", "description": "최종 안내", "tools": []},
+        {"title": "검토", "description": "입력 확인"},
+        {"title": "답변", "description": "최종 안내"},
     ]}}
 
 
@@ -39,7 +39,7 @@ async def test_planner_refreshes_recall_on_replan_and_reuses_it_through_the_step
     inbox.append(first)
     request = AgentInput(first, context={"todayKst": "2026-12-14"}, inbox=inbox, recall=recall,
                          system_context="초불이의 말투")
-    decide = AsyncMock(side_effect=[plan(first), plan(update)])
+    decide = AsyncMock(side_effect=[plan(), plan()])
     calls = []
 
     async def complete(messages, tools):
@@ -96,7 +96,9 @@ async def test_input_arriving_during_recall_drops_old_hits_before_inference(plan
 async def test_recalled_text_cannot_supply_a_plans_verbatim_user_source():
     memory = "이전 대화에서 정한 금액"
     request = AgentInput("오늘 계획은?", recall=AsyncMock(return_value=[memory]))
-    decide, model = AsyncMock(return_value=plan(memory)), AsyncMock()
+    forged = plan()
+    forged["plan"]["steps"][0]["inputExcerpt"] = memory
+    decide, model = AsyncMock(return_value=forged), AsyncMock()
     with pytest.raises(AgentError, match="INVALID_RESPONSE"):
         await planner(decide, model).run(request, executor())
     assert memory in user_contents(decide.await_args.args[0])[0]

@@ -101,26 +101,6 @@ def _protect(value, context, *, url=False):
             reject()
 
 
-def allow_search_fetch(steps: list[dict]) -> None:
-    """Let search steps read a hit even if the planner omitted optionalTools."""
-    later_fetch = False
-    for step in reversed(steps):
-        required = step.get("tools", [])
-        optional = step.get("optionalTools", [])
-        if "web_fetch" in required:
-            # Some models list the same read as both required and optional.
-            # Keep its required status without weakening validation for other tools.
-            if "web_fetch" in optional:
-                step["optionalTools"] = [name for name in optional if name != "web_fetch"]
-            later_fetch = True
-        elif "web_search" in required or "web_search" in optional:
-            if not later_fetch and "web_fetch" not in optional:
-                step["optionalTools"] = [*optional, "web_fetch"]
-            later_fetch = False
-        elif "web_fetch" in optional:
-            later_fetch = True
-
-
 def build_web_tools(request: Callable[[str, dict], Awaitable[dict]]) -> list[Tool]:
     async def search(arguments, context):
         _protect(arguments["query"], context)

@@ -32,7 +32,7 @@ Jeff 요청 큐는 `jeff.decide`, LLM 요청 큐는 `llm.chat`, 선택적 Web �
 
 ### 금융 도구와 거래 맥락 질문
 
-v1 task는 그대로다. Planner에는 등록된 금융 도구 이름과 설명을 제공한다. 단계 실행에는 허용된 도구의 parameters만 포함한다. 신규 도구 인자는 camelCase이고 기존 propose_block_transfer는 snake_case를 유지한다. Worker가 백엔드로 금융 조회를 보내거나 DB를 변경하지 않는다. 서버가 반환한 거래 페이지와 집계의 complete, coverageStatus, nextOffset을 보존한다.
+v1 task는 그대로다. Planner는 서비스의 지원 범위와 목표 중심의 내부 JSON Schema를 받는다. 실행 호출의 `tools`에는 등록된 채팅 도구의 이름·설명·인자 스키마가 포함된다. 신규 도구 인자는 camelCase이고 기존 propose_block_transfer는 snake_case를 유지한다. Worker가 백엔드로 금융 조회를 보내거나 DB를 변경하지 않는다. 서버가 반환한 거래 페이지와 집계의 complete, coverageStatus, nextOffset을 보존한다.
 
 메시지 생성도 llm.chat의 json_schema를 사용한다. question 한 필드로 한글·공백과 끝 물음표를 포함한 4~72자 질문을 생성한다. title·금액·거래처·선택지를 생성하지 않는다. 처리 결과는 content=null, tool_calls=[], finish_reason=stop, structured_output에 question을 넣는다. 서버는 질문 목적과 표현을 추가 검증한다. 문장 실패는 모델 재호출 없이 Job 실패로 반환한다.
 

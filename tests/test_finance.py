@@ -281,8 +281,8 @@ async def test_one_current_confirmable_action_only():
     snapshot["blocks"].append(dict(blockId=9, type="GOAL", name="저축", balance=1))
     executor = tools(**snapshot)
 
-    def response(text="절약 목표를 설정했어요.", version=1, omitted=()):
-        result = AgentResult(text, [], omitted_tools=omitted, input_version=version)
+    def response(text="절약 목표를 설정했어요.", version=1, failed=()):
+        result = AgentResult(text, [], unverified_tools=failed, input_version=version)
         execution = finalize_chat_execution(ChatExecution("job", 31, "r", "a", result, executor.executions()))
         output = build_chat_response(execution)
         assert execution.result.messages[-1]["content"] == output.text
@@ -298,7 +298,7 @@ async def test_one_current_confirmable_action_only():
     await executor.execute(PROPOSE, ARGS, input_version=1)
     assert response()["savingGoalProposal"] == ARGS
     assert "카테고리 전체" in response()["text"] and response()["transfer"] is None
-    assert "savingGoalProposal" not in response(omitted=(PROPOSE,))
+    assert "savingGoalProposal" not in response(failed=("get_categories",))
     assert "savingGoalProposal" not in response(version=2)
     await executor.execute(PROPOSE, dict(categoryId=10), input_version=1)
     assert "savingGoalProposal" not in response()
@@ -346,3 +346,37 @@ async def test_untrusted_label_is_not_a_model_instruction(label):
     executor = tools(transactions=[row])
     assert label not in str(await executor.execute("get_transactions", {}))
     assert label not in str(await executor.execute("analyze_spending", dict(groupBy="MERCHANT")))
+
+
+GUIDE = dict(blockId=7, blockName="생활비", blockBalance=950000, todayAvailable=55500,
+             todaySpent=12000, todayRemaining=43500, remainingDays=17, basis="BLOCK_PERIOD")
+
+
+def test_daily_guide_reaches_model_context_as_sent():
+    req = request(dailyGuide=GUIDE)
+    context = req.model_context()
+    assert context["dailyGuide"] == GUIDE
+    assert "todayKst" in context
+    # Backend may add fields later; they are ignored, not rejected.
+    assert request(dailyGuide=dict(GUIDE, extra="x")).model_context()["dailyGuide"] == GUIDE
+
+
+@pytest.mark.parametrize("values", [{}, {"dailyGuide": None}])
+def test_missing_daily_guide_keeps_old_context(values):
+    assert "dailyGuide" not in request(**values).model_context()
+    assert request(**values).model_context() == {}
+
+
+def test_daily_guide_null_fields_and_bad_types():
+    assert request(dailyGuide=dict(blockId=7, todayAvailable=None)).model_context()["dailyGuide"] == {"blockId": 7}
+    with pytest.raises(ValidationError):
+        request(dailyGuide=dict(GUIDE, todayAvailable="55500"))
+    with pytest.raises(ValidationError):
+        request(dailyGuide=dict(GUIDE, remainingDays=-1))
+
+
+def test_daily_guide_accepted_by_chat_api(client):
+    # Before this field existed the backend's request was rejected with 422 (extra=forbid).
+    assert client.post(CHAT, json=dict(BASE, dailyGuide=GUIDE)).status_code != 422
+    assert client.post(CHAT, json=dict(BASE, sessionId="r2", dailyGuide=None)).status_code != 422
+    assert client.post(CHAT, json=dict(BASE, sessionId="r3", unknownField=1)).status_code == 422

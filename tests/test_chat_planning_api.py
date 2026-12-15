@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from tests.fakes import chat_result, direct_result, finished, plan_result, plan_step, until
+from tests.fakes import assert_execution_tools, chat_result, direct_result, finished, plan_result, plan_step, until
 
 
 CHAT = "/internal/ai/coach/chat"
@@ -54,18 +54,18 @@ def test_snapshot_progress_and_context_across_steps(queue_api):
     client, sqs = queue_api
     marker = "snapshot-only-fund"
     private_instruction = "internal-step-instruction"
-    steps = [plan_step("자료 확인", "get_blocks", "get_waiting_funds", description=private_instruction),
+    steps = [plan_step("자료 확인", description=private_instruction),
              plan_step("결과 안내")]
     receipt, first = start_plan(client, sqs, steps, blocks=BLOCKS,
                                 waitingFunds=[{"waitingFundId": 3, "label": marker, "amount": 100}])
     url = receipt.json()["statusUrl"]
     snapshot = client.get(url).json()
     assert snapshot["status"] == "running" and snapshot["result"] is None
-    assert snapshot["message"] == "블록과 나눌 돈을 함께 확인하고 있어요."
+    assert snapshot["message"] == "요청 내용을 확인하고 있어요."
     plan = snapshot["plan"]
     one, two = plan["steps"]
     assert plan["title"] == "요청 내용 확인하기" and plan["status"] == "running"
-    assert [one["title"], two["title"]] == ["블록과 나눌 돈 확인하기", "답변 정리하기"]
+    assert [one["title"], two["title"]] == ["요청 내용 확인하기 (1/2)", "요청 내용 확인하기 (2/2)"]
     assert len({plan["planId"], one["stepId"], two["stepId"]}) == 3
     assert plan["currentStepId"] == one["stepId"] and one["status"] == "running"
     assert one["startedAt"] and one["endedAt"] is None
@@ -86,7 +86,7 @@ def test_snapshot_progress_and_context_across_steps(queue_api):
     last = sqs.next_llm()
     context = json.dumps(last["payload"]["messages"], ensure_ascii=False)
     assert evidence in context and marker in context
-    assert client.get(url).json()["message"] == "답변을 정리하고 있어요."
+    assert client.get(url).json()["message"] == "요청 내용을 확인하고 있어요."
     running = client.get(url).json()["plan"]
     previous, current = running["steps"]
     assert running["planId"] == plan["planId"] and running["currentStepId"] == two["stepId"]
@@ -117,7 +117,7 @@ def test_snapshot_progress_and_context_across_steps(queue_api):
 ])
 def test_proposals_from_different_steps_share_one_receipt_history(queue_api, second_amount, expected_transfer):
     client, sqs = queue_api
-    steps = [plan_step("블록 확인과 제안", "get_blocks", TRANSFER), plan_step("제안 검토", TRANSFER)]
+    steps = [plan_step("블록 확인과 제안"), plan_step("제안 검토")]
     receipt, first = start_plan(client, sqs, steps, blocks=BLOCKS, text="생활비에서 여행으로 옮겨줘.")
     sqs.reply(first, result=chat_result(None, [tool_call("get_blocks", "read")]))
     sqs.reply(sqs.next_llm(), result=chat_result(None, [tool_call(TRANSFER, "first", **ARGS)]))
@@ -136,7 +136,7 @@ def test_proposals_from_different_steps_share_one_receipt_history(queue_api, sec
 
 def test_conditional_transfer_is_a_verified_business_outcome(queue_api):
     client, sqs = queue_api
-    receipt, model = start_plan(client, sqs, [plan_step("잔액 확인 후 이동 제안", "get_blocks", TRANSFER)],
+    receipt, model = start_plan(client, sqs, [plan_step("잔액 확인 후 이동 제안")],
                                 text="잔액이 충분하면 50만 원 옮겨줘.", blocks=BLOCKS)
     sqs.reply(model, result=chat_result(None, [tool_call("get_blocks", "read")]))
     args = {**ARGS, "amount": 500000, "require_sufficient_balance": True}
@@ -152,7 +152,7 @@ def test_conditional_transfer_is_a_verified_business_outcome(queue_api):
 
 def test_failed_prerequisite_blocks_an_otherwise_valid_proposal(queue_api):
     client, sqs = queue_api
-    steps = [plan_step("블록 조회", "get_blocks"), plan_step("이동 제안", TRANSFER)]
+    steps = [plan_step("블록 조회"), plan_step("이동 제안")]
     blocks = [*BLOCKS, {"blockId": 3, "name": "a" * 33000, "balance": 0}]
     receipt, model = start_plan(client, sqs, steps, blocks=blocks)
     sqs.reply(model, result=chat_result(None, [tool_call("get_blocks", "read")]))
@@ -161,7 +161,7 @@ def test_failed_prerequisite_blocks_an_otherwise_valid_proposal(queue_api):
     sqs.reply(after, result=chat_result("블록을 확인하지 못했어."))
     sqs.reply(sqs.next_llm(), result=chat_result(None, [tool_call(TRANSFER, "candidate", **ARGS)]))
     prepared = sqs.next_llm()
-    assert tool_outputs(prepared)["candidate"]["ok"]
+    assert tool_outputs(prepared)["candidate"] == {"ok": False, "error": "PROPOSAL_SOURCE_MISSING"}
     sqs.reply(prepared, result=chat_result("이동 제안을 준비했어."))
     done = finished(client, receipt)
     assert done["status"] == "completed"
@@ -170,7 +170,8 @@ def test_failed_prerequisite_blocks_an_otherwise_valid_proposal(queue_api):
 
 def test_step_can_recover_from_invalid_proposal_arguments(queue_api):
     client, sqs = queue_api
-    receipt, model = start_plan(client, sqs, [plan_step("이동 제안", "get_blocks", TRANSFER)], blocks=BLOCKS)
+    receipt, model = start_plan(client, sqs, [plan_step("이동 제안")], blocks=BLOCKS,
+                                  text="생활비에서 여행으로 5천원 옮겨줘.")
     sqs.reply(model, result=chat_result(None, [tool_call("get_blocks", "read")]))
     wrong = tool_call(TRANSFER, "same_block", **{**ARGS, "to_block_id": ARGS["from_block_id"]})
     sqs.reply(sqs.next_llm(), result=chat_result(None, [wrong]))
@@ -185,8 +186,8 @@ def test_step_can_recover_from_invalid_proposal_arguments(queue_api):
 
 def test_unmet_condition_can_skip_optional_proposal_with_observed_data(queue_api):
     client, sqs = queue_api
-    steps = [plan_step("블록 확인", "get_blocks"),
-             {**plan_step("조건에 맞으면 이동 제안"), "optionalTools": [TRANSFER]}]
+    steps = [plan_step("블록 확인"),
+             plan_step("조건에 맞으면 이동 제안")]
     receipt, model = start_plan(client, sqs, steps, blocks=BLOCKS,
                                 text="생활비가 3만 원 넘으면 여행으로 5천 원 옮겨줘.")
     sqs.reply(model, result=chat_result(None, [tool_call("get_blocks", "read")]))
@@ -194,7 +195,7 @@ def test_unmet_condition_can_skip_optional_proposal_with_observed_data(queue_api
     assert tool_outputs(after_read)["read"]["data"]["blocks"][0]["balance"] == 20000
     sqs.reply(after_read, result=chat_result("현재 블록을 조회했어요."))
     conditional = sqs.next_llm()
-    assert [tool["name"] for tool in conditional["payload"]["tools"]] == [TRANSFER]
+    assert_execution_tools(conditional["payload"])
     assert "20000" in conditional["payload"]["messages"][-1]["content"]
     answer = "생활비 잔액이 2만 원이라 3만 원 초과 조건에 맞지 않아 이동을 제안하지 않았어요."
     sqs.reply(conditional, result=chat_result(answer))
@@ -203,10 +204,10 @@ def test_unmet_condition_can_skip_optional_proposal_with_observed_data(queue_api
     assert done["result"] == {"text": answer, "transfer": None} and sqs.sent.empty()
 
 
-def test_later_optional_skip_suppresses_earlier_transfer_candidate(queue_api):
+def test_later_verified_rejection_suppresses_earlier_transfer_candidate(queue_api):
     client, sqs = queue_api
-    steps = [plan_step("블록 확인 및 후보 준비", "get_blocks", TRANSFER),
-             {**plan_step("잔액 조건을 확인해 제안 결정"), "optionalTools": [TRANSFER]}]
+    steps = [plan_step("블록 확인 및 후보 준비"),
+             plan_step("잔액 조건을 확인해 제안 결정")]
     receipt, first = start_plan(client, sqs, steps, blocks=BLOCKS,
                                 text="생활비가 3만 원 넘을 때만 여행 블록에 5천 원을 옮겨줘.")
     sqs.reply(first, result=chat_result(None, [tool_call("get_blocks", "read")]))
@@ -217,13 +218,15 @@ def test_later_optional_skip_suppresses_earlier_transfer_candidate(queue_api):
     assert tool_outputs(prepared)["candidate"]["data"]["transfer"]["amount"] == 5000
     sqs.reply(prepared, result=chat_result("이동 후보를 준비했어요."))
     final_check = sqs.next_llm()
-    assert [tool["name"] for tool in final_check["payload"]["tools"]] == [TRANSFER]
-    sqs.reply(final_check, result=chat_result("생활비가 3만 원을 넘지 않아 이동하지 않을게요."))
+    assert_execution_tools(final_check["payload"])
+    failed = tool_call(TRANSFER, "check", **{**ARGS, "amount": 30000, "require_sufficient_balance": True})
+    sqs.reply(final_check, result=chat_result(None, [failed]))
+    sqs.reply(sqs.next_llm(), result=chat_result("생활비가 3만 원을 넘지 않아 이동하지 않을게요."))
 
     done = finished(client, receipt)
     assert done["status"] == done["plan"]["status"] == "completed"
     assert all(step["status"] == "completed" for step in done["plan"]["steps"])
-    assert done["result"]["transfer"] is None and "진행하지 않았" in done["result"]["text"]
+    assert done["result"]["transfer"] is None and "잔액" in done["result"]["text"]
     user = client.portal.call(client.app.state.runtime.agents.get_agent, BODY["userId"])
     assert user.rooms[BODY["sessionId"]][0][-1]["content"] == done["result"]["text"]
     assert sqs.sent.empty()
@@ -234,7 +237,7 @@ def test_later_optional_skip_suppresses_earlier_transfer_candidate(queue_api):
     pytest.param(chat_result("ordinary free text"), id="unstructured"),
     pytest.param(chat_result(None, structured={"type": "DIRECT", "text": " "}), id="empty-direct"),
     pytest.param(plan_result([]), id="empty-plan"),
-    pytest.param(plan_result([plan_step("지원하지 않는 기능", "withdraw_cash")]), id="unknown-tool"),
+    pytest.param(plan_result([{**plan_step("지원하지 않는 기능"), "tools": ["withdraw_cash"]}]), id="unknown-tool"),
     pytest.param(plan_result([{**plan_step("가짜 상태"), "status": "completed"}]), id="model-owned-status"),
 ])
 def test_initial_worker_failure_or_invalid_decision_never_publishes_plan(queue_api, planner_reply):
@@ -253,7 +256,7 @@ def test_initial_worker_failure_or_invalid_decision_never_publishes_plan(queue_a
 def test_plan_step_limit_is_enforced_before_registration(queue_api):
     client, sqs = queue_api
     receipt = client.post(CHAT, json=BODY)
-    sqs.reply(sqs.next_llm(), result=plan_result([plan_step("블록", "get_blocks"), plan_step("정리")]))
+    sqs.reply(sqs.next_llm(), result=plan_result([plan_step("블록"), plan_step("정리")]))
     state = finished(client, receipt)
     assert state["status"] == "failed" and state["plan"] is None
     assert not client.app.state.runtime.plans.plans and sqs.sent.empty()
@@ -261,7 +264,7 @@ def test_plan_step_limit_is_enforced_before_registration(queue_api):
 
 def test_large_tool_output_is_a_gap_and_an_independent_step_still_runs(queue_api):
     client, sqs = queue_api
-    steps = [plan_step("블록", "get_blocks"), plan_step("나눌 돈", "get_waiting_funds"), plan_step("정리")]
+    steps = [plan_step("블록"), plan_step("나눌 돈"), plan_step("정리")]
     receipt, model = start_plan(client, sqs, steps, blocks=[{**BLOCKS[0], "name": "a" * 33000}],
                                 waitingFunds=[{"waitingFundId": 3, "label": "기타", "amount": 34000}])
     sqs.reply(model, result=chat_result(None, [tool_call("get_blocks", "overflow")]))
@@ -288,22 +291,19 @@ def test_large_tool_output_is_a_gap_and_an_independent_step_still_runs(queue_api
     assert "TOOL_RESULT_TOO_LARGE" not in str(user.rooms)
 
 
-def test_premature_answer_requires_an_actual_tool_call(queue_api):
+def test_no_tool_step_cannot_attest_to_a_lookup(queue_api):
     client, sqs = queue_api
-    receipt, model = start_plan(client, sqs, [plan_step("조회", "get_blocks")], blocks=BLOCKS)
-    sqs.reply(model, result=chat_result("모두 확인했어요."))
-    correction = sqs.next_llm()
-    assert "모두 확인했어요" not in str(correction)
-    sqs.reply(correction, result=chat_result(None, [tool_call("get_blocks", "correct")]))
-    after = sqs.next_llm()
-    assert tool_outputs(after)["correct"]["ok"]
-    sqs.reply(after, result=chat_result("생활비 잔액은 20,000원이야."))
-    assert finished(client, receipt)["result"]["text"] == "생활비 잔액은 20,000원이야."
+    receipt, model = start_plan(client, sqs, [plan_step("조회")], blocks=BLOCKS)
+    sqs.reply(model, result=chat_result("블록 잔액을 확인했어요. 20,000원이에요."))
+    done = finished(client, receipt)
+    assert "확인하지 못했어" in done["result"]["text"] and "20,000" not in done["result"]["text"]
+    assert "조회" not in done["plan"]["steps"][0]["summary"]
+    assert sqs.sent.empty()
 
 
 def test_failed_model_before_any_tool_does_not_run_later_step_or_commit_history(queue_api):
     client, sqs = queue_api
-    receipt, active = start_plan(client, sqs, [plan_step("블록 조회", "get_blocks"), plan_step("정리")], blocks=BLOCKS)
+    receipt, active = start_plan(client, sqs, [plan_step("블록 조회"), plan_step("정리")], blocks=BLOCKS)
     sqs.reply(active, ok=False)
     state = finished(client, receipt)
     assert state["status"] == state["plan"]["status"] == "failed"
@@ -319,7 +319,7 @@ def test_failed_model_before_any_tool_does_not_run_later_step_or_commit_history(
 @pytest.mark.parametrize("queue_api, cancel", [({}, True), ({"job_timeout": 1}, False)], indirect=["queue_api"])
 def test_cancel_or_deadline_during_step_ignores_late_model_reply(queue_api, cancel):
     client, sqs = queue_api
-    receipt, model = start_plan(client, sqs, [plan_step("블록 조회", "get_blocks"), plan_step("정리")])
+    receipt, model = start_plan(client, sqs, [plan_step("블록 조회"), plan_step("정리")])
     url = receipt.json()["statusUrl"]
     assert client.get(url).json()["plan"]["steps"][0]["status"] == "running"
     if cancel:
@@ -342,7 +342,7 @@ def test_cancel_or_deadline_during_step_ignores_late_model_reply(queue_api, canc
 
 def test_two_concurrent_plans_isolate_tool_receipts_and_snapshots(queue_api):
     client, sqs = queue_api
-    steps = [plan_step("현재 블록 조회", "get_blocks")]
+    steps = [plan_step("현재 블록 조회")]
     first, first_model = start_plan(client, sqs, steps, blocks=[BLOCKS[0]])
     other_block = {"blockId": 1, "name": "다른 사용자의 블록", "balance": 97}
     second, second_model = start_plan(client, sqs, steps, userId=43, blocks=[other_block])
@@ -369,8 +369,8 @@ def test_two_concurrent_plans_isolate_tool_receipts_and_snapshots(queue_api):
 ], indirect=["queue_api"])
 def test_whole_chat_budget_includes_planner_and_previous_steps(queue_api, tool_limit):
     client, sqs = queue_api
-    receipt, first = start_plan(client, sqs, [plan_step("블록", "get_blocks"),
-                                              plan_step("대기 자금", "get_waiting_funds")], blocks=BLOCKS)
+    receipt, first = start_plan(client, sqs, [plan_step("블록"),
+                                              plan_step("대기 자금")], blocks=BLOCKS)
     sqs.reply(first, result=chat_result(None, [tool_call("get_blocks", "read")]))
     sqs.reply(sqs.next_llm(), result=chat_result("블록을 확인했어요."))
     if tool_limit:

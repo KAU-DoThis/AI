@@ -12,7 +12,7 @@ from app.modules.agent.planning import PlanningAgent
 from app.modules.agent.simple_agent import SimpleAgent
 from app.services.coach_chat import (
     ChatModel, FINTRIS_CHAT_PROMPT, FINTRIS_PLANNER_PROMPT, fallback_chat_answer, finalize_chat_execution,
-    summarize_chat_tools,
+    PROPOSAL_TOOLS, summarize_chat_tools,
 )
 from app.services.handlers import Services
 from app.modules.memory.factory import create_memory
@@ -40,7 +40,9 @@ class Runtime:
         settings = self.settings
         model = ChatModel(self.models.request, settings.llm_alias)
         return PlanningAgent(
-            SimpleAgent(model.complete, FINTRIS_CHAT_PROMPT), model.decide, FINTRIS_PLANNER_PROMPT,
+            SimpleAgent(model.complete, FINTRIS_CHAT_PROMPT), model.decide,
+            FINTRIS_PLANNER_PROMPT + ("공개 웹 검색과 문서 열람을 지원해." if settings.search_requests_url
+                                      else "현재 공개 웹 검색과 문서 열람은 지원하지 않아. 필요하면 한계를 알려 줘."),
             max_plan_steps=settings.chat_plan_max_steps, max_model_calls=settings.chat_max_model_calls,
             max_tool_calls=settings.chat_max_tool_calls, summarize_tools=summarize_chat_tools,
             model_errors=(ModelError,), fallback_answer=fallback_chat_answer,
@@ -56,7 +58,7 @@ class Runtime:
         self.memory = create_memory(s, self.models.request if s.llm_requests_url else None)
         if self.memory:
             await self.memory.start()
-        extra_tools = [build_ask_user_tool(self.jobs.ask_user)]
+        extra_tools = [build_ask_user_tool(self.jobs.ask_user, proposal_tools=PROPOSAL_TOOLS)]
         if s.search_requests_url:
             extra_tools.extend(build_web_tools(self.models.request))
         self.agents = AgentManager(tools=build_fintris_chat_tools(extra_tools),

@@ -157,7 +157,7 @@ class AgentManager:
             return execution
         except AgentError as exc:
             public_codes = {"INVALID_RESPONSE", "PROVIDER_ERROR", "STEP_LIMIT",
-                            "STEP_EVIDENCE_MISSING", "TOOL_EXECUTION_FAILED"}
+                            "TOOL_EXECUTION_FAILED"}
             code = exc.code if exc.code in public_codes else "AGENT_FAILED"
             raise ChatError(code) from None
         finally:

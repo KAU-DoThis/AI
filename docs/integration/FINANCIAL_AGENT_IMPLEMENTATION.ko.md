@@ -31,11 +31,13 @@ flowchart TD
     C --> D[202 및 상태 URL]
     C --> E[채팅 AgentManager]
     E --> F[Planner DIRECT 또는 PLAN]
-    F --> G[SimpleAgent와 ToolExecutor]
+    F -->|PLAN| G[SimpleAgent와 ToolExecutor]
     G --> H[현재 Job 금융 스냅샷]
-    G --> I[ask_user 대기와 재개]
+    G -->|추가 조건 필요| I[ask_user 질문 대기]
+    I -->|명시적 답변| G
+    I -->|같은 세션의 일반 메시지| F
     G --> J[실행 기록 검증과 한 건 제안]
-    F --> J
+    F -->|DIRECT| J
     J --> K[화면 문구와 채팅 기록]
     C --> L[거래 분류와 초기 반복지출]
     C --> M[독립 문장 생성]
@@ -75,7 +77,7 @@ Windows 로컬 Python 3.12에서 가상 거래 3,000건, JSON 884,053바이트�
 
 ## 4. 최종 도구와 사용법
 
-ToolRegistry에 기본 10개와 선택적 웹 도구 2개를 등록한다. Planner는 같은 레지스트리의 이름과 설명으로 허용 목록을 만들며 단계별 도구 스키마를 Worker에 전달한다.
+Planner는 서비스가 지원하는 금융 업무와 목표 개념을 자연어로 안내받고 `title`과 `description`으로 단계를 작성한다. 아래 목록은 실행 Agent용이다. 매 작업 단계에 채팅 레지스트리의 금융 도구 9개와 질문 도구를 제공하며, 웹 큐가 설정되면 웹 도구 2개를 더 제공한다. DIRECT와 답변 복구 전용 호출은 도구를 실행할 수 없다.
 
 | 도구 | 인자와 동작 |
 |---|---|
@@ -88,23 +90,24 @@ ToolRegistry에 기본 10개와 선택적 웹 도구 2개를 등록한다. Plann
 | get_saving_goals | categoryId, categoryCode, status 선택. 기준·목표·실적·남은 일수·진행률·연결 블록을 수치 변경 없이 조회 |
 | get_saving_suggestions | categoryId, categoryCode, status 선택. 기본 PENDING, 명시적 DISMISSED·GOAL_SET 조회 가능 |
 | propose_saving_goal | 실제 EXPENSE의 categoryId 하나만 받는다. 진행 중인 목표 중복 확인 후 같은 ID를 제안한다. |
-| ask_user | question, 선택 options·allowFreeText. 같은 채팅 Job에서 대기 |
+| ask_user | 런타임 상호작용 전용. question, 선택 options·allowFreeText. 같은 채팅 Job에서 대기 |
 | web_search | 공개 query. SEARCH_REQUESTS_URL 설정 시 사용 |
 | web_fetch | 공개 url. 같은 선택적 Web Worker 사용 |
 
 거래·분석 공통 선택 필터는 startDate, endDate, categoryId, categoryCode, merchantKeyword, minAmount, maxAmount, status, contextTag다. 날짜 양끝과 금액 경계를 포함하며 모든 필터를 함께 적용한다. 목록·그룹은 limit 기본 20, 최대 50, offset 기본 0이다. 페이지 항목은 JSON UTF-8 약 16,000바이트 안에서 줄이고 실제 내보낸 건수로 nextOffset을 계산한다. ToolExecutor 전체 제한 32,000자와 Worker 요청 본문 제한 256KiB도 유지된다. 많은 페이지와 긴 대화를 함께 전달하면 MODEL_REQUEST_TOO_LARGE가 발생할 수 있다.
 
-**계획 예시**
+**실행 예시**
 
 - 지난달 배달/외식은 analyze_spending에 전달의 양끝 날짜와 DELIVERY_DINING을 지정한다. 자주 방문한 카페는 CAFE, MERCHANT, COUNT로 집계한다. 추가 거래가 필요하지 않으면 같은 목록을 다시 요청하지 않는다.
-- 절약 상담은 소비와 진행 중인 목표, PENDING 후보를 대조한다. 절약할 카테고리가 모호하면 ask_user로 묻는다. 조건부 제안은 optionalTools에 둔다.
+- 이동은 `get_blocks`와 `propose_block_transfer`를 사용한다. 실행 중 출발지·도착지·금액이 불명확할 때만 필요한 조건을 묻는다. 질문과 동시에 나온 제안 인자는 사용하지 않고 답변을 받은 뒤 새 인자로 제안한다.
+- 절약 목표 요청은 `get_categories`와 `get_saving_goals`로 지출 카테고리와 중복 여부를 확인하고 `propose_saving_goal`을 사용한다. 실행 Agent는 대상이 모호할 때만 `ask_user`로 카테고리를 묻는다. 금액·횟수·기간과 제안 승인 여부는 묻지 않는다. 조건이 충족될 때만 제안하며 동일한 조회 근거는 재사용한다.
 - 야근 택시는 가맹점 키워드와 contextTag로 구분해 분석한다. 목표 카드에는 교통 전체를 명시한다. 인사·일반 대화는 DIRECT로 처리할 수 있다. 실제 선택은 모델이 담당한다.
 
 ## 5. 행동 제안과 하위 호환성
 
 신규 제안은 최초 categories와 savingGoals로 실제 지출 카테고리와 진행 중인 목표의 중복을 확인한다. 거래 전체, 기간, 금액, 후보, 연결 블록은 요구하지 않는다. 사용자가 말한 횟수나 금액을 강제하지 않는다. Spring이 지난달 지출을 기준으로 제안 카드의 숫자와 문구를 결정한다.
 
-`app/services/coach_chat.py`의 행동별 처리기가 이번 Job의 최신 입력 순번인 ToolExecution만 사용한다. 최종 생략·거절이나 상충하는 성공 기록은 제안 없이 끝낸다. 같은 성공의 반복은 하나로 합친다. 이동과 목표가 둘 다 있으면 사용자에게 먼저 한 건을 고르도록 안내한다. 성공한 제안은 서버가 문구를 만들고 채팅 기록에도 같은 문구를 저장한다. LLM이 쓴 JSON은 행동으로 해석하지 않는다. 일반 응답과 블록 이동은 기존 text·transfer 두 필드를 유지하고 목표 제안이 있을 때만 savingGoalProposal을 추가한다. 사용자 승인과 최신 조건 검증은 Spring의 책임이다.
+`app/services/coach_chat.py`의 행동별 처리기가 이번 Job의 최신 입력 순번인 ToolExecution만 사용한다. 필요한 조회의 실패, 제안 거절이나 상충하는 성공 기록은 제안 없이 끝낸다. 같은 성공의 반복은 하나로 합친다. 이동과 목표가 둘 다 있으면 사용자에게 먼저 한 건을 고르도록 안내한다. 성공한 제안은 서버가 문구를 만들고 채팅 기록에도 같은 문구를 저장한다. LLM이 쓴 JSON은 행동으로 해석하지 않는다. 일반 응답과 블록 이동은 기존 text·transfer 두 필드를 유지하고 목표 제안이 있을 때만 savingGoalProposal을 추가한다. 사용자 승인과 최신 조건 검증은 Spring의 책임이다.
 
 ## 6. 분류와 메시지
 
