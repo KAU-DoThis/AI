@@ -41,8 +41,13 @@ class Runtime:
         model = ChatModel(self.models.request, settings.llm_alias)
         return PlanningAgent(
             SimpleAgent(model.complete, FINTRIS_CHAT_PROMPT), model.decide,
-            FINTRIS_PLANNER_PROMPT + ("공개 웹 검색과 문서 열람을 지원해." if settings.search_requests_url
-                                      else "현재 공개 웹 검색과 문서 열람은 지원하지 않아. 필요하면 한계를 알려 줘."),
+            FINTRIS_PLANNER_PROMPT + (
+                "공개 웹 검색과 문서 열람을 지원해. 사용자가 검색을 원하거나 최신 공개 정보, 출처, 링크 확인이 "
+                "필요하면 PLAN이야. 날씨, 행사, 운영 시간, 뉴스, 제품 정보 등 주제에 관계없이 적용해. "
+                "필수 조건이 빠져도 PLAN이야. 예를 들어 날씨 질문에 지역이 빠졌다면 지역도 확인해야 해. "
+                "검색을 금지한 요청은 그 제한을 지켜."
+                if settings.search_requests_url else "현재 공개 웹 검색과 문서 열람은 지원하지 않아. 필요하면 한계를 알려 줘."
+            ),
             max_plan_steps=settings.chat_plan_max_steps, max_model_calls=settings.chat_max_model_calls,
             max_tool_calls=settings.chat_max_tool_calls, summarize_tools=summarize_chat_tools,
             model_errors=(ModelError,), fallback_answer=fallback_chat_answer,

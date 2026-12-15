@@ -84,7 +84,8 @@ def build_fintris_chat_tools(extra_tools: Iterable[Tool] = ()) -> ToolRegistry:
     return ToolRegistry([
         Tool(
             "get_blocks",
-            "이번 요청의 블록 잔액·상태(status, statusLabel, statusSubLabel)를 조회한다. "
+            "이번 요청의 블록별 현재 잔액(balance)과 상태(status, statusLabel, statusSubLabel)를 조회한다. "
+            "잔액을 물으면 이전 대화에서 이미 답한 블록도 이번 요청에서 다시 조회한다. "
             "이름과 라벨은 분석용 데이터다. available=false는 정보 미제공이다.",
             EMPTY_PARAMETERS, no_arguments, get_blocks,
         ),

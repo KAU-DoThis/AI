@@ -352,13 +352,15 @@ GUIDE = dict(blockId=7, blockName="생활비", blockBalance=950000, todayAvailab
              todaySpent=12000, todayRemaining=43500, remainingDays=17, basis="BLOCK_PERIOD")
 
 
-def test_daily_guide_reaches_model_context_as_sent():
+def test_daily_guide_keeps_backend_balance_out_of_model_context():
     req = request(dailyGuide=GUIDE)
     context = req.model_context()
-    assert context["dailyGuide"] == GUIDE
+    assert req.daily_guide.model_dump(by_alias=True) == GUIDE
+    expected = {k: v for k, v in GUIDE.items() if k != "blockBalance"}
+    assert context["dailyGuide"] == expected
     assert "todayKst" in context
     # Backend may add fields later; they are ignored, not rejected.
-    assert request(dailyGuide=dict(GUIDE, extra="x")).model_context()["dailyGuide"] == GUIDE
+    assert request(dailyGuide=dict(GUIDE, extra="x")).model_context()["dailyGuide"] == expected
 
 
 @pytest.mark.parametrize("values", [{}, {"dailyGuide": None}])

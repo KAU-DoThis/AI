@@ -10,12 +10,13 @@ from uuid import uuid4
 from app.core.errors import ServiceError
 from app.modules.memory.contracts import ConversationSnapshot
 from app.modules.memory.service import MemoryService
+from app.agent.chat_prompts import financial_guidance
 from app.agent.chat_session import ChatExecution, UserSession
 from app.agent.mood import coach_voice
 from app.modules.agent.contracts import Agent, AgentError, AgentInput, AgentResult, InputInbox
 from app.modules.agent.tools import ToolContext, ToolExecution, ToolExecutor, ToolRegistry
 from app.schemas.coach_chat import CoachChatRequest
-from app.tools.web import public_input
+from app.tools.web import web_sources
 
 log = logging.getLogger(__name__)
 
@@ -124,14 +125,18 @@ class AgentManager:
             if self._memory is not None:
                 recall = self._memory.recall_for(user.user_id, request.session_id, history)
             mood = request.mood.type if request.mood else "neutral"
+            model_context = request.model_context()
+            voice = coach_voice(mood, has_history=bool(history))
+            guidance = financial_guidance(model_context.get("dailyGuide", {}), has_history=bool(history))
 
             def user_texts():
-                return tuple(m.text for m in inbox.messages) if inbox else (request.text,)
+                messages = tuple(m.text for m in inbox.messages) if inbox else (request.text,)
+                return messages + tuple(item["answer"] for item in executor.answers())
 
-            with public_input(user_texts, request.has_finance, recall) as guarded:
+            with web_sources(user_texts):
                 turn = AgentInput(
-                    request.text, history, progress, context=request.model_context(), inbox=inbox,
-                    recall=guarded, system_context=coach_voice(mood, has_history=bool(history)),
+                    request.text, history, progress, context=model_context, inbox=inbox,
+                    recall=recall, system_context=f"{voice}\n{guidance}",
                 )
                 result = await user.engine.run(turn, executor)
             if not isinstance(result, AgentResult) or not result.message.strip():

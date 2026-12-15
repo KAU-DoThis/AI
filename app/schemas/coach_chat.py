@@ -71,7 +71,10 @@ class CoachChatRequest(FinanceFields):
         context = {"todayKst": self._today.isoformat()} if self.has_finance else {}
         if self.daily_guide is not None:
             context["todayKst"] = self._today.isoformat()
-            context["dailyGuide"] = self.daily_guide.model_dump(by_alias=True, exclude_none=True)
+            # Keep the backend DTO intact. Only get_blocks supplies current balances to the model.
+            context["dailyGuide"] = self.daily_guide.model_dump(
+                by_alias=True, exclude_none=True, exclude={"block_balance"},
+            )
         return context
 
     @field_validator("session_id", "request_id")

@@ -10,6 +10,7 @@ from app.core.model_requests import ModelError, RequestManager
 from app.core.settings import Settings
 from app.protocols.worker import FetchPayload, FetchResult, SearchPayload, SearchResult
 from tests.fakes import assert_execution_tools, assert_goal_schema, FakeSQS, chat_result, direct_result, finished, plan_result, plan_step, until
+from tests.test_ask_user import answer, waiting
 
 
 CHAT = "/internal/ai/coach/chat"
@@ -37,6 +38,59 @@ def tool_output(request):
 
 def user_data(request):
     return json.loads(next(m["content"] for m in reversed(request["payload"]["messages"]) if m["role"] == "user"))
+
+
+@pytest.mark.parametrize("queue_api", [WEB], indirect=True)
+@pytest.mark.parametrize("text,query,clarification", [
+    ("내일 날씨 어때", "서울 2026년 12월 17일 일기예보", "answer"),
+    ("내일 무료 전시 찾아줘", "2026-12-17 서울 무료 전시회 일정", "followup"),
+    ("파이썬 최신 버전 검색해줘", "Python 3 latest stable release", None),
+    ("이번 주 볼 만한 공연 알려줘", "서울 공연 20261216 뮤지컬 추천", None),
+    ("교통카드 혜택 찾아줘", "기후동행카드 2026 할인 대상", None),
+])
+def test_search_forwards_rephrased_query_with_finance(queue_api, text, query, clarification):
+    client, sqs = queue_api
+    receipt = client.post(CHAT, json={**BODY, "text": text, "transactions": [],
+                                     "blocks": [{"blockId": 1, "name": "생활비", "balance": 0}]})
+    plan = plan_result([plan_step("자료 확인")], title="공개 정보 확인", text="찾아볼게.")
+    sqs.reply(sqs.next_llm(), result=plan)
+    work = sqs.next_llm()
+    assert_execution_tools(work["payload"], web=True)
+    if clarification:
+        ask = arguments("ask_user", "where", question="어느 지역에서 찾아볼까?")
+        sqs.reply(work, result=chat_result(None, [ask]))
+        question_id = waiting(client, receipt)["interaction"]["questionId"]
+        if clarification == "answer":
+            assert answer(client, receipt, question_id, "서울").status_code == 200
+        else:
+            follow = client.post(CHAT, json={**BODY, "text": "서울"})
+            assert follow.json()["jobId"] == receipt.json()["jobId"]
+            sqs.reply(sqs.next_llm(), result=plan)
+        work = sqs.next_llm()
+    sqs.reply(work, result=chat_result(None, [arguments("web_search", "s", query=query)]))
+    search = next_web(sqs, "web.search", {"query": query})
+    hit = {"url": "https://example.org/news/20261216", "snippet": "자료 발췌"}
+    sqs.reply(search, result={"results": [hit]})
+    review = sqs.next_llm()
+    assert tool_output(review)["data"]["results"] == [hit]
+    sqs.reply(review, result=chat_result("자료를 찾았어. " + hit["url"]))
+    assert finished(client, receipt)["result"]["text"].endswith(hit["url"]) and sqs.sent.empty()
+
+
+@pytest.mark.parametrize("queue_api", [WEB], indirect=True)
+def test_fetch_link_supplied_in_answer(queue_api):
+    client, sqs = queue_api
+    receipt = client.post(CHAT, json={**BODY, "text": "공지 내용을 요약해줘", "transactions": []})
+    sqs.reply(sqs.next_llm(), result=plan_result([plan_step("공지 요약")]))
+    ask = arguments("ask_user", "link", question="어떤 공지인지 링크를 알려줄래?")
+    sqs.reply(sqs.next_llm(), result=chat_result(None, [ask]))
+    question_id = waiting(client, receipt)["interaction"]["questionId"]
+    assert answer(client, receipt, question_id, URL).status_code == 200
+    sqs.reply(sqs.next_llm(), result=chat_result(None, [arguments("web_fetch", "f", url=URL)]))
+    fetch = next_web(sqs, "web.fetch", {"url": URL})
+    sqs.reply(fetch, result={"url": URL, "content": "관람 무료"})
+    sqs.reply(sqs.next_llm(), result=chat_result("무료로 관람할 수 있어. " + URL))
+    assert finished(client, receipt)["status"] == "completed" and sqs.sent.empty()
 
 
 @pytest.mark.parametrize("queue_api", [WEB], indirect=True)
@@ -271,31 +325,31 @@ def test_web_tools_share_financial_tool_budget(queue_api):
     assert finished(client, receipt)["error"]["code"] == "STEP_LIMIT" and sqs.sent.empty()
 
 
-async def test_numeric_document_ids_only_from_verified_public_hits():
+async def test_fetch_accepts_numeric_links_only_from_this_jobs_sources():
     from app.modules.agent.tools import ToolContext, ToolExecutor, ToolRegistry
-    from app.tools.web import build_web_tools, public_input
+    from app.tools.web import build_web_tools, web_sources
 
     page = URL + "/M0101000000.do"
-    tracked = URL + "?accountId=12345678"
     other = URL + "?q=12345678"
     fetched = []
 
     async def request(task, args):
         if task == "web.search":
-            return {"results": [{"url": u} for u in (page, tracked, other)]}
+            return {"results": [{"url": page}]}
         fetched.append(args["url"])
-        return {"url": page, "content": "관람 안내", "truncated": False}
+        return {"url": args["url"], "content": "관람 안내", "truncated": False}
 
     executor = ToolExecutor(ToolRegistry(build_web_tools(request)), ToolContext(17, "session-test", "j", {}))
-    for restricted in (False, True):
-        with public_input(lambda: ("관람 안내",), restricted, None):
-            assert not (await executor.execute("web_fetch", {"url": page}))["ok"]
-            assert (await executor.execute("web_search", {"query": "관람 안내"}))["ok"]
-            for invalid in [tracked, other, page + "1"]:
-                assert not (await executor.execute("web_fetch", {"url": invalid}))["ok"]
-            result = await executor.execute("web_fetch", {"url": page})
-            assert result["ok"] is not restricted
-    assert fetched == [page]
+    with web_sources(lambda: ("관람 안내",)):
+        assert (await executor.execute("web_fetch", {"url": page}))["error"] == "URL_BLOCKED"
+        assert (await executor.execute("web_search", {"query": "관람 안내"}))["ok"]
+        for invalid in [other, page + "1"]:
+            assert (await executor.execute("web_fetch", {"url": invalid}))["error"] == "URL_BLOCKED"
+        assert (await executor.execute("web_fetch", {"url": page}))["ok"]
+    with web_sources(lambda: (other + " 읽어줘",)):
+        assert (await executor.execute("web_fetch", {"url": page}))["error"] == "URL_BLOCKED"
+        assert (await executor.execute("web_fetch", {"url": other}))["ok"]
+    assert fetched == [page, other]
 
 
 @pytest.mark.parametrize("name", ["web_search", "web_fetch", "withdraw_cash"])
