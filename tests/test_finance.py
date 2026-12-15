@@ -346,3 +346,37 @@ async def test_untrusted_label_is_not_a_model_instruction(label):
     executor = tools(transactions=[row])
     assert label not in str(await executor.execute("get_transactions", {}))
     assert label not in str(await executor.execute("analyze_spending", dict(groupBy="MERCHANT")))
+
+
+GUIDE = dict(blockId=7, blockName="생활비", blockBalance=950000, todayAvailable=55500,
+             todaySpent=12000, todayRemaining=43500, remainingDays=17, basis="BLOCK_PERIOD")
+
+
+def test_daily_guide_reaches_model_context_as_sent():
+    req = request(dailyGuide=GUIDE)
+    context = req.model_context()
+    assert context["dailyGuide"] == GUIDE
+    assert "todayKst" in context
+    # Backend may add fields later; they are ignored, not rejected.
+    assert request(dailyGuide=dict(GUIDE, extra="x")).model_context()["dailyGuide"] == GUIDE
+
+
+@pytest.mark.parametrize("values", [{}, {"dailyGuide": None}])
+def test_missing_daily_guide_keeps_old_context(values):
+    assert "dailyGuide" not in request(**values).model_context()
+    assert request(**values).model_context() == {}
+
+
+def test_daily_guide_null_fields_and_bad_types():
+    assert request(dailyGuide=dict(blockId=7, todayAvailable=None)).model_context()["dailyGuide"] == {"blockId": 7}
+    with pytest.raises(ValidationError):
+        request(dailyGuide=dict(GUIDE, todayAvailable="55500"))
+    with pytest.raises(ValidationError):
+        request(dailyGuide=dict(GUIDE, remainingDays=-1))
+
+
+def test_daily_guide_accepted_by_chat_api(client):
+    # Before this field existed the backend's request was rejected with 422 (extra=forbid).
+    assert client.post(CHAT, json=dict(BASE, dailyGuide=GUIDE)).status_code != 422
+    assert client.post(CHAT, json=dict(BASE, sessionId="r2", dailyGuide=None)).status_code != 422
+    assert client.post(CHAT, json=dict(BASE, sessionId="r3", unknownField=1)).status_code == 422

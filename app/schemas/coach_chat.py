@@ -29,6 +29,25 @@ class Mood(BaseModel):
     type: MoodType
 
 
+class DailyGuide(BaseModel):
+    """Home screen's 'today available' numbers, computed by the backend.
+
+    The model must quote these values instead of recomputing them. Every field
+    may be missing; null means the backend could not compute it.
+    """
+    model_config = ConfigDict(extra="ignore", populate_by_name=True, frozen=True)
+
+    block_id: int | None = Field(default=None, alias="blockId", strict=True, gt=0)
+    block_name: str | None = Field(default=None, alias="blockName", strict=True)
+    block_balance: int | None = Field(default=None, alias="blockBalance", strict=True)
+    today_available: int | None = Field(default=None, alias="todayAvailable", strict=True)
+    today_spent: int | None = Field(default=None, alias="todaySpent", strict=True)
+    today_remaining: int | None = Field(default=None, alias="todayRemaining", strict=True)
+    remaining_days: int | None = Field(default=None, alias="remainingDays", strict=True, ge=0)
+    # BLOCK_PERIOD (default block period) or NEXT_INCOME (until next income, planned)
+    basis: str | None = Field(default=None, strict=True, max_length=64)
+
+
 class CoachChatRequest(FinanceFields):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -44,10 +63,16 @@ class CoachChatRequest(FinanceFields):
         default=None, alias="waitingFunds", max_length=128
     )
     mood: Mood | None = None
+    # None: the backend sent nothing or could not compute it (e.g. no period on the default block).
+    daily_guide: DailyGuide | None = Field(default=None, alias="dailyGuide")
 
     def model_context(self) -> dict:
         # This travels in the user message. The coach's mood belongs only in system_context.
-        return {"todayKst": self._today.isoformat()} if self.has_finance else {}
+        context = {"todayKst": self._today.isoformat()} if self.has_finance else {}
+        if self.daily_guide is not None:
+            context["todayKst"] = self._today.isoformat()
+            context["dailyGuide"] = self.daily_guide.model_dump(by_alias=True, exclude_none=True)
+        return context
 
     @field_validator("session_id", "request_id")
     @classmethod
