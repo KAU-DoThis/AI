@@ -7,7 +7,7 @@ from app.modules.agent.tools import (
     InvalidToolArguments, Tool, ToolContext, ToolRegistry, ToolRejected,
 )
 from app.schemas.coach_chat import TransferProposal
-from app.tools.finance import finance_tools
+from app.tools.finance import finance_tools, proposal_check
 
 TRANSFER_TOOL_NAME = "propose_block_transfer"
 EMPTY_PARAMETERS = {"type": "object", "properties": {}, "additionalProperties": False}
@@ -96,9 +96,10 @@ def build_fintris_chat_tools(extra_tools: Iterable[Tool] = ()) -> ToolRegistry:
         Tool(
             TRANSFER_TOOL_NAME,
             "사용자가 요청한 블록 간 이동 한 건의 제안 정보를 만든다. 먼저 get_blocks로 실제 ID를 확인한다. "
-            "잔액 변경이나 제안 카드 저장은 하지 않는다. 백엔드가 사용자 확인 후 반영한다. "
-            "이름·금액이 모호하거나 여러 이동을 한꺼번에 요청하면 먼저 질문한다.",
+            "출발·도착 블록과 금액이 한 건으로 확정된 경우에만 제안한다. "
+            "성공하면 답변으로 마친다. 카드 확인과 승인, 잔액 변경은 앱과 백엔드가 처리한다.",
             TRANSFER_PARAMETERS, transfer_arguments, propose_block_transfer, reusable_across_inputs=False,
+            check=proposal_check("get_blocks"),
         ),
         *finance_tools(),
         *extra_tools,

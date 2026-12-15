@@ -89,7 +89,7 @@ def test_transfer_tool_round_trip_and_turn_local_snapshot(queue_api):
     client, sqs = queue_api
     first = client.post(CHAT, json=dict(BODY, text="생활비에서 여행으로 5원을 옮겨줘", blocks=BLOCKS))
     planner = sqs.next_llm()
-    sqs.reply(planner, result=plan_result([plan_step("블록 확인 및 이동 제안", "get_blocks", "propose_block_transfer")]))
+    sqs.reply(planner, result=plan_result([plan_step("블록 확인 및 이동 제안")]))
     model = sqs.next_llm()
     for name, args in [("get_blocks", {}), ("propose_block_transfer", {"from_block_id": 1,
                                                                        "to_block_id": 2, "amount": 5})]:
@@ -111,7 +111,7 @@ def test_transfer_tool_round_trip_and_turn_local_snapshot(queue_api):
     history = model["payload"]["messages"]
     assert not any(m["role"] == "tool" for m in history)
     assert result["text"] in [m["content"] for m in history if m["role"] == "assistant"]
-    sqs.reply(model, result=plan_result([plan_step("블록 조회", "get_blocks")]))
+    sqs.reply(model, result=plan_result([plan_step("블록 조회")]))
     model = sqs.next_llm()
     sqs.reply(model, result=chat_result(None, [{"name": "get_blocks", "id": "new_call", "arguments": {}}]))
     _, model = sqs.sent.get(timeout=1)

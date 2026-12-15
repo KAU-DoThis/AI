@@ -10,7 +10,7 @@
 
 ## 도구 왕복 · “내 블록 알려줘”
 
-**워커가 도구 사용을 요청하면 AI 서버가 실행하고, 워커는 다음 호출에서 그 결과를 읽고 답한다.** 아래 두 쌍은 채팅 계획의 한 단계에서 이어지는 모델 호출이다.
+**워커가 도구 사용을 요청하면 AI 서버가 실행하고, 워커는 다음 호출에서 그 결과를 읽고 답한다.** 아래 두 쌍은 채팅 계획의 한 단계에서 이어지는 모델 호출이다. 예시에서는 호출에 사용한 도구만 표시한다. 실제 작업 단계에는 채팅 레지스트리에 등록된 도구 목록이 전달된다.
 
 ### 첫 번째 왕복 · 모델이 `get_blocks`를 요청
 
@@ -106,7 +106,7 @@
 
 ## 코치 채팅의 첫 판단 · DIRECT 또는 PLAN
 
-아래는 웹 큐를 비운 환경의 계획 스키마다. 웹 큐를 설정하면 허용 도구 열거형에 `web_search`와 `web_fetch`가 추가된다. 워커는 각 요청에 실려 온 스키마를 따른다.
+웹 큐 설정과 관계없이 초기 계획과 재계획의 단계 출력 스키마는 같다. 실행 가능한 도구는 단계 실행 요청에서 제공한다.
 
 첫 모델 호출에는 AI 서버가 허용하는 두 응답 형태를 `payload.response_format.schema`에 담는다. 워커는 모델의 결정을 `result.structured_output`에 넣어 보낸다.
 
@@ -155,18 +155,9 @@
                       "type": "object",
                       "properties": {
                         "title": {"type": "string", "pattern": "\\S", "maxLength": 256},
-                        "description": {"type": "string", "pattern": "\\S", "maxLength": 1000},
-                        "tools": {
-                          "type": "array", "uniqueItems": true, "maxItems": 3,
-                          "items": {"enum": ["get_blocks", "get_waiting_funds", "propose_block_transfer"]}
-                        },
-                        "inputExcerpt": {"type": "string", "pattern": "\\S", "maxLength": 512},
-                        "optionalTools": {
-                          "type": "array", "uniqueItems": true, "maxItems": 3,
-                          "items": {"enum": ["get_blocks", "get_waiting_funds", "propose_block_transfer"]}
-                        }
+                        "description": {"type": "string", "pattern": "\\S", "maxLength": 1000}
                       },
-                      "required": ["title", "description", "tools"], "additionalProperties": false
+                      "required": ["title", "description"], "additionalProperties": false
                     }
                   }
                 },
@@ -244,18 +235,9 @@
                       "type": "object",
                       "properties": {
                         "title": {"type": "string", "pattern": "\\S", "maxLength": 256},
-                        "description": {"type": "string", "pattern": "\\S", "maxLength": 1000},
-                        "tools": {
-                          "type": "array", "uniqueItems": true, "maxItems": 3,
-                          "items": {"enum": ["get_blocks", "get_waiting_funds", "propose_block_transfer"]}
-                        },
-                        "inputExcerpt": {"type": "string", "pattern": "\\S", "maxLength": 512},
-                        "optionalTools": {
-                          "type": "array", "uniqueItems": true, "maxItems": 3,
-                          "items": {"enum": ["get_blocks", "get_waiting_funds", "propose_block_transfer"]}
-                        }
+                        "description": {"type": "string", "pattern": "\\S", "maxLength": 1000}
                       },
-                      "required": ["title", "description", "tools"], "additionalProperties": false
+                      "required": ["title", "description"], "additionalProperties": false
                     }
                   }
                 },
@@ -287,8 +269,8 @@
       "plan": {
         "title": "블록 간 이동 제안",
         "steps": [
-          {"title": "블록 조회", "description": "블록 조회", "tools": ["get_blocks"]},
-          {"title": "이동 제안", "description": "이동 제안", "tools": ["propose_block_transfer"]}
+          {"title": "이동 조건 확인", "description": "출발 블록과 도착 블록, 금액과 이동 가능 여부를 확인한다."},
+          {"title": "이동 제안 준비", "description": "확인한 조건으로 사용자가 검토할 제안을 준비한다."}
         ]
       }
     }
@@ -297,7 +279,7 @@
 }
 ```
 
-`steps[].tools`는 AI 서버가 해당 단계에서 실행할 도구 이름이다. 계획 저장, 단계 실행, `stepId` 발급은 AI 서버가 맡는다.
+실행 Agent는 현재 단계의 목적과 앞서 확보한 근거를 바탕으로 작업 방법을 정한다. 계획 저장, 단계 실행, `stepId` 발급은 AI 서버가 맡는다.
 
 <a id="llm"></a>
 

@@ -10,11 +10,13 @@ import pytest
 from app.core.jobs import AdmissionError, JobManager
 from app.core.settings import Settings
 from app.schemas.coach_chat import CoachChatRequest
-from tests.fakes import chat_result, direct_result, finished, plan_result, plan_step, until
+from tests.fakes import assert_execution_tools, chat_result, direct_result, finished, plan_result, plan_step, until
+from tests.test_coach_room_api import ROOM_PATH, ROOM_RESULT
 
 
 CHAT = "/internal/ai/coach/chat"
 BODY = {"userId": 17, "sessionId": "trip", "text": "여행 예산을 계획해 줘."}
+OTHER_CHAT = {**BODY, "sessionId": "other-room", "text": "안녕"}
 QUESTION = {"question": "여행 목표 금액은 얼마인가요?"}
 
 
@@ -30,9 +32,10 @@ def tool_call(call_id, name, arguments):
 def start_question(client, sqs, *, args=None, steps=None, body=BODY):
     receipt = client.post(CHAT, json=body)
     assert receipt.status_code == 202
-    sqs.reply(sqs.next_llm(), result=plan_result(steps or [plan_step("질문", "ask_user")]))
+    steps = steps or [plan_step("여행 예산 확인")]
+    sqs.reply(sqs.next_llm(), result=plan_result(steps))
     first = sqs.next_llm()
-    assert [tool["name"] for tool in first["payload"]["tools"]] == ["ask_user"]
+    assert_execution_tools(first["payload"])
     sqs.reply(first, result=chat_result(None, [tool_call("first", "ask_user", args or QUESTION)]))
     return receipt, waiting(client, receipt)
 
@@ -65,16 +68,17 @@ def test_question_after_history_finishes_before_next_step(queue_api):
     earlier = client.post(CHAT, json={**BODY, "text": "안녕"})
     sqs.reply(sqs.next_llm(), result=direct_result("반가워요!"))
     assert finished(client, earlier)["status"] == "completed"
-    steps = [plan_step("조건 확인", "ask_user"), plan_step("조회", "get_blocks")]
+    steps = [plan_step("예산 확인"), plan_step("조회")]
     receipt, first = start_question(client, sqs, steps=steps)
     assert answer(client, receipt, first["interaction"]["questionId"], "150만원").status_code == 200
     resumed = sqs.next_llm()
     users = [m["content"] for m in resumed["payload"]["messages"] if m["role"] == "user"]
     assert users[0] == "안녕"
-    assert [s["tools"] for s in json.loads(users[1])["plan"]["steps"]] == [["ask_user"]]
-    sqs.reply(resumed, result=chat_result("조건을 확인했어요."))
+    assert json.loads(users[1])["plan"]["steps"] == steps
+    sqs.reply(resumed, result=chat_result(None, [tool_call("funds", "get_waiting_funds", {})]))
+    sqs.reply(sqs.next_llm(), result=chat_result("조건을 확인했어요."))
     lookup = sqs.next_llm()
-    assert [t["name"] for t in lookup["payload"]["tools"]] == ["get_blocks"]
+    assert_execution_tools(lookup["payload"])
     sqs.reply(lookup, result=chat_result(None, [tool_call("balance", "get_blocks", {})]))
     sqs.reply(sqs.next_llm(), result=chat_result("잔액을 확인할 수 없어요."))
     assert finished(client, receipt)["status"] == "completed"
@@ -84,7 +88,7 @@ def test_repeated_questions_resume_original_plan_and_preserve_evidence(queue_api
     client, sqs = queue_api
     blocks = [{"blockId": 1, "name": "여행", "balance": 500}]
     body = {**BODY, "blocks": blocks, "requestId": "same-job"}
-    steps = [plan_step("목표 확인", "ask_user"), plan_step("기간과 잔액 확인", "ask_user", "get_blocks")]
+    steps = [plan_step("예산 확인"), plan_step("기간과 잔액 확인")]
     receipt, first = start_question(client, sqs, steps=steps, body=body)
     assert not client.app.state.runtime.models.pending.items
     first_id = first["interaction"]["questionId"]
@@ -102,7 +106,8 @@ def test_repeated_questions_resume_original_plan_and_preserve_evidence(queue_api
     tool_message = after["payload"]["messages"][-1]
     assert (tool_message["role"], tool_message["tool_call_id"]) == ("tool", "first")
     assert json.loads(tool_message["content"]) == expected
-    sqs.reply(after, result=chat_result("목표를 확인했어요."))
+    sqs.reply(after, result=chat_result(None, [tool_call("funds", "get_waiting_funds", {})]))
+    sqs.reply(sqs.next_llm(), result=chat_result("목표를 확인했어요."))
     second_step = sqs.next_llm()
     context = json.loads(second_step["payload"]["messages"][-1]["content"])
     assert context["currentStep"] == 2 and context["toolEvidence"]["ask_user"] == expected
@@ -146,24 +151,171 @@ def test_repeated_questions_resume_original_plan_and_preserve_evidence(queue_api
     assert all(value not in trace for value in [QUESTION["question"], choice["question"], "150만원", "12개월"])
 
 
+def test_new_session_cancels_question_and_releases_user_before_next_chat(queue_api):
+    client, sqs = queue_api
+    runtime = client.app.state.runtime
+    jobs = runtime.jobs
+    earlier = client.post(CHAT, json={**BODY, "text": "이전 대화"})
+    sqs.reply(sqs.next_llm(), result=direct_result("이전 답변"))
+    assert finished(client, earlier)["status"] == "completed"
+    user = client.portal.call(runtime.agents.get_agent, BODY["userId"])
+    engine = user.engine
+    receipt, snap = start_question(client, sqs)
+    jid = snap["jobId"]
+    task, pending, timer = jobs.running[jid], jobs._suspended[jid], jobs.deadlines[jid]
+
+    new = client.post(CHAT, json=OTHER_CHAT)
+    assert new.status_code == 202 and new.json()["jobId"] != jid
+    assert new.json()["messageSeq"] == 1 and new.json()["appended"] is False
+    model = sqs.next_llm()
+    assert [m["content"] for m in model["payload"]["messages"] if m["role"] == "user"] == ["안녕"]
+    stopped = finished(client, receipt)
+    assert stopped["status"] == stopped["plan"]["status"] == "cancelled"
+    assert stopped["interaction"] is stopped["result"] is stopped["error"] is None
+    assert stopped["plan"]["steps"][0]["status"] == "interrupted"
+    assert task.cancelled() and pending.future.cancelled() and timer.cancelled()
+    assert all(jid not in state for state in (jobs.running, jobs.queue, jobs._suspended, jobs.deadlines))
+    late = answer(client, receipt, snap["interaction"]["questionId"], "50만원")
+    assert late.status_code == 409 and late.json()["detail"]["code"] == "QUESTION_NOT_PENDING"
+
+    sqs.reply(model, result=direct_result("반가워!"))
+    done = finished(client, new)
+    assert done["status"] == "completed" and done["result"]["text"] == "반가워!"
+    assert client.portal.call(runtime.agents.get_agent, user.user_id) is user and user.engine is engine
+    history = [[{"role": "user", "content": "이전 대화"}, {"role": "assistant", "content": "이전 답변"}]]
+    assert user.rooms[BODY["sessionId"]] == history
+    assert user.unarchived[BODY["sessionId"]] == [(earlier.json()["jobId"], history[0])]
+    assert not user.running and not jobs.serial and not jobs.running and not jobs._suspended
+    assert not jobs.deadlines and not jobs.queue and not runtime.models.pending.items and sqs.sent.empty()
+
+
+def test_room_in_another_session_does_not_close_question(queue_api):
+    client, sqs = queue_api
+    receipt, snap = start_question(client, sqs)
+    room = client.post(ROOM_PATH, json={"userId": BODY["userId"], "sessionId": OTHER_CHAT["sessionId"],
+                                      "blocks": [], "waitingFunds": []})
+    sqs.reply(sqs.next_llm(), result=chat_result(None, structured=ROOM_RESULT))
+    assert finished(client, room)["result"] == ROOM_RESULT
+    assert client.get(receipt.headers["Location"]).json() == snap
+
+
+@pytest.mark.parametrize("outcome", ["complete", "ask", "queued_cancelled"])
+def test_other_session_queued_before_question(queue_api, outcome):
+    client, sqs = queue_api
+    first = client.post(CHAT, json=BODY)
+    planner = sqs.next_llm()
+    second = client.post(CHAT, json=OTHER_CHAT)
+    assert client.get(first.headers["Location"]).json()["status"] == "running"
+    assert client.get(second.headers["Location"]).json()["status"] == "queued"
+    assert sqs.sent.empty()
+    if outcome == "complete":
+        sqs.reply(planner, result=direct_result("첫 답변"))
+        assert finished(client, first)["status"] == "completed"
+    else:
+        if outcome == "queued_cancelled":
+            assert client.post(action(second, "cancel")).json()["status"] == "cancelled"
+        sqs.reply(planner, result=plan_result([plan_step("예산 확인")]))
+        sqs.reply(sqs.next_llm(), result=chat_result(None, [tool_call("first", "ask_user", QUESTION)]))
+        if outcome == "queued_cancelled":
+            assert waiting(client, first)["interaction"]["question"] == QUESTION["question"]
+            return
+        assert finished(client, first)["status"] == "cancelled"
+        events = client.get(action(first, "events")).json()["events"]
+        assert [e["data"]["status"] for e in events if e["type"] == "status"] == [
+            "queued", "running", "waiting_for_user", "cancelled"]
+    next_model = sqs.next_llm()
+    assert next_model["payload"]["messages"][-1]["content"] == OTHER_CHAT["text"]
+    sqs.reply(next_model, result=direct_result("반가워!"))
+    assert finished(client, second)["status"] == "completed"
+
+
+@pytest.mark.parametrize("queue_api", [{"job_user_limit": 1}], indirect=True)
+def test_rejected_or_replayed_other_session_chat_preserves_question(queue_api):
+    client, sqs = queue_api
+    body = {**OTHER_CHAT, "requestId": "old-request"}
+    previous = client.post(CHAT, json=body)
+    sqs.reply(sqs.next_llm(), result=direct_result("이전 답변"))
+    assert finished(client, previous)["status"] == "completed"
+    receipt, snap = start_question(client, sqs)
+    jobs = client.app.state.runtime.jobs
+    timer = jobs.deadlines[snap["jobId"]]
+
+    assert client.post(CHAT, json={**OTHER_CHAT, "text": "  "}).status_code == 422
+    assert client.post(CHAT, json={**body, "text": "충돌"}).status_code == 409
+    replay = client.post(CHAT, json=body)
+    assert replay.status_code == 202 and replay.json() == {**previous.json(), "status": "completed"}
+    refused = client.post(CHAT, json=OTHER_CHAT)
+    assert refused.status_code == 429 and refused.json()["detail"]["code"] == "USER_JOB_LIMIT"
+    assert client.get(receipt.headers["Location"]).json() == snap
+    assert jobs.deadlines[snap["jobId"]] is timer and not timer.cancelled() and sqs.sent.empty()
+
+
+@pytest.mark.parametrize("first", ["answer", "chat", "timeout"])
+async def test_other_session_admission_races_with_question_end(monkeypatch, first):
+    jobs = JobManager(Settings())
+    waiting, started = asyncio.Event(), asyncio.Event()
+
+    async def chat(ctx, body):
+        if body.session_id == BODY["sessionId"]:
+            waiting.set()
+            return await jobs.ask_user(ctx.job.job_id, body.user_id, body.session_id,
+                                       {**QUESTION, "options": [], "allowFreeText": True})
+        started.set()
+        return {}
+
+    def submit(data):
+        body = CoachChatRequest.model_validate(data)
+        return jobs.submit("coach.chat", body, user=body.user_id, session=body.session_id)
+
+    jobs.register("coach.chat", chat, serialize_user=True)
+    try:
+        old = submit(BODY)
+        await asyncio.wait_for(waiting.wait(), 1)
+        question_id = old.interaction["questionId"]
+        # Both operations run before the task or its timeout callback can run again.
+        if first == "answer":
+            jobs.answer(old, question_id, "50만원")
+        elif first == "timeout":
+            loop = asyncio.get_running_loop()
+            clock = loop.time
+            monkeypatch.setattr(loop, "time", lambda: clock() + jobs.settings.user_answer_timeout + 1)
+        new = submit(OTHER_CHAT)
+        assert new.status == "queued" and old.user in jobs.serial
+        with pytest.raises(AdmissionError, match="QUESTION_NOT_PENDING"):
+            jobs.answer(old, question_id, "뒤늦은 답변")
+
+        await asyncio.wait_for(started.wait(), 1)
+        assert new.status == "completed"
+        if first == "answer":
+            assert old.status == "completed" and old.result["answer"] == "50만원"
+        elif first == "timeout":
+            assert old.status == "failed" and old.error["code"] == "USER_ANSWER_TIMEOUT"
+        else:
+            assert old.status == "cancelled"
+    finally:
+        await jobs.close()
+
+
 @pytest.mark.parametrize("queue_api", [{"job_concurrency": 1, "job_queue_size": 1}], indirect=True)
 def test_wait_releases_slot_and_resume_preserves_user_order(queue_api):
     client, sqs = queue_api
     receipt, snap = start_question(client, sqs)
-    same = client.post(CHAT, json={**BODY, "sessionId": "other-room", "text": "내 다음 요청"})
     other = client.post(CHAT, json={**BODY, "userId": 18, "text": "다른 사용자"})
     active = sqs.next_llm()
     assert active["payload"]["messages"][-1]["content"] == "다른 사용자"
-    assert client.get(same.headers["Location"]).json()["status"] == "queued"
+    assert client.get(receipt.headers["Location"]).json() == snap
 
     submitted = answer(client, receipt, snap["interaction"]["questionId"], "50만원")
     assert submitted.status_code == 200
     assert submitted.json()["status"] == "queued" and submitted.json()["interaction"] is None
-    assert sqs.sent.empty() and client.get(same.headers["Location"]).json()["status"] == "queued"
+    assert sqs.sent.empty()
     sqs.reply(active, result=direct_result("네."))
     resumed = sqs.next_llm()
     assert json.loads(resumed["payload"]["messages"][-1]["content"])["data"]["answer"] == "50만원"
-    sqs.reply(resumed, result=chat_result("목표 확인 완료"))
+    same = client.post(CHAT, json={**BODY, "sessionId": "other-room", "text": "내 다음 요청"})
+    assert client.get(same.headers["Location"]).json()["status"] == "queued"
+    sqs.reply(resumed, result=chat_result(None, [tool_call("blocks", "get_blocks", {})]))
+    sqs.reply(sqs.next_llm(), result=chat_result("목표 확인 완료"))
     follow = sqs.next_llm()
     assert [m["content"] for m in follow["payload"]["messages"][1:]] == ["내 다음 요청"]
     sqs.reply(follow, result=direct_result("무엇을 도와드릴까요?"))
@@ -176,9 +328,10 @@ def test_cancel_after_answer_while_waiting_for_slot(queue_api):
     receipt, snap = start_question(client, sqs)
     other = client.post(CHAT, json={**BODY, "userId": 18})
     active = sqs.next_llm()
-    next_turn = client.post(CHAT, json={**BODY, "sessionId": "other-room", "text": "다시 시작"})
     submitted = answer(client, receipt, snap["interaction"]["questionId"], "50만원")
     assert submitted.json()["status"] == "queued"
+    next_turn = client.post(CHAT, json={**BODY, "sessionId": "other-room", "text": "다시 시작"})
+    assert client.get(receipt.headers["Location"]).json() == submitted.json()
     cancelled = client.post(action(receipt, "cancel")).json()
     assert cancelled["status"] == cancelled["plan"]["status"] == "cancelled"
     assert cancelled["plan"]["steps"][0]["status"] == "interrupted" and cancelled["interaction"] is None

@@ -281,8 +281,8 @@ async def test_one_current_confirmable_action_only():
     snapshot["blocks"].append(dict(blockId=9, type="GOAL", name="저축", balance=1))
     executor = tools(**snapshot)
 
-    def response(text="절약 목표를 설정했어요.", version=1, omitted=()):
-        result = AgentResult(text, [], omitted_tools=omitted, input_version=version)
+    def response(text="절약 목표를 설정했어요.", version=1, failed=()):
+        result = AgentResult(text, [], unverified_tools=failed, input_version=version)
         execution = finalize_chat_execution(ChatExecution("job", 31, "r", "a", result, executor.executions()))
         output = build_chat_response(execution)
         assert execution.result.messages[-1]["content"] == output.text
@@ -298,7 +298,7 @@ async def test_one_current_confirmable_action_only():
     await executor.execute(PROPOSE, ARGS, input_version=1)
     assert response()["savingGoalProposal"] == ARGS
     assert "카테고리 전체" in response()["text"] and response()["transfer"] is None
-    assert "savingGoalProposal" not in response(omitted=(PROPOSE,))
+    assert "savingGoalProposal" not in response(failed=("get_categories",))
     assert "savingGoalProposal" not in response(version=2)
     await executor.execute(PROPOSE, dict(categoryId=10), input_version=1)
     assert "savingGoalProposal" not in response()

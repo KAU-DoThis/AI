@@ -38,7 +38,9 @@ Copy-Item .env.example .env -NoClobber
 
 같은 사용자·세션의 일반 채팅은 활성 Job에 이어집니다. Spring은 사용자 메시지마다 고유한 멱등 키로 `/internal/ai/coach/chat`을 호출하고, 202 접수증의 `messageId`와 `jobId`를 저장합니다. 같은 Job은 한 번만 폴링하고 완료 시 최종 답변을 표시합니다. [채팅 연동](docs/BACKEND_API.md#진행-중-채팅에-메시지-보내기)
 
-Job이 `waiting_for_user`이면 Spring은 `interaction`을 표시합니다. 해당 질문의 답변은 `/answer`로 보냅니다. 일반 채팅이 먼저 들어오면 질문이 닫히고 같은 Job이 새 입력을 반영합니다. 질문 대기 중에는 전역 슬롯을 반환하고 해당 사용자의 실행 순서는 유지합니다. [답변 API](docs/BACKEND_API.md#작업-중-사용자-답변)
+채팅 Planner는 바로 답하거나(`DIRECT`) 작업 목표를 세웁니다(`PLAN`). 계획 단계는 제목과 설명으로 구성합니다. 실행 Agent는 사용자 요청, 이전 답변과 조회 결과를 보고 등록된 도구를 선택합니다. 이미 확인한 자료로 충분하면 다시 조회하지 않습니다. 대상이 모호하거나 금액이 빠졌을 때는 작업 중 `ask_user`로 묻습니다. [계획과 실행 권한](docs/ARCHITECTURE.md#작업-중-사용자-입력)
+
+Job이 `waiting_for_user`이면 Spring은 `interaction`을 표시합니다. `/answer`로 답하면 같은 단계에서 남은 작업을 계속합니다. 답변만으로 금융 제안이 생성되거나 승인되지는 않습니다. 같은 세션에서 일반 채팅이 먼저 들어오면 질문이 닫히고 같은 Job이 새 입력을 반영해 재계획합니다. 같은 사용자의 다른 세션에서 새 채팅이 접수되면 질문 대기 Job을 취소하고 실행 권한이 반환된 뒤 다음 채팅을 실행합니다. 방 입장만으로는 질문이 취소되지 않습니다. [답변 API](docs/BACKEND_API.md#작업-중-사용자-답변)
 
 ## Docker와 EC2의 채팅 기억 보관
 

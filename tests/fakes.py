@@ -92,5 +92,22 @@ def plan_result(steps, *, title="블록 점검", text="요청한 블록을 확�
     return chat_result(None, structured={"type": "PLAN", "text": text, "plan": {"title": title, "steps": steps}})
 
 
-def plan_step(title, *tools, description=None):
-    return {"title": title, "description": description or title, "tools": list(tools)}
+def plan_step(title, *, description=None):
+    return {"title": title, "description": description or title}
+
+def assert_execution_tools(payload, *, web=False):
+    expected = {"get_blocks", "get_waiting_funds", "get_transactions", "analyze_spending",
+                "get_categories", "get_saving_goals", "get_saving_suggestions",
+                "propose_block_transfer", "propose_saving_goal", "ask_user"}
+    if web:
+        expected.update({"web_search", "web_fetch"})
+    assert {tool["name"] for tool in payload["tools"]} == expected
+    assert len(payload["tools"]) == len(expected)
+
+
+def assert_goal_schema(payload):
+    assert not payload.get("tools")
+    schema = payload["response_format"]["schema"]
+    step = schema["oneOf"][1]["properties"]["plan"]["properties"]["steps"]["items"]
+    assert set(step["properties"]) == set(step["required"]) == {"title", "description"}
+    assert step["additionalProperties"] is False

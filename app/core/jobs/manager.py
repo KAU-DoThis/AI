@@ -121,8 +121,24 @@ class JobManager:
             self.store.record(job, "input.accepted", dict(messageId=message.message_id, messageSeq=message.seq))
             if job.status == "waiting_for_user":
                 self._resume_question(job, {"interruptedBy": "user_message"})
+            elif job.status == "queued":
+                # Only a committed input can displace a question. _released hands over the user lane.
+                for jid in self._suspended:
+                    waiting = self.store.jobs[jid]
+                    if self._supersedes_question(job, waiting):
+                        self._stop(waiting, "cancelled")
         self._dispatch()
         return job, message
+
+    def _supersedes_question(self, queued: Job, waiting: Job) -> bool:
+        # An answered task can still be in _suspended while it waits for a slot.
+        if (waiting.status != "waiting_for_user" or waiting.stop_reason is not None
+                or waiting.type != "coach.chat" or queued.type != "coach.chat"
+                or waiting.user != queued.user or waiting.session == queued.session):
+            return False
+        # A deadline can pass before the event loop runs its timeout callback.
+        now = asyncio.get_running_loop().time()
+        return now < self.deadlines[queued.job_id].when() and now < self.deadlines[waiting.job_id].when()
 
     def _active_chat(self, user, session):
         for job in self.store.jobs.values():
@@ -183,6 +199,10 @@ class JobManager:
         job.interaction = {**arguments, "type": "question", "questionId": question_id}
         job.activity = None
         self._status(job, "waiting_for_user", questionId=question_id)
+        # The other session may have queued while this chat was still running.
+        if any(self._supersedes_question(self.store.jobs[jid], job) for jid in self.queue):
+            self._stop(job, "cancelled")
+            raise asyncio.CancelledError
         self._dispatch()
         return await future
 

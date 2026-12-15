@@ -7,7 +7,7 @@ import pytest
 from app.agent.mood import MOOD_PROMPTS
 from app.modules.agent.tools import ToolContext, ToolExecutor, ToolRegistry
 from app.tools.web import build_web_tools, public_input
-from tests.fakes import chat_result, direct_result, finished, plan_result, plan_step, until
+from tests.fakes import assert_goal_schema, chat_result, direct_result, finished, plan_result, plan_step, until
 from tests.test_finance import ARGS, BASE, CHAT, CHAT_GOAL, PROPOSE, proposal_case, request
 
 READS = ["get_categories", "get_saving_goals", "get_saving_suggestions", "get_transactions", "analyze_spending"]
@@ -33,7 +33,7 @@ def test_block_labels_and_official_figures_reach_steps_as_data_only(queue_api):
     receipt = client.post(CHAT, json=body)
     planner = sqs.next_llm()
     assert label not in str(planner)
-    steps = [plan_step(label, "get_blocks"), plan_step("get_saving_goals", "get_saving_goals")]
+    steps = [plan_step(label), plan_step("get_saving_goals")]
     sqs.reply(planner, result=plan_result(steps, title=label, text="RuntimeError: 98765"))
     read = sqs.next_llm()
     sqs.reply(read, result=chat_result(None, [call("get_blocks")]))
@@ -43,8 +43,8 @@ def test_block_labels_and_official_figures_reach_steps_as_data_only(queue_api):
     check = sqs.next_llm()
     assert last(check)["toolEvidence"]["get_blocks"]["data"]["blocks"] == blocks
     state = client.get(receipt.headers["Location"]).json()
-    assert [s["title"] for s in state["plan"]["steps"]] == ["블록 상태 살펴보기", "현재 절약 목표 확인하기"]
-    assert state["message"] == "현재 절약 목표를 확인하고 있어요."
+    assert [s["title"] for s in state["plan"]["steps"]] == ["블록 상태 살펴보기", "요청 내용 확인하기 (2/2)"]
+    assert state["message"] == "요청 내용을 확인하고 있어요."
     assert not any(k in str(state) for k in ("get_saving_goals", "RuntimeError", "98765", label))
     sqs.reply(check, result=chat_result(None, [call("get_saving_goals")]))
     final = sqs.next_llm()
@@ -67,11 +67,9 @@ def test_live_planning_analysis_ask_resume_and_proposal(queue_api):
     url = receipt.headers["Location"]
     planner = sqs.next_llm()
     assert all(value not in str(planner) for value in ("안전택시", "252002"))
-    schema = planner["payload"]["response_format"]["schema"]
-    enum = schema["oneOf"][1]["properties"]["plan"]["properties"]["steps"]["items"]["properties"]["tools"]["items"]
-    assert set(READS + [PROPOSE]) <= set(enum["enum"])
-    steps = [plan_step("지출 확인", *READS, "get_blocks"), plan_step("질문", "ask_user"),
-             plan_step("절약 제안", PROPOSE)]
+    assert_goal_schema(planner["payload"])
+    assert not any(name in str(planner) for name in [*READS, PROPOSE])
+    steps = [plan_step("지출 확인"), plan_step("절약 제안")]
     sqs.reply(planner, result=plan_result(steps, title="안전택시", text="252002원"))
     query = sqs.next_llm()
     assert "안전택시" not in query["payload"]["messages"][0]["content"]
@@ -89,11 +87,11 @@ def test_live_planning_analysis_ask_resume_and_proposal(queue_api):
     until(lambda: client.get(url).json()["status"] == "waiting_for_user", timeout=2)
     state = client.get(url).json()
     assert state["message"] == "답변에 필요한 내용을 여쭤볼게요."
-    assert state["plan"]["steps"][-1]["title"] == "절약 목표 제안하기"
+    assert state["plan"]["steps"][-1]["title"] == "요청 내용 확인하기 (2/2)"
+    assert state["plan"]["steps"][-1]["status"] == "running"
     response = client.post(url.replace("?", "/answer?"), json={
         "questionId": state["interaction"]["questionId"], "answer": "교통비를 6만원으로"})
     assert response.status_code == 200
-    sqs.reply(sqs.next_llm(), result=chat_result("절약할 항목 확인"))
     sqs.reply(sqs.next_llm(), result=chat_result(None, [call(PROPOSE, **ARGS)]))
     proposal = sqs.next_llm()
     assert last(proposal)["data"]["savingGoalProposal"] == ARGS
@@ -113,7 +111,7 @@ def test_live_planning_analysis_ask_resume_and_proposal(queue_api):
     assert sqs.sent.empty()
 
 
-@pytest.mark.parametrize("change", ["cancel", "revise", "omit"])
+@pytest.mark.parametrize("change", ["cancel", "revise", "rejected"])
 def test_no_stale_proposal(queue_api, change):
     client, sqs = queue_api
 
@@ -127,17 +125,19 @@ def test_no_stale_proposal(queue_api, change):
 
     receipt = client.post(CHAT, json={**BASE, "text": "교통비를 줄이고 싶어", "mood": {"type": "worried"},
                                       **proposal_case(transactions=None, transactionCoverage=None)})
-    steps = [plan_step("목표 제안", PROPOSE)]
-    if change == "omit":
-        steps.append({**plan_step("조건 재검토", "get_saving_goals"), "optionalTools": [PROPOSE]})
+    steps = [plan_step("목표 제안")]
+    if change == "rejected":
+        steps.append(plan_step("조건 재검토"))
     sqs.reply(next_call(), result=plan_result(steps))
+    sqs.reply(next_call(), result=chat_result(None, [call("get_categories"), call("get_saving_goals")]))
     sqs.reply(next_call(), result=chat_result(None, [call(PROPOSE, **ARGS)]))
     old = next_call()
     assert last(old)["data"]["savingGoalProposal"] == ARGS
-    if change == "omit":
+    if change == "rejected":
         sqs.reply(old, result=chat_result("다시 검토"))
         sqs.reply(sqs.next_llm(), result=chat_result(None, [call("get_saving_goals")]))
-        sqs.reply(sqs.next_llm(), result=chat_result("생략"))
+        sqs.reply(sqs.next_llm(), result=chat_result(None, [call(PROPOSE, categoryId=999)]))
+        sqs.reply(sqs.next_llm(), result=chat_result("제안을 다시 검토했어."))
     else:
         follow = client.post(CHAT, json={**BASE, "text": "그만" if change == "cancel" else "교통 말고 카페를 4번으로 줄일래",
                                          "mood": {"type": "angry"},
@@ -154,7 +154,7 @@ def test_no_stale_proposal(queue_api, change):
             sqs.reply(next_call(), result=chat_result("카페 목표를 4번으로 확정했어요."))
     done = finished(client, receipt)
     assert done["status"] == "completed"
-    assert done["acceptedInputSeq"] == done["appliedInputSeq"] == (1 if change == "omit" else 2)
+    assert done["acceptedInputSeq"] == done["appliedInputSeq"] == (1 if change == "rejected" else 2)
     result = done["result"]
     if change == "revise":
         assert result["savingGoalProposal"] == {"categoryId": 33}
@@ -168,7 +168,7 @@ def test_job_and_user_isolation(queue_api):
     client, sqs = queue_api
     for user, fields, expected in [(31, proposal_case(), 252002), (31, {}, None), (32, {}, None)]:
         receipt = client.post(CHAT, json={**BASE, **fields, "userId": user})
-        sqs.reply(sqs.next_llm(), result=plan_result([plan_step("지출 조회", "analyze_spending")]))
+        sqs.reply(sqs.next_llm(), result=plan_result([plan_step("지출 조회")]))
         sqs.reply(sqs.next_llm(), result=chat_result(None, [call("analyze_spending")]))
         response = sqs.next_llm()
         assert last(response)["data"]["totalSpending"] == expected
@@ -203,9 +203,9 @@ async def test_external_boundary_blocks_private_inputs():
 def test_partial_snapshot_cannot_be_published_as_a_full_amount(queue_api):
     client, sqs = queue_api
     case = proposal_case()
-    case["transactionCoverage"]["complete"] = False
+    case["transactionCoverage"] = dict(case["transactionCoverage"], complete=False)
     receipt = client.post(CHAT, json={**BASE, **case})
-    sqs.reply(sqs.next_llm(), result=plan_result([plan_step("지출 조회", "analyze_spending")]))
+    sqs.reply(sqs.next_llm(), result=plan_result([plan_step("지출 조회")]))
     sqs.reply(sqs.next_llm(), result=chat_result(None, [call("analyze_spending")]))
     sqs.reply(sqs.next_llm(), result=chat_result("총지출은 999원이에요."))
     text = finished(client, receipt)["result"]["text"]
@@ -214,8 +214,9 @@ def test_partial_snapshot_cannot_be_published_as_a_full_amount(queue_api):
 
 def test_cancel_after_successful_tool_does_not_save_a_proposal(queue_api):
     client, sqs = queue_api
-    receipt = client.post(CHAT, json={**BASE, **proposal_case()})
-    sqs.reply(sqs.next_llm(), result=plan_result([plan_step("절약 목표", PROPOSE)]))
+    receipt = client.post(CHAT, json={**BASE, **proposal_case(), "text": "교통비 절약 목표를 제안해 줘."})
+    sqs.reply(sqs.next_llm(), result=plan_result([plan_step("절약 목표")]))
+    sqs.reply(sqs.next_llm(), result=chat_result(None, [call("get_categories"), call("get_saving_goals")]))
     sqs.reply(sqs.next_llm(), result=chat_result(None, [call(PROPOSE, **ARGS)]))
     final = sqs.next_llm()
     assert last(final)["data"]["requiresUserConfirmation"]

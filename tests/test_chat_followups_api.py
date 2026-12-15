@@ -7,7 +7,7 @@ import pytest
 
 from app.agent.mood import MOOD_PROMPTS, coach_voice
 from app.schemas.coach_chat import CoachChatRequest
-from tests.fakes import chat_result, direct_result, finished, plan_result, plan_step, until
+from tests.fakes import assert_execution_tools, assert_goal_schema, chat_result, direct_result, finished, plan_result, plan_step, until
 
 
 CHAT = "/internal/ai/coach/chat"
@@ -73,7 +73,7 @@ def test_inflight_planner_uses_ordered_inputs_and_saves_one_exchange(queue_api):
 def test_discarded_inference_charged_without_committing_stale_answer(queue_api):
     client, sqs = queue_api
     first = send(client, "잔액 확인해줘", "one")
-    sqs.reply(sqs.next_llm(), result=plan_result([plan_step("잔액 확인", "get_blocks")]))
+    sqs.reply(sqs.next_llm(), result=plan_result([plan_step("잔액 확인")]))
     inflight = sqs.next_llm()
     send(client, "조회 그만해", "two")
     sqs.reply(inflight, result=chat_result(None, [tool("get_blocks", "stale")]))
@@ -89,7 +89,7 @@ def test_discarded_inference_charged_without_committing_stale_answer(queue_api):
 def test_new_input_supersedes_prepared_transfer_at_final_inference(queue_api, new_amount):
     client, sqs = queue_api
     first = send(client, "생활비에서 여행으로 5만원 옮겨줘", "initial", blocks=BLOCKS)
-    sqs.reply(sqs.next_llm(), result=plan_result([plan_step("이동 준비", "get_blocks", TRANSFER)]))
+    sqs.reply(sqs.next_llm(), result=plan_result([plan_step("이동 준비")]))
     args = {"from_block_id": 1, "to_block_id": 2, "amount": 50000}
     sqs.reply(sqs.next_llm(), result=chat_result(None, [tool("get_blocks", "b"), tool(TRANSFER, "old", **args)]))
     old_final = sqs.next_llm()
@@ -106,9 +106,9 @@ def test_new_input_supersedes_prepared_transfer_at_final_inference(queue_api, ne
         assert done["result"] == {"text": "이동 제안을 중단했어요.", "transfer": None}
         assert done["plan"]["status"] == "discarded"
     else:
-        sqs.reply(revised, result=plan_result([plan_step("수정한 금액으로 제안", TRANSFER)]))
+        sqs.reply(revised, result=plan_result([plan_step("수정한 금액으로 제안")]))
         fresh = sqs.next_llm()
-        assert [t["name"] for t in fresh["payload"]["tools"]] == [TRANSFER]
+        assert_execution_tools(fresh["payload"])
         assert change in users(fresh)
         sqs.reply(fresh, result=chat_result(None, [tool(TRANSFER, "updated", **{**args, "amount": new_amount})]))
         sqs.reply(sqs.next_llm(), result=chat_result("수정한 제안이에요."))
@@ -155,7 +155,7 @@ def test_admission_scheduled_from_final_response_starts_next_job(queue_api, monk
 def test_input_while_web_worker_runs_reuses_result_and_skips_rest_of_batch(queue_api):
     client, sqs = queue_api
     first = send(client, "적금 상품을 찾아서 본문까지 읽어줘", "one")
-    sqs.reply(sqs.next_llm(), result=plan_result([plan_step("상품 검색과 본문 확인", "web_search", "web_fetch")]))
+    sqs.reply(sqs.next_llm(), result=plan_result([plan_step("상품 검색과 본문 확인")]))
     page = "https://example.org/savings"
     batch = [tool("web_search", "search", query="학생 적금"), tool("web_fetch", "angry", url=page)]
     sqs.reply(sqs.next_llm(), result=chat_result(None, batch))
@@ -166,17 +166,14 @@ def test_input_while_web_worker_runs_reuses_result_and_skips_rest_of_batch(queue
     sqs.reply(search, result={"results": [{"url": page, "title": "학생 적금"}]})
     revised = sqs.next_llm()
     assert users(revised)[-1] == change
-    state = next(json.loads(m["content"]) for m in revised["payload"]["messages"]
-                 if m["role"] == "assistant" and '"interruptedCalls"' in m["content"])
-    call, output = state["interruptedCalls"]
-    assert [c["id"] for c in call["tool_calls"]] == [output["tool_call_id"]] == ["search"]
-    saved = json.loads(output["content"])
-    assert saved["data"]["results"][0]["url"] == page
-    step = {**plan_step("찾은 링크 안내"), "reuseEvidence": [1]}
+    assert_goal_schema(revised["payload"])
+    assert "web_search" not in str(revised) and "web_fetch" not in str(revised)
+    step = plan_step("찾은 링크 안내")
     sqs.reply(revised, result=plan_result([step]))
     final = sqs.next_llm()
-    assert final["payload"]["tools"] == []
-    assert json.loads(users(final)[0])["toolEvidence"]["web_search"] == saved
+    assert_execution_tools(final["payload"], web=True)
+    assert json.loads(users(final)[0])["toolEvidence"]["web_search"]["data"]["results"][0]["url"] == page
+    assert "web_fetch" not in json.loads(users(final)[0])["toolEvidence"]
     sqs.reply(final, result=chat_result(page))
     done = finished(client, first)
     assert done["result"] == {"text": page, "transfer": None} and done["plan"]["planRevision"] == 2

@@ -24,21 +24,6 @@ _ANSWER = ("답변 정리하기", "답변을 정리하고 있어요.")
 _REPLAN = "추가 요청을 반영하고 있어요."
 
 
-def _step_label(step, last):
-    tools = step.get("tools", [])
-    if len(tools) == 1:
-        return _STEPS.get(tools[0], _CHECK)
-    if set(tools) == {"get_blocks", "get_waiting_funds"}:
-        return "블록과 나눌 돈 확인하기", "블록과 나눌 돈을 함께 확인하고 있어요."
-    if tools:
-        return "필요한 정보 살펴보기", "요청에 필요한 정보를 살펴보고 있어요."
-    if step.get("optionalTools"):
-        return "추가로 필요한 일 확인하기", "추가로 필요한 일이 있는지 살펴보고 있어요."
-    if step.get("hasExcerpt"):
-        return "알려주신 내용 살펴보기", "알려주신 내용을 살펴보고 있어요."
-    return _ANSWER if last else ("확인한 내용 살펴보기", "앞서 확인한 내용을 살펴보고 있어요.")
-
-
 class Progress:
     """One reporter per service invocation. Store only whitelisted execution metadata."""
     def __init__(self, ctx, plans):
@@ -54,9 +39,11 @@ class Progress:
         # Even a chat without a ledger can contain private data. Keep model text
         # and tool metadata out of both current and historical plan projections.
         public = []
+        retained = {s["stepId"]: s["title"] for s in self.plan.steps} if self.plan else {}
         for index, step in enumerate(steps):
-            label, detail = _step_label(step, index == len(steps) - 1)
-            self._messages[label] = detail
+            label = f"요청 내용 확인하기 ({index + 1}/{len(steps)})" if len(steps) > 1 else _CHECK[0]
+            label = retained.get(step.get("stepId"), label)
+            self._messages[label] = _CHECK[1]
             item = {"title": label}
             if "stepId" in step:
                 item["stepId"] = step["stepId"]
@@ -81,7 +68,11 @@ class Progress:
     def tool(self, name, state):
         if self._chat and self.ctx.active:
             if state == "running":
-                self.ctx.job.message = _STEPS.get(name, _CHECK)[1]
+                label, message = _STEPS.get(name, _CHECK)
+                self.ctx.job.message = message
+                if self.plan and self.plan.current_step:
+                    step = next(s for s in self.plan.steps if s["stepId"] == self.plan.current_step)
+                    step["title"] = label
             elif state == "failed":
                 self.ctx.job.message = "요청을 진행할 수 있는지 다시 살펴보고 있어요."
             elif self.plan and self.plan.current_step == self.plan.steps[-1]["stepId"]:

@@ -61,8 +61,8 @@ class SimpleAgent:
         return await self.run_loop(request, tools, CallBudget(self._max_steps, self._max_tool_calls))
 
     async def run_loop(self, request: AgentInput, tools: ToolExecutor, budget: CallBudget,
-                       *, allowed_tools: set[str] | None = None, instructions: str = "",
-                       input_version: int | None = None, required_tools: set[str] | None = None) -> AgentResult:
+                       *, allowed_tools: frozenset[str] | None = None, instructions: str = "",
+                       input_version: int | None = None) -> AgentResult:
         """A planned step yields to its planner when its input or tool scope changes."""
         version = request.input_version if input_version is None else input_version
         turn = request.user_messages(version)
@@ -88,8 +88,6 @@ class SimpleAgent:
         used: list[str] = []
         count = 0
         failed_rounds = 0
-        missing = set(required_tools or ())
-        reminded = False
         seen_ids: set[str] = set()
         schemas = [tool for tool in tools.schemas() if allowed_tools is None or tool["name"] in allowed_tools]
         for round_index in range(self._max_steps):
@@ -140,17 +138,21 @@ class SimpleAgent:
                 completed_calls = []
                 outputs = []
                 failed = False
+                batch_tools = frozenset(call.name for call in reply.tool_calls)
+                deferred = tools.deferred_tools(reply.tool_calls, version, batch_tools)
                 for call in reply.tool_calls:
                     if version != request.input_version:
                         break
+                    if call.name in deferred:
+                        continue  # Request fresh arguments after the answer. No receipt or credit.
                     budget.tools -= 1
                     count += 1
                     seen_ids.add(call.id)
                     if request.progress:
                         request.progress.tool(call.name, "running")
-                    output = await tools.execute(call.name, call.arguments,
+                    output = await tools.execute(call.name, call.arguments, batch_tools=batch_tools,
+                                                 allowed_tools=allowed_tools,
                                                  input_version=version, call_id=call.id)
-                    missing.discard(call.name)
                     failed |= not output["ok"]
                     if request.progress:
                         request.progress.tool(call.name, "completed" if output["ok"] else "failed")
@@ -171,17 +173,6 @@ class SimpleAgent:
                 continue
             if reply.finish_reason not in {None, "stop"} or not (reply.content or "").strip():
                 raise AgentError("INVALID_RESPONSE")
-            if missing and not failed_rounds:
-                # Never accept a claim of execution without a receipt. Discard
-                # the premature prose and give the model one bounded correction.
-                if not reminded and budget.models >= 2 and budget.tools and round_index + 1 < self._max_steps:
-                    reminded = True
-                    messages[0]["content"] += (
-                        "\n아직 실행 기록이 없는 필수 도구: " + ", ".join(sorted(missing))
-                        + ". 실행했다고 말하지 말고 지금 실제로 호출해."
-                    )
-                    continue
-                raise FinishWithEvidence
             text = reply.content.strip()
             turn.append({"role": "assistant", "content": text})
             return AgentResult(text, turn, used, input_version=version)

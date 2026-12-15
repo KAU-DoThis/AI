@@ -72,12 +72,10 @@ def test_waiting_chat_interrupts_question_and_replans_in_same_job(queue_api):
     replanner = sqs.next_llm()
     messages = replanner["payload"]["messages"]
     assert [(m["role"], m["content"]) for m in messages if m["role"] == "user"][-1] == ("user", change["text"])
-    review = next(json.loads(m["content"]) for m in messages if '"interruptedCalls"' in m["content"])
-    calls = review["interruptedCalls"]
-    tool = next(record for record in calls if record.get("role") == "tool")
-    assert tool["tool_call_id"] == "first"
-    assert json.loads(tool["content"]) == {"ok": True, "data": {
-        "questionId": question_id, "question": QUESTION["question"], "interruptedBy": "user_message"}}
+    review = next(json.loads(m["content"]) for m in messages if '"interruptedQuestion"' in m["content"])
+    assert review["interruptedQuestion"] == {
+        "questionId": question_id, "question": QUESTION["question"], "interruptedBy": "user_message"}
+    assert "previousAnswers" not in review and "ask_user" not in str(replanner)
     sqs.reply(replanner, result=direct_result("노트북 계획으로 변경했어요."))
     done = finished(client, update)
     assert done["result"] == {"text": "노트북 계획으로 변경했어요.", "transfer": None}
