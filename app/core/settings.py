@@ -95,6 +95,7 @@ class Settings(BaseModel):
     chat_input_limit: int = Field(default=256, ge=1)
     chat_input_chars: int = Field(default=32000, ge=1, le=32000)
     chat_plan_max_steps: int = Field(default=6, ge=1, le=128)
+    chat_plan_use_model_titles: bool = True
     chat_max_model_calls: int = Field(default=12, ge=1)
     chat_max_tool_calls: int = Field(default=12, ge=1)
     classify_question_threshold: float = Field(default=0.7, ge=0, le=1)

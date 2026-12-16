@@ -104,11 +104,13 @@ def test_planner_retries_with_ordered_user_roles_and_checks_followup_source(queu
     sqs.reply(step, result=chat_result("대학생과 1년 이하 조건을 확인했어요."))
     done = finished(client, receipt)
     assert done["status"] == "completed" and "1년 이하" in done["result"]["text"]
-    assert [s["title"] for s in done["plan"]["steps"]] == ["요청 내용 확인하기"]
+    assert [s["title"] for s in done["plan"]["steps"]] == ["가입 조건 검토"]
 
 
+@pytest.mark.parametrize("queue_api", [{}, {"chat_plan_use_model_titles": False}], indirect=True)
 def test_step_change_preserves_registry_and_preserves_completed_step(queue_api):
     client, sqs = queue_api
+    model_titles = client.app.state.runtime.settings.chat_plan_use_model_titles
     receipt = post(client, "잔액을 읽고 이동을 검토해줘.", blocks=[BLOCK])
     url = receipt.json()["statusUrl"]
     old_steps = [plan_step("블록 확인"), plan_step("이동 검토"),
@@ -139,11 +141,13 @@ def test_step_change_preserves_registry_and_preserves_completed_step(queue_api):
     assert json.loads(users(revised_step)[0])["toolEvidence"]["get_blocks"]["data"]["blocks"] == [BLOCK]
     revised = client.get(url).json()
     assert revised["message"] == "요청 내용을 확인하고 있어요."
-    assert [s["title"] for s in revised["plan"]["steps"]] == ["블록 상태 살펴보기", "요청 내용 확인하기 (2/2)"]
+    expected = ["블록 확인", "추가 조회"] if model_titles else ["블록 상태 살펴보기", "요청 내용 확인하기 (2/2)"]
+    assert [s["title"] for s in revised["plan"]["steps"]] == expected
     assert revised["plan"]["planRevision"] == 2 and revised["plan"]["steps"][0] == done_step
     assert revised["plan"]["currentStepId"] == revised["plan"]["steps"][1]["stepId"]
     details = client.get("/internal/ai/plans/" + before["planId"], params=OWNER).json()
-    assert details["goal"] == "요청 내용 확인하기"
+    assert details["goal"] == ("잔액 점검" if model_titles else "요청 내용 확인하기")
+    assert "두 잔액을 함께 확인할게요." not in str(details)
     assert [s["status"] for s in details["revisions"][0]["steps"]] == ["completed", "interrupted", "interrupted"]
     sqs.reply(revised_step, result=chat_result(None, [call("get_waiting_funds")]))
     sqs.reply(sqs.next_llm(), result=chat_result("생활비에 2만 원이 있어요."))

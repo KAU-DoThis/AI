@@ -30,26 +30,21 @@ class Progress:
         self.ctx, self.plans = ctx, plans
         self.plan = None
         self._chat = ctx.job.type == "coach.chat"
-        self._messages = {}
+        self._model_titles = self._chat and plans.settings.chat_plan_use_model_titles
         self._answered_partially = False
 
     def _public_plan(self, title, goal, steps, message):
         if not self._chat:
             return title, goal, steps, message
-        # Even a chat without a ledger can contain private data. Keep model text
-        # and tool metadata out of both current and historical plan projections.
-        public = []
-        retained = {s["stepId"]: s["title"] for s in self.plan.steps} if self.plan else {}
-        for index, step in enumerate(steps):
-            label = f"요청 내용 확인하기 ({index + 1}/{len(steps)})" if len(steps) > 1 else _CHECK[0]
-            label = retained.get(step.get("stepId"), label)
-            self._messages[label] = _CHECK[1]
-            item = {"title": label}
-            if "stepId" in step:
-                item["stepId"] = step["stepId"]
-            public.append(item)
-        heading = public[0]["title"] if len(public) == 1 else "요청 내용 확인하기"
-        return heading, heading, public, _REPLAN if self.plan else "요청을 확인하고 있어요."
+        # Keep descriptions and the planner's free-form message private in both modes.
+        public = [{key: step[key] for key in ("title", "stepId") if key in step} for step in steps]
+        if not self._model_titles:
+            retained = {s["stepId"]: s["title"] for s in self.plan.steps} if self.plan else {}
+            for index, step in enumerate(public):
+                label = f"{_CHECK[0]} ({index + 1}/{len(steps)})" if len(steps) > 1 else _CHECK[0]
+                step["title"] = retained.get(step.get("stepId"), label)
+            title = public[0]["title"] if len(public) == 1 else _CHECK[0]
+        return title, title, public, _REPLAN if self.plan else "요청을 확인하고 있어요."
 
     def activity(self, code):
         message = _ACTIVITIES[code]
@@ -70,7 +65,7 @@ class Progress:
             if state == "running":
                 label, message = _STEPS.get(name, _CHECK)
                 self.ctx.job.message = message
-                if self.plan and self.plan.current_step:
+                if not self._model_titles and self.plan and self.plan.current_step:
                     step = next(s for s in self.plan.steps if s["stepId"] == self.plan.current_step)
                     step["title"] = label
             elif state == "failed":
@@ -164,7 +159,7 @@ class Progress:
                 raise ValueError("Step unavailable")
             plan.current_step = step_id
             if self._chat:
-                self.ctx.job.message = self._messages[step["title"]]
+                self.ctx.job.message = _CHECK[1]
             step.update(status="running", summary=None, startedAt=now(), endedAt=None)
             self._record("step.running", step_id)
         elif plan.current_step is None or plan.current_step != step_id:

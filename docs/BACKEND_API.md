@@ -139,6 +139,7 @@ Spring은 `POST /internal/ai/coach/chat`에 `userId`, `sessionId`, `text`와 이
 |---|---|
 | `message` | 현재 단계·조회·재계획·답변 작성에 맞춰 갱신되는 안내 문구. 완료 시 null이다. 최종 답변은 `result.text`에 있다. |
 | `plan` | 계획 제목과 전체 단계의 최신 공개 상태. `steps` 순서대로 표시하고 `currentStepId`에 해당하는 단계를 강조한다. |
+| `plan.title`, `plan.steps[].title` | 기본값은 모델이 쓴 제목이다. 일반 텍스트로 표시한다. 단계 식별에는 `stepId`를 사용한다. |
 | `plan.steps[].summary` | 단계가 끝났을 때 서버가 기록한 공개 요약. `startedAt`과 `endedAt`은 서버 시각이며, 해당 전이 전에는 null이다. |
 
 처음 모델 응답을 기다릴 때는 `status: "running"`, `message: null`, `plan: null`이다. 예를 들어 “오늘 너무 힘들었어”에 바로 답하면 **완료 조회**의 주요 필드는 다음과 같다.
@@ -154,7 +155,7 @@ Spring은 `POST /internal/ai/coach/chat`에 `userId`, `sessionId`, `text`와 이
   "status": "running",
   "message": "블록 상태를 살펴보고 있어요.",
   "plan": {
-    "planId": "p1", "title": "요청 내용 확인하기", "status": "running",
+    "planId": "p1", "title": "블록 잔액 확인 및 이동 제안", "status": "running",
     "planRevision": 1, "currentStepId": "s1",
     "createdAt": "2026-12-01T01:00:01+00:00", "updatedAt": "2026-12-01T01:00:01+00:00",
     "steps": [
