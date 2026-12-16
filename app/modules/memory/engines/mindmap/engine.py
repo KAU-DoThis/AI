@@ -7,6 +7,7 @@ from threading import Lock
 
 import sqlalchemy as sa
 
+from app.character.profile import PROFILE
 from ...contracts import MemoryHit, identity
 from ...general.embeddings.qwen import QwenEncoder
 from ...general.policies import forbidden_memory, private
@@ -27,7 +28,7 @@ def _recent(value):
         return "사용자 " + value[-1500:]
     if not isinstance(turns, list):
         return ""
-    return "\n".join(("사용자" if t["role"] == "user" else "초불이") + " " + t["content"]
+    return "\n".join(("사용자" if t["role"] == "user" else PROFILE.name) + " " + t["content"]
                      for t in turns[-6:] if t.get("role") in {"user", "assistant"}
                      and isinstance(t.get("content"), str) and not forbidden_memory(t["content"]))
 

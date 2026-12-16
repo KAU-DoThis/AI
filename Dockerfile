@@ -30,6 +30,9 @@ RUN useradd --create-home --uid 10001 --user-group appuser \
     && install -d -m 0700 -o appuser -g appuser /var/lib/fintris
 USER appuser
 
+# Validate the packaged character file with the same permissions as the server.
+RUN python -c "from app.character.profile import PROFILE"
+
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=120s --retries=3 \
     CMD ["python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health',timeout=3).read()"]

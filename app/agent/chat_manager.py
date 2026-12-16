@@ -16,6 +16,7 @@ from app.modules.memory.general.policies import (
 )
 from app.modules.memory.general.service import Outcome, evidence
 from app.modules.memory.service import MemoryService
+from app.modules.memory.speakers import about_coach, personal_preference, recalls_own_choice, user_statement
 from app.agent.chat_prompts import financial_guidance
 from app.agent.chat_session import ChatExecution, UserSession
 from app.agent.mood import coach_voice
@@ -34,7 +35,7 @@ _DELETE_CLAIM = re.compile(r"지웠|지워|잊어|잊었|삭제|deleted|forgotte
 
 
 _ASK_RECALL = re.compile(r"기억(?:나|해|하니|하지|하고)|말했(?:지|었)|했다고\s*했|얘기했|remember", re.I)
-_AFFIRMS = re.compile(r"기억(?:나|하고\s*있|하지)(?!\s*[?？])|했(?:었)?잖아|말했었어|[다라]고\s*했(?:었)?어|말해\s*줬었", re.I)
+_AFFIRMS = re.compile(r"기억(?:나(?!면)|하고\s*있|하지)(?!\s*[?？])|했(?:었)?잖아|말했었어|[다라]고\s*했(?:었)?어|말해\s*줬었", re.I)
 _UNSURE = re.compile(r"모르|몰라|기억.{0,12}(?:안|없|못|않)|들은\s*적.{0,6}없|확인.{0,8}(?:못|없|어렵)")
 _PROFILE_QUESTIONS = {
     "name": r"이름|성명|본명", "preferredName": r"호칭|별명|닉네임|불러|부르",
@@ -47,7 +48,9 @@ def _unsupported_recall(question, reply, history, context, receipts):
         return False
     if not _ASK_RECALL.search(question) and not question.rstrip().endswith(("?", "？")):
         return False
-    evidence = [m["content"] for m in history if m["role"] == "user"
+    if recalls_own_choice(question, reply, history):
+        return False
+    evidence = [user_statement(m["content"]) for m in history if m["role"] == "user"
                 and not _ASK_RECALL.search(m["content"]) and not private(m["content"])
                 and not m["content"].rstrip().endswith(("?", "？"))]
     memory = context.get("memory", {})
@@ -106,12 +109,31 @@ def _guard_reply(execution, outcome, texts, *, history=(), context=None):
         text = f"{text} {notice}".strip()
     elif not text:
         text = "알겠어."
+    return _with_reply(execution, text)
+
+
+def _with_reply(execution, text):
     if text == execution.result.message:
         return execution
     messages = deepcopy(execution.result.messages)
     if messages and messages[-1].get("role") == "assistant":
         messages[-1]["content"] = text
     return replace(execution, result=replace(execution.result, message=text, messages=messages))
+
+
+def _guard_experience(execution, texts):
+    """Keep a complete choice if its optional explanation invents a physical routine."""
+    if execution.tool_executions or len(texts) != 1 or not about_coach(texts[0]):
+        return execution
+    parts = re.split(r"(?<=[.!。！])\s+", execution.result.message)
+    if len(parts) != 2 or not personal_preference(parts[0]):
+        return execution
+    reason = parts[1]
+    if (about_coach(reason) or re.search(r"상상|싶어|다면|텐데|못해|없어|[?？]", reason)
+            or not re.search(r"먹을 때|먹어 봤|먹었|들을 때마다|자주 듣고 있|다녀왔", reason)):
+        return execution
+    return _with_reply(execution, parts[0])
+
 
 class ChatError(ServiceError):
     pass
@@ -295,11 +317,12 @@ class AgentManager:
                     await self._coordinator.suppress_events(user.user_id)
                 execution = _guard_reply(execution, outcome, user_texts(), history=history,
                                          context=recall.last_context)
+            texts = user_texts()
+            execution = _guard_experience(execution, texts)
             exchange = turn.user_messages(result.input_version)
             exchange.append({"role": "assistant", "content": execution.result.message})
             if invalidated() or outcome.deleted or outcome.replay or (self._coordinator and recall.replayed):
                 return execution
-            texts = user_texts()
             if not (self._coordinator or self._memory) or not any(restricted(text) for text in texts):
                 turns.append(exchange)
                 user.context_gaps.discard(request.session_id)

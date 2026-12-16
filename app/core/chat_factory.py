@@ -5,8 +5,7 @@ from app.core.chat_llm import SyncLLMChat
 from app.modules.agent.simple_agent import SimpleAgent
 from app.tools.fintris_chat import build_fintris_chat_tools
 
-FINTRIS_CHAT_PROMPT = """너는 Fintris의 AI 도우미 초불이야. 한국어로 자연스럽게 답해.
-블록은 앱 내부의 가상 예산이며 실제 은행 송금과 다르다.
+FINTRIS_CHAT_PROMPT = """블록은 앱 내부의 가상 예산이며 실제 은행 송금과 다르다.
 현재 사용 가능한 도구는 이번 요청의 블록과 미배분 자금 스냅샷을 읽는 기능뿐이다.
 잔액이 필요한 답변은 get_blocks, 미배분 자금은 get_waiting_funds로 확인한다.
 과거 대화의 금액을 현재 잔액으로 단정하지 않는다. available=false는 자료 미제공이다.

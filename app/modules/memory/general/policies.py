@@ -8,6 +8,7 @@ from datetime import date, timedelta
 from typing import TYPE_CHECKING
 
 from .contracts import Record
+from ..speakers import about_coach, choice_words, personal_preference, ungrounded_favorite, user_statement
 
 if TYPE_CHECKING:
     from .actions import MemoryAction
@@ -127,7 +128,8 @@ class ReplyContext:
         if not assistant or max(len(user), len(assistant)) > 512:
             return None
         # A short invitation or prompt may have no final punctuation.
-        if not re.search(r"[?？]", assistant + user) and assistant.rstrip().endswith((".", "。")):
+        if (not re.search(r"[?？]", assistant + user) and assistant.rstrip().endswith((".", "。"))
+                and not personal_preference(assistant)):
             return None
         return cls(user, assistant)
 
@@ -331,6 +333,26 @@ def _profile(a: MemoryAction, source: Evidence, previous: str, relaxed: bool) ->
 
 _YES = frozenset("응 응응 네 넵 어 맞아 맞아요 맞습니다 그래 그렇지 그럼 그렇습니다 yes correct".split())
 _NO = frozenset("아니 아니야 아니요 아냐 그건 그게 틀렸어 no nope".split())
+_ME_TOO = re.compile(r"(?:나도|저도)(?:요|\s*좋아(?:해)?(?:요)?)?[!！.。~ㅋㅎ\s]*")
+
+
+def _shares_preference(a: MemoryAction, context: ReplyContext | None) -> bool:
+    """'Me too' supplies a subject, never a new value or permission to edit a record."""
+    if (not context or context.ambiguous or a.kind != "fact" or a.action not in {"add", "upsert"}
+            or a.targetId or a.status not in {None, "ACTIVE", "CONFIRMED"}
+            or not re.search(r"좋아|선호", a.content)):
+        return False
+    reply = context.assistant
+    if re.search(r"[?？]|추천|어때|싫|별로|안\s*좋|않|아니|가정|다면", reply):
+        return False
+    # Do not borrow details from a second sentence, an alternative or the user's question.
+    first, *rest = re.split(r"[.!。！\n]+", reply)
+    if (not personal_preference(first) or any(_PREFERENCE.search(s) for s in rest)
+            or other_subject(first) or re.search(r"[,，/]|(?:하고|이나|랑|와|과)\s|둘\s*다", first)
+            or not re.search(r"좋아|좋더|최애|취향|선호", first)):
+        return False
+    terms = choice_words(a.content)
+    return bool(terms and terms <= choice_words(first) and not _unverified_detail(first, a.content))
 
 
 def _confirms(a: MemoryAction, context: ReplyContext | None) -> bool:
@@ -343,6 +365,8 @@ def _confirms(a: MemoryAction, context: ReplyContext | None) -> bool:
         return False
     # An assertion preceding the question is not part of what was confirmed.
     question = re.split(r"[.!。！\n]", question)[-1]
+    if personal_preference(question):
+        return False
     if _PREFERENCE.search(a.content) and not _PREFERENCE_CUE.search(question):
         return False
     terms = anchors(a.content) - {"사용", "제일", "본인"}
@@ -359,6 +383,9 @@ def _preference_supported(a: MemoryAction, text: str, context: ReplyContext | No
     # For an elliptical answer, the Planner interprets the relation. Require a
     # link to the exchange and a distinct object grounded in the selected answer.
     if not context or context.ambiguous or not related(text, a.content):
+        return False
+    # A personal answer is not an invitation to assign that preference to the user.
+    if personal_preference(context.assistant) and not re.search(r"[?？]", context.assistant):
         return False
     prompt = context.user + " " + context.assistant
     if _TEMPORARY.search(prompt) or re.search(r"추천|어때|recommend", prompt, re.I):
@@ -392,6 +419,10 @@ def grounded(a: MemoryAction, source: Evidence, target: Record | None, previous:
         return False
     if private(source.text) or _UNCERTAIN.search(text) or _RECALL.search(text.strip()):
         return False
+    if not nickname and a.key not in {"profile.language", "profile.conversation_style"}:
+        text = user_statement(text)
+        if not text or any(about_coach(v) for v in (a.content, a.topic, a.title) if v):
+            return False
     if text.rstrip().endswith(("?", "？")) and not (nickname or _SAVE_REQUEST.search(text)):
         return False
     if any(day and not mentions_date(text, day) for day in (a.validFrom, a.validTo, a.scheduledAt)):
@@ -410,8 +441,14 @@ def grounded(a: MemoryAction, source: Evidence, target: Record | None, previous:
     words = set(re.findall(r"[^\W_]+", normalized(text)))
     if not words or words <= _NO:
         return False
+    if a.topic and ungrounded_favorite(a.topic, text + " " + (a.content or "")):
+        return False
+    if _ME_TOO.fullmatch(text):
+        return not source.question_id and _shares_preference(a, context)
     if words <= _YES:
         return _confirms(a, context)
+    if a.content and _PREFERENCE_CUE.search(a.content) and ungrounded_favorite(a.content, text):
+        return False
     if context and context.ambiguous and len(words) == 1:
         return False
     if a.kind == "profile":

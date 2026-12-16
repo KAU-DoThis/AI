@@ -2,11 +2,13 @@
 import json
 import re
 
+from app.character.profile import PROFILE
 from app.core.errors import ServiceError
 from app.modules.classifier.rules import is_open_market, pg_only
 from app.schemas.messages import GeneratedMessage, GeneratedQuestion, MessageGenerationRequest
 
-_PROMPT = """너는 Fintris의 초불이야. 한국어 반말로 선택지에 맞는 짧고 다정한 질문 하나를 작성해.
+_PROMPT = PROFILE.voice() + """
+선택지에 맞는 짧고 다정한 질문 하나를 작성해.
 누구인지, 얼마인지, 언제 어디서 결제했는지 언급하지 마. 거래 설명은 서버가 앞에 붙여.
 금액, 상호, 상대방, 날짜, 상대 시점, 추측, 코드, 선택지 나열, 평가, 비난은 쓰지 마.
 말투만 분위기에 맞춰. 어떤 것인지 열린 질문으로 묻고 물음표로 끝내. JSON question 한 필드만 반환해."""
@@ -87,6 +89,6 @@ class MessageGenerationService:
         try:
             question = GeneratedQuestion.model_validate(result["structured_output"]).question.strip()
             _validate_question(kind, question)
-            return GeneratedMessage(title="초불이의 질문", text=f"{_prefix(body.data)} {question}")
+            return GeneratedMessage(title=f"{PROFILE.name}의 질문", text=f"{_prefix(body.data)} {question}")
         except (KeyError, TypeError, ValueError):
             raise ServiceError("INVALID_MODEL_RESULT") from None

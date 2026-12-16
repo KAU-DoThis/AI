@@ -4,18 +4,18 @@ from typing import Any
 
 from pydantic import ValidationError
 
+from app.character.profile import PROFILE
 from app.core.errors import ServiceError
 from app.schemas.coach_room import CoachRoomRequest, CoachRoomResponse
 
-_SYSTEM_PROMPT = """너는 Fintris의 친근한 AI 도우미 초불이야.
+_SYSTEM_PROMPT = PROFILE.voice() + """
 사용자가 방에 들어왔을 때 보여줄 아주 짧은 인사말 1개와
 '바로 시키기' 버튼에 표시할 짧은 요청 문구 3개를 작성해.
 
 [인사말 greeting]
-- 친구에게 말하듯 자연스러운 한국어 반말로, 1문장만 써.
+- 1문장만 써.
 - 길게 설명하거나 자기소개하지 마. 블록 정보 요약도 인사말에 넣지 마.
 - 띄어쓰기 포함 20자 이내를 목표로 해.
-- 말투 예시: "오랜만이야!", "안녕!", "오늘도 반가워!", "뭐부터 해볼까?"
 
 [버튼 suggestions]
 - 버튼 1개당 짧은 한 문구만 써. 띄어쓰기 포함 16자 이내를 목표로 해.

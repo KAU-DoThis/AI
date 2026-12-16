@@ -3,6 +3,7 @@ import asyncio
 
 from ...general.policies import anchors, forbidden_memory, private
 from ...service import MemoryService
+from ...speakers import about_coach, personal_preference, ungrounded_favorite, user_statement
 from .engine import MindMapEngine
 from .repository import MindMapRepository, owner
 from .schema_v1 import batches
@@ -30,11 +31,17 @@ class MindMapService(MemoryService):
 
     def _persist(self, snapshot, events):
         # Do not convert agent suggestions, questions, current balances or instructions to events.
-        sources = [m["content"] for m in snapshot.messages if m["role"] == "user"
+        sources = [user_statement(m["content"]) for m in snapshot.messages if m["role"] == "user"
                    and not m["content"].rstrip().endswith(("?", "？"))
                    and not private(m["content"]) and not forbidden_memory(m["content"])]
         terms = set().union(*(anchors(t) for t in sources))
-        kept = [s for s in events if not private(s) and not forbidden_memory(s) and terms & anchors(s)]
+        # Shared words like '노래' are not evidence for an assistant-only choice.
+        coach_only = set().union(*(anchors(m["content"]) for m in snapshot.messages
+                                   if m["role"] == "assistant" and personal_preference(m["content"]))) - terms
+        source = " ".join(sources)
+        kept = [s for s in events if not private(s) and not forbidden_memory(s)
+                and not about_coach(s) and not ungrounded_favorite(s, source)
+                and terms & anchors(s) and not coach_only & anchors(s)]
         super()._persist(snapshot, kept)
 
     async def remember(self, snapshot, *, begin_write=None):
