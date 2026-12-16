@@ -11,7 +11,9 @@ from uuid import uuid4
 from app.core.errors import ServiceError
 from app.modules.memory.contracts import ConversationSnapshot
 from app.modules.memory.coordinator import MemoryCoordinator
-from app.modules.memory.general.policies import anchors, forbidden_memory, forget, private, restricted
+from app.modules.memory.general.policies import (
+    anchors, forbidden_memory, forget, other_subject, private, restricted, save_requested,
+)
 from app.modules.memory.general.service import Outcome, evidence
 from app.modules.memory.service import MemoryService
 from app.agent.chat_prompts import financial_guidance
@@ -25,15 +27,14 @@ from app.tools.web import reply_sources, web_sources
 log = logging.getLogger(__name__)
 
 _CLAIM = re.compile(
-    r"(?:기억|저장|기록|메모)\s*(?:해\s*)?(?:했|할게|할께|해둘|해뒀|해놨|완료|두었|둘게|둘께|뒀|놨|됐|줄게|놓을게|두겠)"
-    r"|(?:삭제|잊어|지워)\s*(?:했|해\s*뒀|할게|줄게|뒀|완료|됐)|지웠|잊었어"
+    r"(?:기억|저장|기록|메모)\s*(?:해\s*)?(?:했|할게|할께|하고\s*있을게|해둘|해뒀|해놨|완료|두었|둘게|둘께|뒀|놨|됐|줄게|놓을게|두겠)"
+    r"|(?:삭제|잊어|지워)\s*(?:했|해\s*뒀|할게|줄게|줬|뒀|완료|됐)|지웠|잊었어"
     r"|\b(?:saved|stored|forgotten|deleted|will remember)\b", re.I)
 _DELETE_CLAIM = re.compile(r"지웠|지워|잊어|잊었|삭제|deleted|forgotten", re.I)
-_REQUEST = re.compile(r"(?:기억|저장|기록)해\s*(?:줘|두|놔|줄래|주세요)|remember this", re.I)
 
 
 _ASK_RECALL = re.compile(r"기억(?:나|해|하니|하지|하고)|말했(?:지|었)|했다고\s*했|얘기했|remember", re.I)
-_AFFIRMS = re.compile(r"^(?:응|맞아|그래|물론|그럼|당연|네[,! ])|기억(?:나|하고\s*있|하지)|했(?:었)?잖아|말했었어", re.I)
+_AFFIRMS = re.compile(r"기억(?:나|하고\s*있|하지)(?!\s*[?？])|했(?:었)?잖아|말했었어|[다라]고\s*했(?:었)?어|말해\s*줬었", re.I)
 _UNSURE = re.compile(r"모르|몰라|기억.{0,12}(?:안|없|못|않)|들은\s*적.{0,6}없|확인.{0,8}(?:못|없|어렵)")
 _PROFILE_QUESTIONS = {
     "name": r"이름|성명|본명", "preferredName": r"호칭|별명|닉네임|불러|부르",
@@ -42,12 +43,9 @@ _PROFILE_QUESTIONS = {
 
 
 def _unsupported_recall(question, reply, history, context, receipts):
-    if not _ASK_RECALL.search(question) or not _AFFIRMS.search(reply) or _UNSURE.search(reply):
+    if not _AFFIRMS.search(reply) or _UNSURE.search(reply):
         return False
-    if _REQUEST.search(question) or forget(question):
-        return False
-    # The current question is not a source. Only check explicit autobiographical premises.
-    if not re.search(r"던\s*(?:거|것)|(?:했|았|었)(?:어|지|나|다|는)|다고|라고|적이|used to", question, re.I):
+    if not _ASK_RECALL.search(question) and not question.rstrip().endswith(("?", "？")):
         return False
     evidence = [m["content"] for m in history if m["role"] == "user"
                 and not _ASK_RECALL.search(m["content"]) and not private(m["content"])
@@ -62,10 +60,15 @@ def _unsupported_recall(question, reply, history, context, receipts):
     for r in receipts:
         if r.name == "search_memory" and r.output["ok"]:
             rows.extend(r.output["data"]["results"])
-    evidence.extend(str(row.get(field) or "") for row in rows for field in ("content", "title", "topic"))
-    terms = anchors(question) - {"기억", "내가", "혹시", "예전", "전에", "그때", "했던", "말했", "얘기",
-                                 "배웠", "배운", "하던", "했다", "적이"}
-    return not any(terms & anchors(item) for item in evidence)
+    evidence.extend(str(row.get(field) or "") for row in rows for field in ("content", "title"))
+    terms = anchors(question + " " + reply) - {
+        "기억", "내가", "혹시", "예전", "전에", "그때", "했던", "말했", "얘기", "배웠", "배운", "하던", "했다", "적이",
+    }
+    for item in evidence:
+        subject = other_subject(item)
+        if terms & anchors(item) and (not subject or subject in question + reply):
+            return False
+    return True
 
 
 def _guard_reply(execution, outcome, texts, *, history=(), context=None):
@@ -74,33 +77,35 @@ def _guard_reply(execution, outcome, texts, *, history=(), context=None):
            r.name in {"propose_block_transfer", "propose_saving_goal"} for r in execution.tool_executions):
         return execution
     deleting = any(forget(t) for t in texts)
-    requested = deleting or any(_REQUEST.search(t) for t in texts)
-    accepted = outcome.accepted and (not deleting or outcome.deleted)
+    requested = deleting or any(save_requested(t) for t in texts)
+    accepted = requested and outcome.accepted and deleting == outcome.deleted
     original = execution.result.message
     if context is not None and not requested and _unsupported_recall(
             texts[-1], original, history, context, execution.tool_executions):
-        original = "그 이야기는 지금 기억나지 않아. 전에 어떤 일이었는지 알려줄래?"
-    if original == execution.result.message and accepted and (outcome.deleted or not _DELETE_CLAIM.search(original)):
+        original = "그건 지금 기억나지 않아."
+    if original == execution.result.message and not _CLAIM.search(original) and (accepted or not requested):
         return execution
     kept = []
     for part in re.split(r"(?<=[.!?。！？\n])\s*", original):
         claim = _CLAIM.search(part)
-        if not claim or (accepted and not _DELETE_CLAIM.search(part)) or re.search(
+        if requested and not accepted and re.search(r"부를게|수정했어", part):
+            continue
+        if not claim or (accepted and deleting == bool(_DELETE_CLAIM.search(part))) or re.search(
             r"(?:못|안)\s*(?:기억|저장|삭제)|(?:저장|기록|기억)하지\s*(?:못|않)|했는지", part
         ):
             kept.append(part)
             continue
         # A final promise may share a sentence with a useful answer.
-        prefix = re.split(r"[,，]\s*|(?<=야)\s+|(?<!까지)(?<=지)\s+|(?<=어)\s+", part[:claim.start()])
-        if len(prefix) > 1 and prefix[0].strip() not in {"응", "네", "알겠어", "좋아"}:
-            kept.append(" ".join(prefix[:-1]).strip())
+        prefix = re.split(r"[,，]\s*", part[:claim.start()])
+        if len(prefix) > 1 and prefix[-2].endswith(("어", "아", "네", "다", "야", "지", "나", "요")):
+            kept.append(", ".join(prefix[:-1]).strip())
     text = " ".join(p.strip() for p in kept if p.strip())
-    if not text or (requested and not accepted):
+    if requested and not accepted:
         notice = ("어떤 기억을 지울지 확인하지 못했어. 대상을 조금 더 구체적으로 알려 줘."
                   if deleting else "이번 대화의 장기 기억 저장을 확인하지 못했어.")
         text = f"{text} {notice}".strip()
-    elif original == execution.result.message and not _CLAIM.search(original):
-        return execution
+    elif not text:
+        text = "알겠어."
     if text == execution.result.message:
         return execution
     messages = deepcopy(execution.result.messages)
@@ -196,6 +201,7 @@ class AgentManager:
         if not user:
             return
         user.memory_generation += 1
+        user.context_gaps.update(user.rooms)
         user.mark_active()  # Invalidate any idle extraction that hasn't acquired its write lock.
         for room, turns in list(user.unarchived.items()):
             turns[:] = [(key, dialogue) for key, dialogue in turns
@@ -242,6 +248,9 @@ class AgentManager:
             if self._coordinator:
                 recall = self._coordinator.recall_for(user.user_id, request.session_id, history,
                                                       lambda: [item.operation for item in inputs()])
+                if request.session_id in user.context_gaps:
+                    recall.reply_to = None
+                user.context_gaps.add(request.session_id)
             elif self._memory is not None:
                 recall = self._memory.recall_for(user.user_id, request.session_id, history)
             mood = request.mood.type if request.mood else "neutral"
@@ -258,7 +267,7 @@ class AgentManager:
             with web_sources(user_texts):
                 turn = AgentInput(
                     request.text, history, progress, context=model_context, inbox=inbox,
-                    recall=recall, system_context=f"{voice}\n{guidance}",
+                    recall=recall, system_context=f"{guidance}\n{voice}",
                 )
                 result = await user.engine.run(turn, executor)
             if not isinstance(result, AgentResult) or not result.message.strip():
@@ -293,6 +302,7 @@ class AgentManager:
             texts = user_texts()
             if not (self._coordinator or self._memory) or not any(restricted(text) for text in texts):
                 turns.append(exchange)
+                user.context_gaps.discard(request.session_id)
             independent = getattr(self._memory, "is_mindmap", False) is True
             if (self._memory is not None and not any(private(text) or forbidden_memory(text) for text in texts)
                     and (independent or not (self._coordinator and (recall.failed or result.memory_rejected or
@@ -417,6 +427,7 @@ class AgentManager:
             engine, user.engine = user.engine, None
             if user.inbox:
                 user.rooms.clear()
+                user.context_gaps.clear()
                 user.previous_web_sources.clear()
             else:
                 user.retiring = True

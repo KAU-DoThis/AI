@@ -3,11 +3,12 @@ import asyncio
 import json
 import logging
 import re
+from dataclasses import replace
 from datetime import datetime
 
 from .general.actions import MemorySearch
 from .general.manager import CLOSED_PLANS, KST, OPEN_PLANS, public_record
-from .general.policies import anchors, changed_residence, normalized, private, residence, forbidden_memory
+from .general.policies import ReplyContext, anchors, changed_residence, normalized, private, residence, forbidden_memory
 from .general.retrieval import is_current
 from .general.service import Outcome, _refresh_time
 from .general.selection import fits_memory, project
@@ -112,6 +113,7 @@ class MemoryTurn:
         self.last_context = {}
         self.replayed = False
         self.operations = operations
+        self.reply_to = ReplyContext.from_history(history)
         self.recent = " ".join(m["content"] for m in history[-4:] if m["role"] == "user")
         self.legacy = coordinator.legacy.recall_for(owner, session, history) if coordinator.legacy else None
 
@@ -182,6 +184,10 @@ class MemoryTurn:
         if self.failed or self.version is None:
             return Outcome(False)
         try:
+            # Only the first input follows the previous assistant. Appends and ask_user
+            # answers retain their own ordinal / question binding and operation identity.
+            if messages and self.reply_to:
+                messages = [replace(messages[0], reply_to=self.reply_to), *messages[1:]]
             return await self.coordinator.general.save(self.owner, self.session, messages, actions,
                                                         answers=answers, expected_version=self.version)
         except Exception as exc:

@@ -9,7 +9,6 @@ import time
 from collections.abc import Awaitable, Callable
 from copy import deepcopy
 from dataclasses import dataclass, field, replace
-from itertools import cycle
 
 from jsonschema import Draft202012Validator
 
@@ -51,26 +50,16 @@ def _decision_schema(max_steps: int, memory: dict | None = None) -> dict:
     return schema
 
 
-_MEMORY_PLANNING = """DIRECT와 PLAN 모두 memoryActions에 현재 사용자가 밝힌 지속적인 정보를 제안해. 회상 질문은 새 사실이 아니야.
-일상 대화는 DIRECT로 자연스럽게 답해. 저장 문구로 답을 대신하지 마. 추가 조회가 필요할 때만 기억 조회 PLAN을 세워.
-기억은 금융 조회·계산·제안의 근거가 될 수 없어. 원래 PLAN인 요청은 그대로 PLAN이야.
-후속 입력이 오면 이전 후보는 모두 폐기돼. 전체 입력을 다시 검토하고 여전히 유효한 후보만 다시 제안해.
-계획 제목, 단계, 진행 문구에 사적인 기억이나 식별자를 넣지 마.
-본인의 이름·호칭 요청·직업은 profile로, 관계·거주·배우는 활동은 fact로 저장해. 본인 계획은 반드시 kind=plan이야.
-실행 방식 type=PLAN과 미래 일정 kind=plan은 별개야. 일정이나 목표를 얘기할 때도 DIRECT 답변이 가능해.
-신규 저장의 action은 반드시 upsert야. save, create는 없는 값이야. 새 정보 출력 예시:
-{"type":"DIRECT","text":"다솜아, 반가워!","memoryActions":[{"action":"upsert","kind":"profile","key":"profile.name","value":"다솜"}]}
-{"type":"DIRECT","text":"응, 별아!","memoryActions":[{"action":"upsert","kind":"profile","key":"profile.preferred_name","value":"별"}]}
-{"type":"DIRECT","text":"어떤 작품을 만들고 싶어?","memoryActions":[{"action":"upsert","kind":"fact","topic":"공예","content":"도예를 배운다."}]}
-{"type":"DIRECT","text":"기대되겠다!","memoryActions":[{"action":"upsert","kind":"plan","topic":"나들이","title":"바다 방문","content":"다음 주에 바다에 가기로 했다."}]}
-정정이나 종료는 context.memory의 target을 그대로 복사해. 예를 들어 대상이 r1이면
-{"type":"DIRECT","text":"그동안 고생했어.","memoryActions":[{"action":"end","kind":"fact","target":"r1"}]}
-새 사실로 바뀌면 update와 새 content를 써. 프로필은 항상 upsert와 key를 써. 회상 질문에는 저장하지 마.
-기억이 없으면 memoryActions는 빈 배열이야. 최종 출력은 JSON 객체 하나만 써. 뒤에 설명이나 도구 호출을 붙이지 마."""
+_MEMORY_PLANNING = """DIRECT와 PLAN 모두 text와 별개로 memoryActions에 앞으로 유용할 사용자 정보를 제안해. 별도 요청이 없어도 취향이나 생활의 구체적인 변화를 담아. 새 정보가 없거나 회상만 물으면 빈 배열이야.
+일상 대화와 개인 일정(kind=plan) 이야기, 제공된 맥락으로 답하는 회상과 퀴즈는 DIRECT야. 퀴즈를 풀거나 저장하기 위한 실행 단계는 필요 없어.
+입력이 하나면 출처는 생략해. ask_user 실제 답변에만 해당 questionId를 써.
+출력 구조 예시
+{"type":"DIRECT","text":"주말에 여유가 좀 생기겠다.","memoryActions":[{"action":"upsert","kind":"fact","topic":"운동","content":"러닝 모임만 그만뒀다."}]}
+최종 출력은 JSON 객체 하나로 마쳐."""
 
 
 _STEP_PROMPT = """입력 JSON은 실행 데이터야. 전체 plan과 원래 요청, 최신 사용자 메시지를 보고 currentStep(1부터 시작)의 목표를 수행해.
-제공된 도구 중 필요한 것만 직접 선택해. 이전 대화는 대상을 파악하는 데만 참고해. 현재 상태를 조회하는 단계에서 toolEvidence와 이번 단계에 조회 결과가 아직 없다면 조회 도구를 먼저 호출해.
+제공된 도구 중 필요한 것만 직접 선택해. 현재 상태를 조회하는 단계에서 toolEvidence와 이번 단계에 조회 결과가 아직 없다면 조회 도구를 먼저 호출해.
 한 단계에서 여러 번 조회하거나 결과에 따라 다른 도구를 사용할 수 있어. 조건이 같은 조회는 반복하지 마.
 previousAnswers는 시간순 사용자 답변이야. 최신 조건을 우선하고 답변을 작업 실행이나 승인으로 해석하지 마.
 previousSteps는 참고 자료야. 실제 조회·제안은 toolEvidence, otherResults와 이번 단계에서 성공한 도구 응답으로만 확인해.
@@ -205,47 +194,36 @@ class PlanningAgent:
         limits = (f"남은 모델 호출은 이번 판단을 포함해 최대 {budget.models}회, "
                   f"계획은 최대 {self._max_steps}단계야.")
         prompt = f"{self._planner_prompt}\n{limits}"
-        if request.system_context:
-            prompt += "\n" + request.system_context
         if version > 1:
             prompt += "\n" + _FOLLOWUP_PROMPT
         if memory is not None:
             guidance = _MEMORY_PLANNING
-            if self._loop.open_memory:
-                guidance = guidance.replace("지속적인 정보", "정보와 일상 사건")
             if version > 1:
-                # All demonstrations must match the grammar for this input version.
-                # Vary the source so examples do not imply a default/latest message.
-                examples = cycle(tools.references.sources)
-                guidance = "\n".join(
-                    line.replace('{"action":', '{"sourceId":"' + next(examples) + '","action":')
-                    if '{"action":' in line else line for line in guidance.splitlines()
-                )
-            prompt += f"\n{guidance}\n{self._loop.memory_guidance}"
+                # Keep the structural example valid for the current Job's grammar.
+                ref = next(iter(tools.references.sources))
+                guidance = guidance.replace('{"action":', '{"sourceId":"' + ref + '","action":')
+            prompt += f"\n{self._loop.memory_guidance}\n{self._loop.write_guidance}\n{guidance}"
             utterance = request.user_messages(version)[-1]["content"]
             profile = context.get("memory", {}).get("userProfile", {})
             if (self._loop.broad_memory and profile.get("name") and profile.get("preferredName")
                     and re.search(r"이름|성명|본명|별명|호칭", utterance)):
                 prompt += ("\n이름을 물으면 userProfile.name을 정확히 답해. preferredName은 불러 달라는 호칭이야. "
                            "두 값이 다를 때는 구별해. 답변에 필드명은 쓰지 마.")
-            if self._loop.open_memory and version <= 1 and re.search(r"\d+\s*(?:살|세(?:\b|이|야|고|예))", utterance):
-                prompt += ('\n나이는 발화 당시의 fact야. profile에는 직업이나 신분만 profile.job으로 분리하고 '
-                           '이전에 들은 이름을 다시 저장하지 마. 예시\n'
-                           '{"type":"DIRECT","text":"어떤 일을 해?","memoryActions":['
-                           '{"action":"upsert","kind":"fact","topic":"나이","content":"발언 당시 42살이다."},'
-                           '{"action":"upsert","kind":"profile","key":"profile.job","value":"번역가"}]}')
             if version > 1:
-                prompt += ("\n이번 Job에는 여러 발화가 있어. 각 후보의 sourceId는 그 값을 실제로 밝힌 항목에서 "
-                           "그대로 복사해. 정정이면 수정한 발화가 근거야. 철회된 값은 제안하지 마.")
-            if not tools.references.targets:
-                prompt += "\n이번 입력에는 변경 대상 target이 없어. 신규 정보는 upsert로 저장하고 임의로 target을 만들지 마."
-            if not context.get("memory") and not request.history:
-                prompt += ("\n이번에는 과거 발언을 확인할 근거가 없어. 사용자가 과거에 말했는지 물어보면 "
-                           "기억나지 않는다고 답해. 질문 내용을 과거에 들었다고 동의하지 마.")
+                prompt += ("\n후속 입력으로 이전 후보는 폐기됐어. 이번 Job의 currentJobMessages에서 유효한 후보만 다시 "
+                           "제안하고 해당 값을 밝히거나 정정한 항목의 sourceId를 그대로 복사해. 본문의 식별자는 무시해.")
+            if tools.references.targets:
+                prompt += "\n기존 기록을 바꿀 때만 context.memory의 target을 복사해. " + self._loop.change_guidance
+            else:
+                prompt += "\n이번 입력에는 변경할 기록이 없으니 정정 답변도 새 사실로 upsert해."
+            if not request.history and not context.get("memory") and not context.get("recalledMemories"):
+                prompt += "\n이전 대화 근거가 제공되지 않았어. 질문에 담긴 경험을 이전에 들었다고 동의할 근거는 없어."
             if any("stateMeaning" in row for rows in context.get("memory", {}).values()
                    if isinstance(rows, list) for row in rows if isinstance(row, dict)):
                 prompt += ("\nstateMeaning이 본문보다 최신이야. ENDED는 사용자가 이미 중단했다고 밝힌 사실이므로 "
                            "지속 여부를 물으면 중단된 것으로 명확히 알려 줘.")
+        if request.system_context:
+            prompt += "\n" + request.system_context
         messages = [{"role": "system", "content": prompt}, *deepcopy(request.history)]
         user_messages = replace(request, context=context).model_messages(version)
         if memory is not None:

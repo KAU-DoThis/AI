@@ -29,6 +29,8 @@ class UserSession:
     inbox: deque[Any] = field(default_factory=deque)
     event_ids: set[str] = field(default_factory=set)
     rooms: dict[str, list[list[dict[str, Any]]]] = field(default_factory=dict)
+    # An omitted/cancelled exchange must not make an older question adjacent again.
+    context_gaps: set[str] = field(default_factory=set)
     # One turn, scoped to the room and kept out of dialogue and memory archives.
     previous_web_sources: dict[str, list[dict]] = field(default_factory=dict)
     # Completed dialogue since the last idle archive, independent of the model history window.

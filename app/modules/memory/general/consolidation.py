@@ -3,6 +3,7 @@ import asyncio
 import json
 import logging
 import re
+from dataclasses import replace
 
 from .actions import MemoryAction, MemorySearch
 from .policies import grounded, normalized, private
@@ -28,7 +29,8 @@ class Consolidator:
                 or a.validFrom or a.validTo or a.sourceMessageSeq not in (None, len(messages))):
             return actions
         source = messages[-1]
-        if not grounded(a, source, None):
+        # The comparison prompt sees only a standalone statement, never a previous exchange.
+        if not grounded(a, replace(source, reply_to=None), None):
             return actions
         search = MemorySearch(kind="fact", query=a.content[:512], limit=3)
         candidates = await service.run(service.retriever.search, state, search)

@@ -28,11 +28,14 @@ _NEGATIVE = re.compile(r"지\s*마|말아|하지\s*않|없애지|don't|do not|ne
 _HYPOTHESIS = re.compile(r"만약|가정하|가정해|가상(?:의|으로)|역할극|상상해|예를\s*들|아마도|hypothetical|pretend|role.?play", re.I)
 _TEMPORARY = re.compile(r"오늘(?:만)?|이번\s*(?:주|달|한\s*번)만|잠깐|일시적|just today|only this", re.I)
 _PREFERENCE = re.compile(r"좋아[하한해함]|싫어[하한해함]|선호|취미|즐겨|항상|매일|늘\s|일상적|prefer|likes?|always", re.I)
+_PREFERENCE_CUE = re.compile(r"좋|싫|선호|취미|즐|항상|매일|자주|평소|prefer|like|always", re.I)
 _OLD = re.compile(r"예전|옛날|과거|한때|이전에는|used to|in the past", re.I)
 _NAMES = re.compile(r"(?:내|제|나의|저의)\s*(?:진짜\s*)?이름|(?:^|\s)(?:나는|저는|난|전)\s*|^이름[은이:]|my name|i am|i'm", re.I)
 _NICK = re.compile(r"불러|불리|호칭|닉네임|별명|부르|call me|nickname", re.I)
 _JOB = re.compile(r"직업|일하|근무|재직|하고\s*있|(?:나는|저는|난|전)\s*.+(?:야|예요|입니다|이야|이에요)|work as|my job|i am|i'm", re.I)
-_OTHER = re.compile(r"(?:친구|동생|형|누나|언니|오빠|남편|아내|아빠|엄마|동료|아이|강아지|고양이|반려\w*|friend|wife|brother|sister)(?:의|'s)?\s*(?:이름|직업|은|는|name|job)", re.I)
+_OTHER = re.compile(
+    r"(친구|동생|형|누나|언니|오빠|남편|아내|아빠|엄마|동료|아이|강아지|고양이|반려\w*|friend|wife|brother|sister)"
+    r"(?:의|'s)?\s*(?:이름|직업|은|는|[이가]\s|name|job)", re.I)
 _COMMON = frozenset("사용자 사용자는 사용자에게 저는 나는 내가 나의 저의 이제 오늘 지금 요즘 최근 성공 드디어 기억 기억해 줘 해줘 하고 있어 있다 했어 했어요 한다 하는 위한 관련 대한 하지만 the and user i my has".split())
 _COMMON |= {"좋아", "싫어", "선호", "싶어", "해요", "해줘", "가장", "아주", "정말", "매우", "너무", "그만",
             "해결", "종료", "완료", "취소", "like", "love", "likes", "loves", "enjoy", "prefer", "completed"}
@@ -95,7 +98,7 @@ def postponement(text: str) -> bool:
 
 def _narrow_change(text: str, target: Record) -> bool:
     # Find the object immediately before the change, including particle-less speech.
-    obj = re.search(r"([가-힣A-Za-z0-9]{2,}?)(?:을|를|은|는)?\s*(?:(?:이제|최근에|완전히)\s+)?"
+    obj = re.search(r"([가-힣A-Za-z0-9]{2,}?)(?:을|를|은|는|만)?\s*(?:(?:이제|최근에|완전히)\s+)?"
                     r"(?:그만|관뒀|중단|끊었|종료)", text)
     if not obj:
         return False
@@ -104,11 +107,43 @@ def _narrow_change(text: str, target: Record) -> bool:
 
 
 @dataclass(frozen=True)
+class ReplyContext:
+    """A completed adjacent exchange. It cannot be selected as a source."""
+    user: str
+    assistant: str
+
+    @property
+    def ambiguous(self) -> bool:
+        return (len(re.findall(r"[?？]+", self.assistant)) > 1
+                or bool(re.search(r"아니면|또는|혹은|\bor\b", self.assistant, re.I)))
+
+    @classmethod
+    def from_history(cls, history):
+        if not history or history[-1]["role"] != "assistant" or history[-1].get("tool_calls"):
+            return None
+        user = history[-2]["content"] if len(history) >= 2 and history[-2]["role"] == "user" else ""
+        assistant = history[-1]["content"]
+        # Never truncate away a qualification or look further back for a convenient question.
+        if not assistant or max(len(user), len(assistant)) > 512:
+            return None
+        # A short invitation or prompt may have no final punctuation.
+        if not re.search(r"[?？]", assistant + user) and assistant.rstrip().endswith((".", "。")):
+            return None
+        return cls(user, assistant)
+
+
+@dataclass(frozen=True)
 class Evidence:
     text: str
     operation: str  # Host-derived, opaque request fingerprint.
     question_id: str | None = None
     question: str = ""
+    reply_to: ReplyContext | None = None
+
+    def context(self) -> ReplyContext | None:
+        if self.question_id:
+            return ReplyContext("", self.question) if self.question else None
+        return self.reply_to
 
 
 def normalized(text: str) -> str:
@@ -129,8 +164,29 @@ def restricted(text: str) -> bool:
     return unsafe(text) or bool(_REFUSE.search(normalized(text))) or forget(text)
 
 
+def save_requested(text: str) -> bool:
+    return (not _REFUSE.search(normalized(text)) and bool(
+        _SAVE_REQUEST.search(text) or _NICK_REQUEST.search(text)
+        or re.search(r"(?:기억|전에 말한 내용).{0,16}수정해\s*줘", text)))
+
+
+def other_subject(text: str) -> str | None:
+    match = _OTHER.search(text)
+    return match[1] if match else None
+
+
 def private(text: str) -> bool:
     return restricted(text) or bool(_HYPOTHESIS.search(text))
+
+
+def residence_change(source: Evidence) -> bool:
+    """A move or correction can elide the place or predicate, never the replacement value."""
+    if changed_residence(source.text):
+        return True
+    context = source.context()
+    if not context or context.ambiguous or not residence(context.assistant):
+        return False
+    return bool(_CORRECTION.search(source.text) or changed_residence(context.user))
 
 
 def independent_additions(text: str, actions: list[MemoryAction]) -> bool:
@@ -202,7 +258,7 @@ def event_day(text: str, content: str, today: date) -> date | None:
     return None
 
 
-def _unverified_detail(text: str, value: str) -> bool:
+def _unverified_detail(text: str, value: str, *, relation: str = "") -> bool:
     """Similarity is not proof of a new identity, specific place, number or change of polarity."""
     source = normalized(text).replace(",", "")
     summary = normalized(value).replace(",", "")
@@ -214,6 +270,9 @@ def _unverified_detail(text: str, value: str) -> bool:
     places = re.findall(r"(?:^|\s)([가-힣A-Za-z]{2,20}?)(?:에서|(?:으)?로|에)\s*(?:이사|거주|살고|방문|다녀|지내)", summary)
     if any(term not in source for term in names + places):
         return True
+    # A question may supply polarity, not a value, identity, date or number.
+    if relation and not _PREFERENCE_CUE.search(source):
+        source = normalized(relation) + " " + source
     if re.search(r"싫어|안\s*좋아|좋아하지\s*않", summary) and not re.search(r"싫|불호|안\s*좋|좋아하지\s*않", source):
         return True
     if re.search(r"좋아[한하해함]", summary) and re.search(r"싫|안\s*좋|좋아하지\s*않", source):
@@ -236,7 +295,8 @@ def _profile(a: MemoryAction, source: Evidence, previous: str, relaxed: bool) ->
             not (relaxed and re.search("오늘부터|이제부터", text))):
         return False
     value = normalized(a.value)
-    context = source.question if source.question_id else ""
+    reply = source.context()
+    context = reply.assistant if reply and not reply.ambiguous else ""
     if a.key == "profile.conversation_style":
         aliases = {"casual": "반말|편하게|친근", "formal": "존댓말|존대|정중"}
         return bool(re.search(aliases.get(value, re.escape(value)), normalized(text))
@@ -269,9 +329,46 @@ def _profile(a: MemoryAction, source: Evidence, previous: str, relaxed: bool) ->
                 and not re.search("되고|꿈|희망|싶|준비(?!생)|예정|구직|want to", text, re.I))
 
 
+_YES = frozenset("응 응응 네 넵 어 맞아 맞아요 맞습니다 그래 그렇지 그럼 그렇습니다 yes correct".split())
+_NO = frozenset("아니 아니야 아니요 아냐 그건 그게 틀렸어 no nope".split())
+
+
+def _confirms(a: MemoryAction, context: ReplyContext | None) -> bool:
+    """An assent can confirm one proposition, never authorize a mutation or a suggestion."""
+    if (not context or context.ambiguous or a.kind != "fact" or a.action not in {"add", "upsert"}
+            or a.targetId or a.status not in {None, "ACTIVE", "CONFIRMED"}):
+        return False
+    question = context.assistant.strip()
+    if not question.endswith(("?", "？")) or re.search(r"추천|어때|할래|뭐|어떤|어느|누구|어디", question):
+        return False
+    # An assertion preceding the question is not part of what was confirmed.
+    question = re.split(r"[.!。！\n]", question)[-1]
+    if _PREFERENCE.search(a.content) and not _PREFERENCE_CUE.search(question):
+        return False
+    terms = anchors(a.content) - {"사용", "제일", "본인"}
+    return bool(terms and terms <= anchors(question) and not _unverified_detail(question, a.content))
+
+
+def _preference_supported(a: MemoryAction, text: str, context: ReplyContext | None, relaxed: bool) -> bool:
+    if relaxed and re.search(r"마다|꾸준|종종|매주|반복|즐기|즐겨|자주|평소|좋아하|싫어하|선호|좋아해|싫어해", text):
+        return True
+    if _TEMPORARY.search(text):
+        return False
+    if _PREFERENCE_CUE.search(text):
+        return True
+    # For an elliptical answer, the Planner interprets the relation. Require a
+    # link to the exchange and a distinct object grounded in the selected answer.
+    if not context or context.ambiguous or not related(text, a.content):
+        return False
+    prompt = context.user + " " + context.assistant
+    if _TEMPORARY.search(prompt) or re.search(r"추천|어때|recommend", prompt, re.I):
+        return False
+    return bool(_PREFERENCE_CUE.search(prompt) or a.topic and related(a.topic, prompt))
+
+
 def grounded(a: MemoryAction, source: Evidence, target: Record | None, previous: str = "", *,
              relaxed=False, supports=None) -> bool:
-    """Only the selected user utterance can supply new values, never tool output or history."""
+    """The selected user supplies the value or explicitly confirms a single adjacent question."""
     text = source.text
     if unsafe(text) or _HYPOTHESIS.search(text) or (relaxed and re.search(r"농담이야|장난이야|사실이\s*아니", text)):
         return False
@@ -297,9 +394,25 @@ def grounded(a: MemoryAction, source: Evidence, target: Record | None, previous:
         return False
     if text.rstrip().endswith(("?", "？")) and not (nickname or _SAVE_REQUEST.search(text)):
         return False
-    if any(unsafe(field) for field in (a.content, a.value, a.topic, a.title) if field):
-        return False
     if any(day and not mentions_date(text, day) for day in (a.validFrom, a.validTo, a.scheduledAt)):
+        return False
+    context = source.context()
+    if context and any(private(t) or forbidden_memory(t) for t in (context.user, context.assistant)):
+        return False
+    # Keep third-party statements attached to their subject, including answers to
+    # questions about someone else. A relationship is not an owner profile.
+    subject = other_subject(text)
+    if context and not subject and not _NAMES.search(text):
+        subject = other_subject(context.assistant) or other_subject(context.user)
+    description = a.content or a.title or (target.content if target else "")
+    if subject and (a.kind == "profile" or subject not in description):
+        return False
+    words = set(re.findall(r"[^\W_]+", normalized(text)))
+    if not words or words <= _NO:
+        return False
+    if words <= _YES:
+        return _confirms(a, context)
+    if context and context.ambiguous and len(words) == 1:
         return False
     if a.kind == "profile":
         return _profile(a, source, previous, relaxed)
@@ -321,12 +434,15 @@ def grounded(a: MemoryAction, source: Evidence, target: Record | None, previous:
     indicator = _CHANGE.get(a.action) or _CHANGE.get(a.status)
     if indicator and not re.search(indicator, text, re.I):
         return False
-    move = target and target.kind == "fact" and changed_residence(text) and residence(target.content)
+    move = (target and target.kind == "fact" and residence_change(source)
+            and residence(target.content) and a.content and residence(a.content))
     if target and not move and not related(text, target.title or target.content):
         return False
     if target and a.kind == "fact" and _narrow_change(text, target):
         return False
-    if relaxed and any(_unverified_detail(text, value) for value in (a.title, a.content, a.topic) if value):
+    relation = context.user + " " + context.assistant if context and not context.ambiguous else ""
+    if (relaxed or context) and any(_unverified_detail(text, value, relation=relation)
+                                    for value in (a.title, a.content, a.topic) if value):
         return False
     if a.content and any(number not in text.replace(",", "") for number in re.findall(r"\d+", a.content.replace(",", ""))):
         return False
@@ -335,7 +451,10 @@ def grounded(a: MemoryAction, source: Evidence, target: Record | None, previous:
         if related(text, value):
             return True
         # A vector may support a short paraphrase, never an identity or a destructive change.
-        if not (relaxed and supports and text == source.text and not target and a.action in {"upsert", "add"}):
+        if not (relaxed and supports and text == source.text and not target
+                and a.action in {"upsert", "add"}):
+            return False
+        if context and (len(words) <= 2 or related(value, relation)):
             return False
         if len(value) > len(text) * 2 + 20 or re.search(r"이름|별명|호칭|[0-9]|[.!?。]\s*\S", value):
             return False
@@ -346,11 +465,7 @@ def grounded(a: MemoryAction, source: Evidence, target: Record | None, previous:
     if relaxed and a.content and _OLD.search(text) and not target:
         if not (anchors(text) - {"경험", "예전", "과거", "옛날"}) & anchors(a.content):
             return False
-    if a.content and _PREFERENCE.search(a.content) and not (relaxed and re.search(
-        r"마다|꾸준|종종|매주|반복|즐기|즐겨|자주|평소|좋아하|싫어하|선호|좋아해|싫어해", text
-    )) and (_TEMPORARY.search(text) or not re.search(
-        r"좋|싫|선호|취미|즐|항상|매일|자주|평소|prefer|like|always", text, re.I
-    )):
+    if a.content and _PREFERENCE.search(a.content) and not _preference_supported(a, text, context, relaxed):
         return False
     if a.kind == "plan":
         if not target and (not supported(a.title) or _OLD.search(text)):

@@ -7,8 +7,8 @@ from uuid import uuid4
 from .actions import MemoryAction
 from .contracts import Record, Snapshot
 from .policies import (
-    Evidence, anchors, changed_residence, deletion_scope, event_day, explicit_home, grounded, normalized, postponement,
-    preference_comparison, residence,
+    Evidence, anchors, deletion_scope, event_day, explicit_home, grounded, normalized, postponement,
+    preference_comparison, residence, residence_change,
 )
 from .retrieval import is_current, tokens
 
@@ -148,7 +148,7 @@ class GeneralMemoryManager:
             a = a.model_copy(update={"content": a.content + " (본인 거주지)"})
         row = self._find(a)
         if (a.kind == "fact" and a.action in {"add", "upsert", "update"} and a.content
-                and changed_residence(evidence.text) and residence(a.content)):
+                and residence_change(evidence) and residence(a.content)):
             prior = [r for r in self.rows.values() if r.kind == "fact" and r.status in LIVE_FACTS
                      and residence(r.content) and is_current(r, self.now.astimezone(KST).date())]
             if len(prior) > 1 or (row and row not in prior):
