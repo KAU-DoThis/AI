@@ -50,7 +50,8 @@ def test_direct_transfer_language_respects_real_receipts(queue_api, text, clarif
     assert user.rooms[BODY["sessionId"]][0][-1]["content"] == reply
 
 
-def test_snapshot_progress_and_context_across_steps(queue_api):
+@pytest.mark.parametrize("queue_api", [{"chat_plan_use_model_titles": False}], indirect=True)
+def test_snapshot_progress_and_context_across_steps_with_server_titles(queue_api):
     client, sqs = queue_api
     marker = "snapshot-only-fund"
     private_instruction = "internal-step-instruction"
@@ -110,6 +111,32 @@ def test_snapshot_progress_and_context_across_steps(queue_api):
     events = client.get(url.split("?")[0] + "/events", params={"userId": 42, "sessionId": "budget"}).json()["events"]
     assert sum(event["type"] == "step.completed" for event in events) == 2
     assert marker not in json.dumps(events) and private_instruction not in json.dumps(events)
+
+
+def test_default_plan_keeps_model_titles_and_omits_instructions(queue_api):
+    client, sqs = queue_api
+    titles = ["블록별 잔액 확인", "지출을 줄일 방법 찾기"]
+    steps = [plan_step(t, description="internal-only") for t in titles]
+    receipt, first = start_plan(client, sqs, steps, blocks=BLOCKS, text="내 블록을 보면 어떻게 돈을 아낄 수 있을까?")
+    url = receipt.json()["statusUrl"]
+    initial = client.get(url).json()["plan"]
+    assert initial["title"] == "블록 점검"
+    assert [s["title"] for s in initial["steps"]] == titles
+    assert [s["status"] for s in initial["steps"]] == ["running", "pending"]
+    assert "internal-only" in str(first["payload"]["messages"])
+
+    sqs.reply(first, result=chat_result(None, [tool_call("get_blocks", "read")]))
+    sqs.reply(sqs.next_llm(), result=chat_result("조회 완료"))
+    last = sqs.next_llm()
+    running = client.get(url).json()["plan"]
+    assert [s["status"] for s in running["steps"]] == ["completed", "running"]
+    sqs.reply(last, result=chat_result("확인한 내용을 정리했어요."))
+    done = finished(client, receipt)
+    assert done["status"] == "completed"
+    for plan in (initial, running, done["plan"]):
+        assert plan["title"] == "블록 점검"
+        assert [s["title"] for s in plan["steps"]] == titles
+        assert "internal-only" not in str(plan)
 
 
 @pytest.mark.parametrize("second_amount, expected_transfer", [

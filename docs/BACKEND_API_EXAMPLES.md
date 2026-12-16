@@ -443,7 +443,7 @@ GET /internal/ai/jobs/819d4749-d3d6-42fd-9db6-cf0a93fbc73f?userId=7&sessionId=ro
   },
   "message": "블록 상태를 살펴보고 있어요.",
   "plan": {
-    "planId": "48316532-cae8-4b65-bbbd-7b99cd298409", "title": "요청 내용 확인하기", "status": "running",
+    "planId": "48316532-cae8-4b65-bbbd-7b99cd298409", "title": "블록 잔액 확인 및 이동 제안", "status": "running",
     "currentStepId": "3a6b561d-ed0e-4c33-8cc8-c81a5f20d4a6", "planRevision": 1,
     "createdAt": "2026-12-01T12:15:49.000102+00:00", "updatedAt": "2026-12-01T12:15:49.000102+00:00",
     "steps": [
@@ -486,7 +486,7 @@ GET /internal/ai/jobs/819d4749-d3d6-42fd-9db6-cf0a93fbc73f?userId=7&sessionId=ro
   "details": {"planId": "48316532-cae8-4b65-bbbd-7b99cd298409", "planRevision": 1, "stepId": null},
   "message": null,
   "plan": {
-    "planId": "48316532-cae8-4b65-bbbd-7b99cd298409", "title": "요청 내용 확인하기", "status": "completed",
+    "planId": "48316532-cae8-4b65-bbbd-7b99cd298409", "title": "블록 잔액 확인 및 이동 제안", "status": "completed",
     "currentStepId": null, "planRevision": 1, "createdAt": "2026-12-01T12:15:49.000102+00:00",
     "updatedAt": "2026-12-01T12:15:49.006156+00:00",
     "steps": [
@@ -646,10 +646,10 @@ GET /internal/ai/users/7/sessions/room-a/plans?status=completed&offset=0&limit=1
 {
   "plans": [
     {
-      "planId": "48316532-cae8-4b65-bbbd-7b99cd298409", "title": "요청 내용 확인하기", "status": "completed",
+      "planId": "48316532-cae8-4b65-bbbd-7b99cd298409", "title": "블록 잔액 확인 및 이동 제안", "status": "completed",
       "currentStepId": null, "planRevision": 1, "createdAt": "2026-12-01T12:15:49.000102+00:00",
       "updatedAt": "2026-12-01T12:15:49.006156+00:00", "userId": 7, "sessionId": "room-a",
-      "goal": "요청 내용 확인하기", "createdJobId": "819d4749-d3d6-42fd-9db6-cf0a93fbc73f", "currentJobId": null
+      "goal": "블록 잔액 확인 및 이동 제안", "createdJobId": "819d4749-d3d6-42fd-9db6-cf0a93fbc73f", "currentJobId": null
     }
   ],
   "hasMore": false
@@ -670,7 +670,7 @@ GET /internal/ai/plans/48316532-cae8-4b65-bbbd-7b99cd298409?userId=7&sessionId=r
 ```json
 {
   "planId": "48316532-cae8-4b65-bbbd-7b99cd298409",
-  "title": "요청 내용 확인하기",
+  "title": "블록 잔액 확인 및 이동 제안",
   "status": "completed",
   "currentStepId": null,
   "planRevision": 1,
@@ -690,7 +690,7 @@ GET /internal/ai/plans/48316532-cae8-4b65-bbbd-7b99cd298409?userId=7&sessionId=r
   ],
   "userId": 7,
   "sessionId": "room-a",
-  "goal": "요청 내용 확인하기",
+  "goal": "블록 잔액 확인 및 이동 제안",
   "createdJobId": "819d4749-d3d6-42fd-9db6-cf0a93fbc73f",
   "currentJobId": null,
   "revisions": []

@@ -83,6 +83,7 @@
 | CHAT_INPUT_LIMIT | 256 | Job당 입력 메시지 수 한도 |
 | CHAT_INPUT_CHARS | 32000 | Job당 누적 입력 문자 한도 |
 | CHAT_PLAN_MAX_STEPS | 6 | 실행 계획 단계 한도 |
+| CHAT_PLAN_USE_MODEL_TITLES | true | 모델이 쓴 계획명과 단계명을 Job과 계획 이력에 표시한다. false로 설정하면 서버가 정한 문구를 사용한다. |
 | CHAT_MAX_MODEL_CALLS | 12 | Job당 모델 호출 한도 |
 | CHAT_MAX_TOOL_CALLS | 12 | Job당 도구 호출 한도 |
 | CLASSIFY_QUESTION_THRESHOLD | 0.7 | 가맹점 분류 추가 질문 기준 |
