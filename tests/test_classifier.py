@@ -439,3 +439,46 @@ async def test_english_brands_in_dictionary(classifier, description, code):
 async def test_english_non_brands_not_caught(classifier, description):
     # 오픈마켓·결제대행은 품목을 모르고, 처음 보는 가게는 Jeff까지 내려가야 한다
     assert (await classifier.classify(tx(description))).category_code is None
+
+
+class _RecordingJeff:
+    def __init__(self, route="ask"):
+        self.calls, self._route = [], route
+
+    async def route(self, t):
+        self.calls.append(t)
+        return self._route
+
+
+class _RecordingSlm:
+    def __init__(self, code="FOOD"):
+        self.calls, self._code = [], code
+
+    async def category(self, t):
+        self.calls.append(t)
+        return self._code
+
+
+@pytest.mark.parametrize("kind", ["한식", "커피전문점", "서양음식"])
+async def test_card_store_type_skips_jeff_and_goes_to_slm(kind):
+    jeff, slm = _RecordingJeff("ask"), _RecordingSlm("FOOD")
+    c = Classifier(MerchantDictionary.load(), question_threshold=0.7, fuzzy_min_score=90, jeff=jeff, slm=slm)
+    r = await c.classify(tx("오이지모르는가게", account_type="CARD", merchant_type=kind))
+    assert jeff.calls == []
+    assert [t.merchant_type for t in slm.calls] == [kind]
+    assert (r.category_code, r.classify_stage, r.question_type) == ("FOOD", 4, None)
+
+
+@pytest.mark.parametrize("kind", [None, "", "  ", "PG_비인증", "PG_일반인증"])
+async def test_missing_or_pg_store_type_still_asks_jeff(kind):
+    jeff, slm = _RecordingJeff("ask"), _RecordingSlm("FOOD")
+    c = Classifier(MerchantDictionary.load(), question_threshold=0.7, fuzzy_min_score=90, jeff=jeff, slm=slm)
+    r = await c.classify(tx("오이지모르는가게", account_type="CARD", merchant_type=kind))
+    assert len(jeff.calls) == 1
+    assert slm.calls == []
+    assert r.question_type == "LOW_CONFIDENCE"
+
+
+
+async def test_the_liter_is_cafe(classifier):
+    assert (await classifier.classify(tx("더리터24 파주운정점"))).category_code == "CAFE"

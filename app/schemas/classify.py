@@ -50,7 +50,7 @@ class TransactionIn(BaseModel):
         default=None, description="linked_accounts.type. BANK 출금이 사전에 없으면 개인 송금으로 본다"
     )
     merchant_type: str | None = Field(
-        default=None, max_length=100, description="카드 가맹점 업종 (CODEF resMemberStoreType). 은행·없음이면 null. 아직 분류에 안 씀"
+        default=None, max_length=100, description="카드 가맹점 업종 (CODEF resMemberStoreType). 은행·없음이면 null. 있으면 Jeff를 건너뛰고 sLM에 함께 보낸다(PG_ 제외)"
     )
     is_canceled: bool = False
     is_own_account_transfer: bool = Field(

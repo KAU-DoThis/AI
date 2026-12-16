@@ -131,12 +131,19 @@ class Classifier:
         로그엔 선택한 경로만 남긴다.
         """
         route = "slm"
-        if self._jeff is not None:
+        if self._jeff is not None and not _has_store_type(tx):
+            # Jeff는 이름만 본다. 카드사 업종이 있으면 sLM이 이름+업종으로 고를 수 있어 Jeff를 건너뛴다
             route = await self._jeff.route(tx)
             logger.info("jeff route=%s", route or "none")
         if route == "slm" and self._slm is not None and (code := await self._slm.category(tx)):
             return _Decision(code, 4, _CONF_SLM)
         return _UNKNOWN
+
+
+def _has_store_type(tx: TransactionIn) -> bool:
+    """카드 거래에 쓸 만한 업종이 있나. 결제대행(PG_…)은 실제 가게를 알 수 없어 Jeff 판단에 맡긴다."""
+    kind = (tx.merchant_type or "").strip()
+    return tx.account_type != "BANK" and bool(kind) and not kind.upper().startswith("PG")
 
 
 def _bank_transfer(tx: TransactionIn) -> _Decision | None:
