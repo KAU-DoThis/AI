@@ -113,7 +113,7 @@ class JobManager:
             inbox = None
         if job is None:
             job = self._create(kind, body, user, session, inbox)
-        message = inbox.append(text) if inbox is not None else None
+        message = inbox.append(text, request_key=key) if inbox is not None else None
         if scope:
             self.store.keys[scope] = RequestReceipt(job.job_id, digest, message)
             job.keys.add(scope)
@@ -143,12 +143,31 @@ class JobManager:
     def _active_chat(self, user, session):
         for job in self.store.jobs.values():
             if ((job.type, job.user, job.session) == ("coach.chat", user, session)
-                    and job.status not in TERMINAL and job.stop_reason is None):
+                    and not job.finalizing and job.status not in TERMINAL and job.stop_reason is None):
                 if asyncio.get_running_loop().time() < self.deadlines[job.job_id].when():
                     return job
                 code = "USER_ANSWER_TIMEOUT" if job.status == "waiting_for_user" else "JOB_TIMEOUT"
                 self._stop(job, "failed", {"code": code})
         return None
+
+    def invalidate_memory(self, user_id: int):
+        """Fence even those inputs still queued behind another session."""
+        for job in self.store.jobs.values():
+            if job.user == user_id and job.inbox is not None and job.status not in TERMINAL:
+                job.inbox.memory_invalidated = True
+
+    def finalize_chat(self, job: Job, version: int):
+        """Seal input synchronously before handing a write to an uncancellable DB driver."""
+        if (job.type != "coach.chat" or job.status != "running" or job.finalizing
+                or self.running.get(job.job_id) is not asyncio.current_task()
+                or job.inbox.version != version or job.inbox.applied != version):
+            raise ServiceError("INVALID_RESPONSE")
+        timer = self.deadlines[job.job_id]
+        if job.stop_reason or asyncio.get_running_loop().time() >= timer.when():
+            self._stop(job, "failed", {"code": "JOB_TIMEOUT"})
+            raise asyncio.CancelledError
+        job.finalizing = True
+        timer.cancel()
 
     def _create(self, kind, body, user, session, inbox):
         if sum(j.user == user and j.status not in TERMINAL and j.stop_reason is None
@@ -293,7 +312,7 @@ class JobManager:
         self._status(job, status)
 
     def _stop(self, job, status, error=None):
-        if job.status in TERMINAL:
+        if job.status in TERMINAL or job.finalizing:
             return
         self.queue.pop(job.job_id, None)
         if task := self.running.get(job.job_id):

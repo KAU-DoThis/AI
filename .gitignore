@@ -9,3 +9,8 @@ dist/
 .coverage
 htmlcov/
 /data/agent-memory.sqlite3*
+/data/general-memory.sqlite3*
+/models/
+/.env.production
+/.env.migration
+/.env.*.local

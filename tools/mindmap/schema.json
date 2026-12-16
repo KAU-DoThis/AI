@@ -1,0 +1,452 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fintris synthetic sequential recall, version 1",
+  "description": "Each collection is exported to an eponymous UTF-8 JSONL file. Each line conforms to the corresponding row definition.",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "uniqueItems": true
+    },
+    "nonempty_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "relation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "target_memory_id",
+        "effective_at"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "corrects",
+            "cancels",
+            "retracts",
+            "completes",
+            "supersedes",
+            "deletes"
+          ]
+        },
+        "target_memory_id": {
+          "$ref": "#/$defs/id"
+        },
+        "effective_at": {
+          "$ref": "#/$defs/timestamp"
+        }
+      }
+    },
+    "personas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user_id",
+        "persona_id",
+        "scenario_family_id",
+        "generation_parent_id",
+        "split",
+        "synthetic",
+        "traits"
+      ],
+      "properties": {
+        "user_id": {
+          "$ref": "#/$defs/text"
+        },
+        "persona_id": {
+          "$ref": "#/$defs/text"
+        },
+        "scenario_family_id": {
+          "$ref": "#/$defs/text"
+        },
+        "generation_parent_id": {
+          "$ref": "#/$defs/text"
+        },
+        "split": {
+          "enum": [
+            "train",
+            "validation",
+            "test"
+          ]
+        },
+        "synthetic": {
+          "const": true
+        },
+        "traits": {
+          "type": "object"
+        }
+      }
+    },
+    "sessions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "session_id",
+        "user_id",
+        "started_at"
+      ],
+      "properties": {
+        "session_id": {
+          "$ref": "#/$defs/id"
+        },
+        "user_id": {
+          "$ref": "#/$defs/text"
+        },
+        "started_at": {
+          "$ref": "#/$defs/timestamp"
+        }
+      }
+    },
+    "messages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_id",
+        "session_id",
+        "user_id",
+        "role",
+        "text",
+        "timestamp"
+      ],
+      "properties": {
+        "message_id": {
+          "$ref": "#/$defs/id"
+        },
+        "session_id": {
+          "$ref": "#/$defs/id"
+        },
+        "user_id": {
+          "$ref": "#/$defs/text"
+        },
+        "role": {
+          "enum": [
+            "user",
+            "assistant"
+          ]
+        },
+        "text": {
+          "$ref": "#/$defs/text"
+        },
+        "timestamp": {
+          "$ref": "#/$defs/timestamp"
+        }
+      }
+    },
+    "memories": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "memory_id",
+        "user_id",
+        "text",
+        "source_message_ids",
+        "available_at",
+        "event_time",
+        "relation"
+      ],
+      "properties": {
+        "memory_id": {
+          "$ref": "#/$defs/id"
+        },
+        "user_id": {
+          "$ref": "#/$defs/text"
+        },
+        "text": {
+          "$ref": "#/$defs/text"
+        },
+        "source_message_ids": {
+          "$ref": "#/$defs/nonempty_ids"
+        },
+        "available_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "event_time": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            {
+              "$ref": "#/$defs/timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "relation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/relation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "queries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "query_id",
+        "user_id",
+        "query",
+        "recent_message_ids",
+        "as_of",
+        "available_memory_ids"
+      ],
+      "properties": {
+        "query_id": {
+          "$ref": "#/$defs/id"
+        },
+        "user_id": {
+          "$ref": "#/$defs/text"
+        },
+        "query": {
+          "$ref": "#/$defs/text"
+        },
+        "recent_message_ids": {
+          "$ref": "#/$defs/ids"
+        },
+        "as_of": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "available_memory_ids": {
+          "$ref": "#/$defs/ids"
+        }
+      }
+    },
+    "states": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state_id",
+        "query_id",
+        "selected_memory_ids"
+      ],
+      "properties": {
+        "state_id": {
+          "$ref": "#/$defs/id"
+        },
+        "query_id": {
+          "$ref": "#/$defs/id"
+        },
+        "selected_memory_ids": {
+          "$ref": "#/$defs/ids"
+        }
+      }
+    },
+    "annotations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "query_id",
+        "type",
+        "sufficient_evidence_sets",
+        "requires",
+        "reason",
+        "empty_stop_reason"
+      ],
+      "properties": {
+        "query_id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "$ref": "#/$defs/text"
+        },
+        "sufficient_evidence_sets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nonempty_ids"
+          },
+          "uniqueItems": true
+        },
+        "requires": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/ids"
+          }
+        },
+        "reason": {
+          "$ref": "#/$defs/text"
+        },
+        "empty_stop_reason": {
+          "enum": [
+            null,
+            "no_useful_memory",
+            "current_context_sufficient"
+          ]
+        }
+      }
+    },
+    "answers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state_id",
+        "action",
+        "acceptable_next_memory_ids",
+        "stop_reason",
+        "supporting_source_ids"
+      ],
+      "properties": {
+        "state_id": {
+          "$ref": "#/$defs/id"
+        },
+        "action": {
+          "enum": [
+            "READ",
+            "STOP"
+          ]
+        },
+        "acceptable_next_memory_ids": {
+          "$ref": "#/$defs/ids"
+        },
+        "stop_reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "sufficient_evidence",
+                "no_useful_memory",
+                "current_context_sufficient"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "supporting_source_ids": {
+          "$ref": "#/$defs/ids"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "READ"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "acceptable_next_memory_ids": {
+                "minItems": 1
+              },
+              "stop_reason": {
+                "type": "null"
+              },
+              "supporting_source_ids": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "acceptable_next_memory_ids": {
+                "maxItems": 0
+              },
+              "stop_reason": {
+                "enum": [
+                  "sufficient_evidence",
+                  "no_useful_memory",
+                  "current_context_sufficient"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "personas",
+    "sessions",
+    "messages",
+    "memories",
+    "queries",
+    "states",
+    "annotations",
+    "answers"
+  ],
+  "properties": {
+    "personas": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/personas"
+      }
+    },
+    "sessions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sessions"
+      }
+    },
+    "messages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/messages"
+      }
+    },
+    "memories": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/memories"
+      }
+    },
+    "queries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/queries"
+      }
+    },
+    "states": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/states"
+      }
+    },
+    "annotations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/annotations"
+      }
+    },
+    "answers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/answers"
+      }
+    }
+  }
+}

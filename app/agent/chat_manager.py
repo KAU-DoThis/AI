@@ -2,13 +2,17 @@
 from __future__ import annotations
 import asyncio
 import logging
+import re
 import time
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Awaitable, Callable
 from uuid import uuid4
 from app.core.errors import ServiceError
 from app.modules.memory.contracts import ConversationSnapshot
+from app.modules.memory.coordinator import MemoryCoordinator
+from app.modules.memory.general.policies import anchors, forbidden_memory, forget, private, restricted
+from app.modules.memory.general.service import Outcome, evidence
 from app.modules.memory.service import MemoryService
 from app.agent.chat_prompts import financial_guidance
 from app.agent.chat_session import ChatExecution, UserSession
@@ -16,9 +20,93 @@ from app.agent.mood import coach_voice
 from app.modules.agent.contracts import Agent, AgentError, AgentInput, AgentResult, InputInbox
 from app.modules.agent.tools import ToolContext, ToolExecution, ToolExecutor, ToolRegistry
 from app.schemas.coach_chat import CoachChatRequest
-from app.tools.web import web_sources
+from app.tools.web import reply_sources, web_sources
 
 log = logging.getLogger(__name__)
+
+_CLAIM = re.compile(
+    r"(?:기억|저장|기록|메모)\s*(?:해\s*)?(?:했|할게|할께|해둘|해뒀|해놨|완료|두었|둘게|둘께|뒀|놨|됐|줄게|놓을게|두겠)"
+    r"|(?:삭제|잊어|지워)\s*(?:했|해\s*뒀|할게|줄게|뒀|완료|됐)|지웠|잊었어"
+    r"|\b(?:saved|stored|forgotten|deleted|will remember)\b", re.I)
+_DELETE_CLAIM = re.compile(r"지웠|지워|잊어|잊었|삭제|deleted|forgotten", re.I)
+_REQUEST = re.compile(r"(?:기억|저장|기록)해\s*(?:줘|두|놔|줄래|주세요)|remember this", re.I)
+
+
+_ASK_RECALL = re.compile(r"기억(?:나|해|하니|하지|하고)|말했(?:지|었)|했다고\s*했|얘기했|remember", re.I)
+_AFFIRMS = re.compile(r"^(?:응|맞아|그래|물론|그럼|당연|네[,! ])|기억(?:나|하고\s*있|하지)|했(?:었)?잖아|말했었어", re.I)
+_UNSURE = re.compile(r"모르|몰라|기억.{0,12}(?:안|없|못|않)|들은\s*적.{0,6}없|확인.{0,8}(?:못|없|어렵)")
+_PROFILE_QUESTIONS = {
+    "name": r"이름|성명|본명", "preferredName": r"호칭|별명|닉네임|불러|부르",
+    "job": r"직업|하는\s*일|일하|신분", "language": r"언어", "conversationStyle": r"말투|대화\s*스타일",
+}
+
+
+def _unsupported_recall(question, reply, history, context, receipts):
+    if not _ASK_RECALL.search(question) or not _AFFIRMS.search(reply) or _UNSURE.search(reply):
+        return False
+    if _REQUEST.search(question) or forget(question):
+        return False
+    # The current question is not a source. Only check explicit autobiographical premises.
+    if not re.search(r"던\s*(?:거|것)|(?:했|았|었)(?:어|지|나|다|는)|다고|라고|적이|used to", question, re.I):
+        return False
+    evidence = [m["content"] for m in history if m["role"] == "user"
+                and not _ASK_RECALL.search(m["content"]) and not private(m["content"])
+                and not m["content"].rstrip().endswith(("?", "？"))]
+    memory = context.get("memory", {})
+    # In open questions the value may only occur in the answer (e.g. a nickname).
+    for key, value in memory.get("userProfile", {}).items():
+        if value and value in reply and key in _PROFILE_QUESTIONS and re.search(_PROFILE_QUESTIONS[key], question):
+            return False
+    evidence.extend(context.get("recalledMemories", []))
+    rows = [row for entries in memory.values() if isinstance(entries, list) for row in entries]
+    for r in receipts:
+        if r.name == "search_memory" and r.output["ok"]:
+            rows.extend(r.output["data"]["results"])
+    evidence.extend(str(row.get(field) or "") for row in rows for field in ("content", "title", "topic"))
+    terms = anchors(question) - {"기억", "내가", "혹시", "예전", "전에", "그때", "했던", "말했", "얘기",
+                                 "배웠", "배운", "하던", "했다", "적이"}
+    return not any(terms & anchors(item) for item in evidence)
+
+
+def _guard_reply(execution, outcome, texts, *, history=(), context=None):
+    # Only a verified commit can justify an acknowledgement. Preserve server-rendered proposals.
+    if any(r.input_version == execution.result.input_version and
+           r.name in {"propose_block_transfer", "propose_saving_goal"} for r in execution.tool_executions):
+        return execution
+    deleting = any(forget(t) for t in texts)
+    requested = deleting or any(_REQUEST.search(t) for t in texts)
+    accepted = outcome.accepted and (not deleting or outcome.deleted)
+    original = execution.result.message
+    if context is not None and not requested and _unsupported_recall(
+            texts[-1], original, history, context, execution.tool_executions):
+        original = "그 이야기는 지금 기억나지 않아. 전에 어떤 일이었는지 알려줄래?"
+    if original == execution.result.message and accepted and (outcome.deleted or not _DELETE_CLAIM.search(original)):
+        return execution
+    kept = []
+    for part in re.split(r"(?<=[.!?。！？\n])\s*", original):
+        claim = _CLAIM.search(part)
+        if not claim or (accepted and not _DELETE_CLAIM.search(part)) or re.search(
+            r"(?:못|안)\s*(?:기억|저장|삭제)|(?:저장|기록|기억)하지\s*(?:못|않)|했는지", part
+        ):
+            kept.append(part)
+            continue
+        # A final promise may share a sentence with a useful answer.
+        prefix = re.split(r"[,，]\s*|(?<=야)\s+|(?<!까지)(?<=지)\s+|(?<=어)\s+", part[:claim.start()])
+        if len(prefix) > 1 and prefix[0].strip() not in {"응", "네", "알겠어", "좋아"}:
+            kept.append(" ".join(prefix[:-1]).strip())
+    text = " ".join(p.strip() for p in kept if p.strip())
+    if not text or (requested and not accepted):
+        notice = ("어떤 기억을 지울지 확인하지 못했어. 대상을 조금 더 구체적으로 알려 줘."
+                  if deleting else "이번 대화의 장기 기억 저장을 확인하지 못했어.")
+        text = f"{text} {notice}".strip()
+    elif original == execution.result.message and not _CLAIM.search(original):
+        return execution
+    if text == execution.result.message:
+        return execution
+    messages = deepcopy(execution.result.messages)
+    if messages and messages[-1].get("role") == "assistant":
+        messages[-1]["content"] = text
+    return replace(execution, result=replace(execution.result, message=text, messages=messages))
 
 class ChatError(ServiceError):
     pass
@@ -66,7 +154,7 @@ class AgentManager:
                  on_idle: Callable[[dict[str, Any]], Awaitable[None]] | None = None,
                  has_pending: Callable[[int], bool] | None = None,
                  result_processor: Callable[[ChatExecution], ChatExecution] | None = None,
-                 memory: MemoryService | None = None):
+                 memory: MemoryService | None = None, coordinator: MemoryCoordinator | None = None):
         self._factory = agent_factory
         self._tools = tools if tools is not None else ToolRegistry([])
         self._limits = limits or ManagerLimits()
@@ -74,6 +162,9 @@ class AgentManager:
         self._has_pending = has_pending or (lambda _: False)
         self._result_processor = result_processor
         self._memory = memory
+        self._coordinator = coordinator
+        if coordinator:
+            coordinator.invalidate = self._invalidate_memory
         self._agents: dict[int, UserSession] = {}
         self._lock = asyncio.Lock()
         self._closing = False
@@ -100,8 +191,23 @@ class AgentManager:
         self._agents[user_id] = user
         return user, True
 
+    def _invalidate_memory(self, user_id, matches, entire):
+        user = self._agents.get(user_id)
+        if not user:
+            return
+        user.memory_generation += 1
+        user.mark_active()  # Invalidate any idle extraction that hasn't acquired its write lock.
+        for room, turns in list(user.unarchived.items()):
+            turns[:] = [(key, dialogue) for key, dialogue in turns
+                        if not any(matches(m["content"]) for m in dialogue)]
+            if not turns:
+                del user.unarchived[room]
+        for turns in user.rooms.values():
+            turns[:] = [turn for turn in turns if not any(matches(m["content"]) for m in turn)]
+        user.previous_web_sources.clear()
+
     async def chat(self, request: CoachChatRequest, *, job_id=None, progress=None,
-                   inbox: InputInbox | None = None) -> ChatExecution:
+                   inbox: InputInbox | None = None, finalize=None) -> ChatExecution:
         if self._factory is None:
             raise ChatError("NOT_CONFIGURED")
         user, _ = self._get_or_create(request.user_id)
@@ -111,6 +217,7 @@ class AgentManager:
         if request.session_id not in user.rooms and len(user.rooms) >= self._limits.max_sessions_per_user:
             raise ChatError("CAPACITY")
         user.running = True
+        generation = user.memory_generation
         user.mark_active()
         try:
             if user.engine is None:
@@ -121,11 +228,26 @@ class AgentManager:
             execution_id = job_id or uuid4().hex
             context = ToolContext(user.user_id, request.session_id, execution_id, request.snapshot())
             executor = ToolExecutor(self._tools, context)
+
+            def inputs():
+                if inbox:
+                    return [evidence(request.session_id, item.request_key or item.message_id, item.text)
+                            for item in inbox.messages]
+                return [evidence(request.session_id, request.request_id or execution_id, request.text)]
+
+            def invalidated():
+                return user.memory_generation != generation or getattr(inbox, "memory_invalidated", False)
+
             recall = None
-            if self._memory is not None:
+            if self._coordinator:
+                recall = self._coordinator.recall_for(user.user_id, request.session_id, history,
+                                                      lambda: [item.operation for item in inputs()])
+            elif self._memory is not None:
                 recall = self._memory.recall_for(user.user_id, request.session_id, history)
             mood = request.mood.type if request.mood else "neutral"
             model_context = request.model_context()
+            if sources := user.previous_web_sources.get(request.session_id):
+                model_context["previousWebSources"] = deepcopy(sources)
             voice = coach_voice(mood, has_history=bool(history))
             guidance = financial_guidance(model_context.get("dailyGuide", {}), has_history=bool(history))
 
@@ -141,24 +263,51 @@ class AgentManager:
                 result = await user.engine.run(turn, executor)
             if not isinstance(result, AgentResult) or not result.message.strip():
                 raise AgentError("INVALID_RESPONSE")
-            # Admission and completion run on one event loop. From the engine's
-            # final version check through history commit and JobManager._finish
-            # the production chat handler must not yield.
+            # Do not yield between the last version check and the input fence.
             if inbox is not None and not (result.input_version == inbox.applied == inbox.version):
                 raise AgentError("INVALID_RESPONSE")
             execution = ChatExecution(execution_id, user.user_id, request.session_id, user.agent_id,
                                       result, executor.executions(), mood=mood)
             if self._result_processor:
                 execution = self._result_processor(execution)
+            outcome = Outcome(False)
+            if self._coordinator:
+                if not invalidated() and result.memory_actions and not result.memory_rejected:
+                    if finalize:
+                        finalize(result.input_version)
+                    sources = inputs()
+                    answers = [replace(sources[-1], text=item["answer"], question_id=item["questionId"],
+                                       question=item["question"]) for item in executor.answers()]
+                    outcome = await recall.commit(sources, result.memory_actions, answers)
+                if (self._coordinator.mindmap and not outcome.deleted and not invalidated()
+                        and any(forget(t) for t in user_texts())):
+                    if finalize and not result.memory_actions:
+                        finalize(result.input_version)
+                    await self._coordinator.suppress_events(user.user_id)
+                execution = _guard_reply(execution, outcome, user_texts(), history=history,
+                                         context=recall.last_context)
             exchange = turn.user_messages(result.input_version)
             exchange.append({"role": "assistant", "content": execution.result.message})
-            turns.append(exchange)
-            if self._memory is not None:
+            if invalidated() or outcome.deleted or outcome.replay or (self._coordinator and recall.replayed):
+                return execution
+            texts = user_texts()
+            if not (self._coordinator or self._memory) or not any(restricted(text) for text in texts):
+                turns.append(exchange)
+            independent = getattr(self._memory, "is_mindmap", False) is True
+            if (self._memory is not None and not any(private(text) or forbidden_memory(text) for text in texts)
+                    and (independent or not (self._coordinator and (recall.failed or result.memory_rejected or
+                         (result.memory_actions and not outcome.accepted))))):
                 dialogue = _archive_dialogue(exchange, execution.tool_executions)
-                user.unarchived.setdefault(request.session_id, []).append((execution_id, dialogue))
+                if not independent or not any(forbidden_memory(m["content"]) for m in dialogue):
+                    user.unarchived.setdefault(request.session_id, []).append((execution_id, dialogue))
             while (len(turns) > self._limits.max_history_turns or
                    sum(len(m["content"]) for turn in turns for m in turn) > self._limits.max_history_chars):
                 turns.pop(0)
+            sources = reply_sources(execution.tool_executions)
+            if turns and sources:
+                user.previous_web_sources[request.session_id] = sources
+            else:
+                user.previous_web_sources.pop(request.session_id, None)
             return execution
         except AgentError as exc:
             public_codes = {"INVALID_RESPONSE", "PROVIDER_ERROR", "STEP_LIMIT",
@@ -209,7 +358,9 @@ class AgentManager:
 
         if self._memory is not None:
             for room in list(user.unarchived):
-                turns = user.unarchived[room]
+                turns = user.unarchived.get(room)
+                if not turns:
+                    continue
                 count = len(turns)
                 archive_id = turns[-1][0]
                 messages = [message for _, dialogue in turns for message in dialogue]
@@ -237,7 +388,7 @@ class AgentManager:
                     return False
                 # A new turn may have been appended while SQLite committed this prefix.
                 del turns[:count]
-                if not turns:
+                if not turns and user.unarchived.get(room) is turns:
                     del user.unarchived[room]
                 if asyncio.current_task().cancelling():
                     raise asyncio.CancelledError
@@ -266,6 +417,7 @@ class AgentManager:
             engine, user.engine = user.engine, None
             if user.inbox:
                 user.rooms.clear()
+                user.previous_web_sources.clear()
             else:
                 user.retiring = True
                 del self._agents[user.user_id]

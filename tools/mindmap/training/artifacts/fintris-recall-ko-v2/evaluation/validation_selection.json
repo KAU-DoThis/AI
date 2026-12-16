@@ -1,0 +1,38 @@
+{
+  "dataset": "fintris-recall-ko-v2",
+  "hash_manifest": "0ae2e17a374824d0fe30b50ef8c1226969f15e01f3403a77a0979302e40cb381",
+  "protocol_sha256": "ddfbda935f5b561ac375d2fff5476c03e70c7c59ccb10ac631b797dcaec71ad1",
+  "checkpoint_sha256": {
+    "seed_11/A.pt": "095be777b6c5e7a09be2565145aafa646254209511a7715df79744d6348d9bea",
+    "seed_11/B.pt": "abd6ec4f36e8b6d994cf2bd52eb52b030c27f783ae230896c4ec7676a3a880f1",
+    "seed_11/C.pt": "12eced57fa955c033755bd9fb7c2ff12a5e75b7f8598c5a9286d87e7a8b4d38b",
+    "seed_11/D.pt": "c9d1b3fae4c88350502cfbc9898e99c4a054b4a614a04278d2aef8d13d89a40e",
+    "seed_23/A.pt": "8289191a6919edfd0185c8fe0005405fbd259ac55a685959a08ac0682fea0349",
+    "seed_23/B.pt": "f70e7bd4175632cd3e276b0f0deb3ba9ef47b96292f3aff64e25ced319ecf554",
+    "seed_23/C.pt": "93dd5ad1765f45a7b3edd6b56c766810e40475a6d8132ce980c8233406996807",
+    "seed_23/D.pt": "6978dc2f24e93201c701525d2ecbc43021c656b916e304129e8a6c3514b3ad10",
+    "seed_37/A.pt": "d5580f489f9f00d9cf6788fff81657da47aa41895cd186aecf3192fe89b6ba95",
+    "seed_37/B.pt": "9df173e5e30421065e2416b029dac5329732d0d82ac87cbe52beda05a262ece2",
+    "seed_37/C.pt": "440e5f64b105db694ece280ccd34b120aa513e3511bed6e198574c591f774df2",
+    "seed_37/D.pt": "39c9ce643576a5d6b57f0d052ab6e5206024f07d90a2a016e955553cb5776cc3"
+  },
+  "best_flow": "D8",
+  "selected": "D8",
+  "representative_seeds": {
+    "A": "11",
+    "B": "11",
+    "B_graph": "11",
+    "C": "23",
+    "D1": "11",
+    "D2": "11",
+    "D4": "11",
+    "D8": "11"
+  },
+  "criterion": [
+    "strict_success",
+    "gated_success",
+    "stop_f1",
+    "fewer_network_evaluations",
+    "fewer_parameters"
+  ]
+}

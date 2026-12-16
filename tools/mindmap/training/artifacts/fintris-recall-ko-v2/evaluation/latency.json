@@ -1,0 +1,659 @@
+{
+  "dataset": "fintris-recall-ko-v2",
+  "split": "test",
+  "protocol_sha256": "ddfbda935f5b561ac375d2fff5476c03e70c7c59ccb10ac631b797dcaec71ad1",
+  "validation_lock_sha256": "240dd069204387b45e3540a8452fddadf25148beec2aad35ee6739bd6992b979",
+  "cached_query_ids": [
+    "05b050bc2d45567c97b4295218acc158",
+    "c8ca0b8e50475e2b83fb80ab00632acf",
+    "a531b0ca3476534d9a7ad41e09b67b9b",
+    "6f2cf67f6f07590abe1a88160e7a0c5d",
+    "c07aac74800452f59b42e20712070e08",
+    "fa83ddca344650439d507819b22bdbe8",
+    "3ac8bb4ffe715512b18794f27e6ae037",
+    "4d8fe17ff9b1519895b4bd9289bfa84b",
+    "8272f19ec0b65273860a08913ee87ccd",
+    "ca4df588fae45305bd8a30567ec8f5f3",
+    "e3c166f91f6b520ea201d6cb225f8328",
+    "b1c15e2f2e875ffca88099e11c6001f3",
+    "1cb737933d1053ea9c24b7f3c16c9b87",
+    "8472a4337d91547fabd6355a0d1efd98",
+    "9be22a0de6ff5604b918e4532c181966",
+    "e5f5faebea265e3699e7e74ce94c7ab8",
+    "634af893dd275abf908e8195f05bef0d",
+    "291f503b661b531993f2fdc170f2c56f",
+    "38ab4dfed68753f199aa715c7b97f5a1",
+    "1070fb093f1e5c648b122987f3b52de4",
+    "1433e335c09e583ca5bc2f16bef97a21",
+    "03e71fe9a3c4575eb736c8b87d2b1cda",
+    "1e32479af8335865842e5f4d3e0471a0",
+    "81ab2b6ca18f58fea708c309b44f1cc4",
+    "309089b66a5a5e57b66704c383a86c0d",
+    "a1976c995147553b8bb2adc70e9d00ce",
+    "a1ca0a319f1d55aa9d6bd6342148d25c",
+    "9ef6f0fa6c5d5bc1bdc8e96afeac9207",
+    "5431f7b23d1d581992e9330ed6095bf3",
+    "4b0a1d728ec15f3c972c0c38cc368158",
+    "563825211e3c5b4380be7e905c331163",
+    "3cd300d1c0785dffb44745d26d85453b",
+    "9833542dc67550d684f10f27b69f0fb4",
+    "dedaab854e7f529fb99ca09d3514a0b9",
+    "02b123f970715be28c544f5d8cda5ac5",
+    "02e43bf3874d5b6cb1c49fb47442af2b",
+    "9b9fc60762875500923571f2cab9323c",
+    "61342ee87b1253a895fe3ad831c9c690",
+    "f27e3d4c50cb5ad4811d38ed584ba082",
+    "bd09d229bb715b81b16b8b0216047034"
+  ],
+  "encoding_query_ids": [
+    "05b050bc2d45567c97b4295218acc158",
+    "c8ca0b8e50475e2b83fb80ab00632acf",
+    "a531b0ca3476534d9a7ad41e09b67b9b",
+    "6f2cf67f6f07590abe1a88160e7a0c5d",
+    "c07aac74800452f59b42e20712070e08",
+    "fa83ddca344650439d507819b22bdbe8",
+    "3ac8bb4ffe715512b18794f27e6ae037",
+    "4d8fe17ff9b1519895b4bd9289bfa84b",
+    "8272f19ec0b65273860a08913ee87ccd",
+    "ca4df588fae45305bd8a30567ec8f5f3",
+    "e3c166f91f6b520ea201d6cb225f8328",
+    "b1c15e2f2e875ffca88099e11c6001f3"
+  ],
+  "representative_seeds": {
+    "A": "11",
+    "B": "11",
+    "B_graph": "11",
+    "C": "23",
+    "D1": "11",
+    "D2": "11",
+    "D4": "11",
+    "D8": "11"
+  },
+  "cpu_threads": 4,
+  "repetitions": 3,
+  "p95_method": "empirical nearest rank",
+  "hardware": {
+    "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+    "torch": "2.13.0+cu132",
+    "gpu": "NVIDIA GeForce RTX 4080 SUPER"
+  },
+  "timing": "Complete policy-only rollouts start from empty history. Cached search excludes encoder and graph construction. On the nested cold subset each device freshly encodes each question/context once per condition; its measured time is added to each repeated policy rollout using those actual new vectors. Full cold additionally recomputes all candidate embeddings and, for B_graph, adjacency. Warm Qwen and policy weights; one-time load reported separately. CUDA synchronized before and after every timed call. Banks are packed on CPU and transferred by each policy as in the inference API.",
+  "devices": {
+    "cpu": {
+      "device": "cpu",
+      "encoder": {
+        "resident_model_load_ms": 5120.822500000941,
+        "per_query_ms": {
+          "05b050bc2d45567c97b4295218acc158": {
+            "query_uncached": 104.6453,
+            "all_uncached": 2178.0142
+          },
+          "c8ca0b8e50475e2b83fb80ab00632acf": {
+            "query_uncached": 152.5408,
+            "all_uncached": 2358.7757
+          },
+          "a531b0ca3476534d9a7ad41e09b67b9b": {
+            "query_uncached": 136.7614,
+            "all_uncached": 1295.3727
+          },
+          "6f2cf67f6f07590abe1a88160e7a0c5d": {
+            "query_uncached": 125.2159,
+            "all_uncached": 1009.8859
+          },
+          "c07aac74800452f59b42e20712070e08": {
+            "query_uncached": 125.2887,
+            "all_uncached": 699.5699
+          },
+          "fa83ddca344650439d507819b22bdbe8": {
+            "query_uncached": 134.4198,
+            "all_uncached": 1476.8429
+          },
+          "3ac8bb4ffe715512b18794f27e6ae037": {
+            "query_uncached": 139.6283,
+            "all_uncached": 2105.3494
+          },
+          "4d8fe17ff9b1519895b4bd9289bfa84b": {
+            "query_uncached": 142.4048,
+            "all_uncached": 1269.4033
+          },
+          "8272f19ec0b65273860a08913ee87ccd": {
+            "query_uncached": 123.6187,
+            "all_uncached": 1053.9225
+          },
+          "ca4df588fae45305bd8a30567ec8f5f3": {
+            "query_uncached": 130.3244,
+            "all_uncached": 1908.158
+          },
+          "e3c166f91f6b520ea201d6cb225f8328": {
+            "query_uncached": 122.9309,
+            "all_uncached": 1769.2368
+          },
+          "b1c15e2f2e875ffca88099e11c6001f3": {
+            "query_uncached": 143.7916,
+            "all_uncached": 1754.0184
+          }
+        },
+        "query_uncached": {
+          "n": 12,
+          "mean_ms": 131.79755,
+          "p95_ms": 152.5408
+        },
+        "all_uncached": {
+          "n": 12,
+          "mean_ms": 1573.212475,
+          "p95_ms": 2358.7757
+        }
+      },
+      "graph_build": {
+        "cached": {
+          "n": 40,
+          "mean_ms": 0.0857725,
+          "p95_ms": 0.1077
+        },
+        "all_uncached": {
+          "n": 12,
+          "mean_ms": 0.06458333333333334,
+          "p95_ms": 0.0817
+        }
+      },
+      "variants": {
+        "A": {
+          "seed": 11,
+          "parameters": 0,
+          "checkpoint_bytes": 3721,
+          "cached": {
+            "n": 120,
+            "mean_ms": 0.07158,
+            "p95_ms": 0.0835,
+            "queries": 40,
+            "mean_reads": 0.85
+          },
+          "query_uncached": {
+            "n": 36,
+            "mean_ms": 131.86735833333333,
+            "p95_ms": 152.6187,
+            "queries": 12,
+            "mean_reads": 0.8333333333333334
+          },
+          "all_uncached": {
+            "n": 36,
+            "mean_ms": 1573.2863222222222,
+            "p95_ms": 2358.8523,
+            "queries": 12,
+            "mean_reads": 0.8333333333333334
+          }
+        },
+        "B": {
+          "seed": 11,
+          "parameters": 0,
+          "checkpoint_bytes": 3721,
+          "cached": {
+            "n": 120,
+            "mean_ms": 0.11565,
+            "p95_ms": 0.1223,
+            "queries": 40,
+            "mean_reads": 1.0
+          },
+          "query_uncached": {
+            "n": 36,
+            "mean_ms": 131.90762777777778,
+            "p95_ms": 152.6523,
+            "queries": 12,
+            "mean_reads": 1.0
+          },
+          "all_uncached": {
+            "n": 36,
+            "mean_ms": 1573.3229222222221,
+            "p95_ms": 2358.8877,
+            "queries": 12,
+            "mean_reads": 1.0
+          }
+        },
+        "B_graph": {
+          "seed": 11,
+          "parameters": 0,
+          "checkpoint_bytes": 3721,
+          "cached": {
+            "n": 120,
+            "mean_ms": 0.1477725,
+            "p95_ms": 0.1754,
+            "queries": 40,
+            "mean_reads": 1.0
+          },
+          "query_uncached": {
+            "n": 36,
+            "mean_ms": 131.95765833333334,
+            "p95_ms": 152.7103,
+            "queries": 12,
+            "mean_reads": 1.0
+          },
+          "all_uncached": {
+            "n": 36,
+            "mean_ms": 1573.4366583333333,
+            "p95_ms": 2359.0084,
+            "queries": 12,
+            "mean_reads": 1.0
+          }
+        },
+        "C": {
+          "seed": 23,
+          "parameters": 470084,
+          "checkpoint_bytes": 1888102,
+          "cached": {
+            "n": 120,
+            "mean_ms": 1.011245,
+            "p95_ms": 1.3364,
+            "queries": 40,
+            "mean_reads": 1.4
+          },
+          "query_uncached": {
+            "n": 36,
+            "mean_ms": 132.66271388888887,
+            "p95_ms": 153.76749999999998,
+            "queries": 12,
+            "mean_reads": 1.3333333333333333
+          },
+          "all_uncached": {
+            "n": 36,
+            "mean_ms": 1574.1626944444442,
+            "p95_ms": 2360.0262000000002,
+            "queries": 12,
+            "mean_reads": 1.3333333333333333
+          }
+        },
+        "D1": {
+          "seed": 11,
+          "parameters": 470468,
+          "checkpoint_bytes": 1889638,
+          "cached": {
+            "n": 120,
+            "mean_ms": 1.0455175,
+            "p95_ms": 1.3631,
+            "queries": 40,
+            "mean_reads": 1.45
+          },
+          "query_uncached": {
+            "n": 36,
+            "mean_ms": 132.77835833333333,
+            "p95_ms": 153.84949999999998,
+            "queries": 12,
+            "mean_reads": 1.4166666666666667
+          },
+          "all_uncached": {
+            "n": 36,
+            "mean_ms": 1574.29565,
+            "p95_ms": 2360.1093,
+            "queries": 12,
+            "mean_reads": 1.4166666666666667
+          }
+        },
+        "D2": {
+          "seed": 11,
+          "parameters": 470468,
+          "checkpoint_bytes": 1889638,
+          "cached": {
+            "n": 120,
+            "mean_ms": 1.2065758333333332,
+            "p95_ms": 1.565,
+            "queries": 40,
+            "mean_reads": 1.45
+          },
+          "query_uncached": {
+            "n": 36,
+            "mean_ms": 132.9823583333333,
+            "p95_ms": 154.0376,
+            "queries": 12,
+            "mean_reads": 1.4166666666666667
+          },
+          "all_uncached": {
+            "n": 36,
+            "mean_ms": 1574.4023361111113,
+            "p95_ms": 2360.2711,
+            "queries": 12,
+            "mean_reads": 1.4166666666666667
+          }
+        },
+        "D4": {
+          "seed": 11,
+          "parameters": 470468,
+          "checkpoint_bytes": 1889638,
+          "cached": {
+            "n": 120,
+            "mean_ms": 1.392048333333333,
+            "p95_ms": 1.9372,
+            "queries": 40,
+            "mean_reads": 1.45
+          },
+          "query_uncached": {
+            "n": 36,
+            "mean_ms": 133.107975,
+            "p95_ms": 154.173,
+            "queries": 12,
+            "mean_reads": 1.4166666666666667
+          },
+          "all_uncached": {
+            "n": 36,
+            "mean_ms": 1574.4843972222222,
+            "p95_ms": 2360.6105000000002,
+            "queries": 12,
+            "mean_reads": 1.4166666666666667
+          }
+        },
+        "D8": {
+          "seed": 11,
+          "parameters": 470468,
+          "checkpoint_bytes": 1889638,
+          "cached": {
+            "n": 120,
+            "mean_ms": 1.7566341666666667,
+            "p95_ms": 2.5516,
+            "queries": 40,
+            "mean_reads": 1.45
+          },
+          "query_uncached": {
+            "n": 36,
+            "mean_ms": 133.70263333333332,
+            "p95_ms": 155.0691,
+            "queries": 12,
+            "mean_reads": 1.4166666666666667
+          },
+          "all_uncached": {
+            "n": 36,
+            "mean_ms": 1575.1845722222222,
+            "p95_ms": 2361.2808,
+            "queries": 12,
+            "mean_reads": 1.4166666666666667
+          }
+        }
+      }
+    },
+    "cuda": {
+      "device": "cuda",
+      "encoder": {
+        "resident_model_load_ms": 1419.070499992813,
+        "per_query_ms": {
+          "05b050bc2d45567c97b4295218acc158": {
+            "query_uncached": 19.4991,
+            "all_uncached": 66.2918
+          },
+          "c8ca0b8e50475e2b83fb80ab00632acf": {
+            "query_uncached": 22.9725,
+            "all_uncached": 63.971
+          },
+          "a531b0ca3476534d9a7ad41e09b67b9b": {
+            "query_uncached": 22.1092,
+            "all_uncached": 31.9896
+          },
+          "6f2cf67f6f07590abe1a88160e7a0c5d": {
+            "query_uncached": 26.7791,
+            "all_uncached": 37.3968
+          },
+          "c07aac74800452f59b42e20712070e08": {
+            "query_uncached": 42.2878,
+            "all_uncached": 36.4483
+          },
+          "fa83ddca344650439d507819b22bdbe8": {
+            "query_uncached": 43.017,
+            "all_uncached": 44.5773
+          },
+          "3ac8bb4ffe715512b18794f27e6ae037": {
+            "query_uncached": 48.3791,
+            "all_uncached": 86.3317
+          },
+          "4d8fe17ff9b1519895b4bd9289bfa84b": {
+            "query_uncached": 40.3627,
+            "all_uncached": 36.6226
+          },
+          "8272f19ec0b65273860a08913ee87ccd": {
+            "query_uncached": 46.8998,
+            "all_uncached": 43.5057
+          },
+          "ca4df588fae45305bd8a30567ec8f5f3": {
+            "query_uncached": 48.8866,
+            "all_uncached": 41.3644
+          },
+          "e3c166f91f6b520ea201d6cb225f8328": {
+            "query_uncached": 45.5107,
+            "all_uncached": 41.5749
+          },
+          "b1c15e2f2e875ffca88099e11c6001f3": {
+            "query_uncached": 40.2286,
+            "all_uncached": 38.9045
+          }
+        },
+        "query_uncached": {
+          "n": 12,
+          "mean_ms": 37.244350000000004,
+          "p95_ms": 48.8866
+        },
+        "all_uncached": {
+          "n": 12,
+          "mean_ms": 47.414883333333336,
+          "p95_ms": 86.3317
+        }
+      },
+      "graph_build": {
+        "cached": {
+          "n": 40,
+          "mean_ms": 0.057155,
+          "p95_ms": 0.0784
+        },
+        "all_uncached": {
+          "n": 12,
+          "mean_ms": 0.049875,
+          "p95_ms": 0.0617
+        }
+      },
+      "variants": {
+        "A": {
+          "seed": 11,
+          "parameters": 0,
+          "checkpoint_bytes": 3721,
+          "cached": {
+            "n": 120,
+            "mean_ms": 0.8915299999999999,
+            "p95_ms": 1.063,
+            "queries": 40,
+            "mean_reads": 0.85
+          },
+          "query_uncached": {
+            "n": 36,
+            "mean_ms": 38.24082222222222,
+            "p95_ms": 49.983000000000004,
+            "queries": 12,
+            "mean_reads": 0.8333333333333334
+          },
+          "all_uncached": {
+            "n": 36,
+            "mean_ms": 48.40761666666666,
+            "p95_ms": 87.4189,
+            "queries": 12,
+            "mean_reads": 0.8333333333333334
+          }
+        },
+        "B": {
+          "seed": 11,
+          "parameters": 0,
+          "checkpoint_bytes": 3721,
+          "cached": {
+            "n": 120,
+            "mean_ms": 1.2855874999999999,
+            "p95_ms": 1.3755,
+            "queries": 40,
+            "mean_reads": 1.0
+          },
+          "query_uncached": {
+            "n": 36,
+            "mean_ms": 38.51572777777778,
+            "p95_ms": 50.1291,
+            "queries": 12,
+            "mean_reads": 1.0
+          },
+          "all_uncached": {
+            "n": 36,
+            "mean_ms": 48.68230277777778,
+            "p95_ms": 87.7683,
+            "queries": 12,
+            "mean_reads": 1.0
+          }
+        },
+        "B_graph": {
+          "seed": 11,
+          "parameters": 0,
+          "checkpoint_bytes": 3721,
+          "cached": {
+            "n": 120,
+            "mean_ms": 1.2677566666666666,
+            "p95_ms": 1.3713,
+            "queries": 40,
+            "mean_reads": 1.0
+          },
+          "query_uncached": {
+            "n": 36,
+            "mean_ms": 38.59050833333333,
+            "p95_ms": 50.2372,
+            "queries": 12,
+            "mean_reads": 1.0
+          },
+          "all_uncached": {
+            "n": 36,
+            "mean_ms": 48.790625000000006,
+            "p95_ms": 87.78490000000001,
+            "queries": 12,
+            "mean_reads": 1.0
+          }
+        },
+        "C": {
+          "seed": 23,
+          "parameters": 470084,
+          "checkpoint_bytes": 1888102,
+          "cached": {
+            "n": 120,
+            "mean_ms": 2.9027933333333333,
+            "p95_ms": 4.6926,
+            "queries": 40,
+            "mean_reads": 1.4
+          },
+          "query_uncached": {
+            "n": 36,
+            "mean_ms": 39.94011944444444,
+            "p95_ms": 52.4975,
+            "queries": 12,
+            "mean_reads": 1.3333333333333333
+          },
+          "all_uncached": {
+            "n": 36,
+            "mean_ms": 50.132155555555556,
+            "p95_ms": 89.8414,
+            "queries": 12,
+            "mean_reads": 1.3333333333333333
+          }
+        },
+        "D1": {
+          "seed": 11,
+          "parameters": 470468,
+          "checkpoint_bytes": 1889638,
+          "cached": {
+            "n": 120,
+            "mean_ms": 3.0856741666666663,
+            "p95_ms": 3.9214,
+            "queries": 40,
+            "mean_reads": 1.45
+          },
+          "query_uncached": {
+            "n": 36,
+            "mean_ms": 40.249027777777776,
+            "p95_ms": 52.638400000000004,
+            "queries": 12,
+            "mean_reads": 1.4166666666666667
+          },
+          "all_uncached": {
+            "n": 36,
+            "mean_ms": 50.52835555555556,
+            "p95_ms": 90.1805,
+            "queries": 12,
+            "mean_reads": 1.4166666666666667
+          }
+        },
+        "D2": {
+          "seed": 11,
+          "parameters": 470468,
+          "checkpoint_bytes": 1889638,
+          "cached": {
+            "n": 120,
+            "mean_ms": 3.4429275,
+            "p95_ms": 4.4834,
+            "queries": 40,
+            "mean_reads": 1.45
+          },
+          "query_uncached": {
+            "n": 36,
+            "mean_ms": 40.66630555555556,
+            "p95_ms": 53.0251,
+            "queries": 12,
+            "mean_reads": 1.4166666666666667
+          },
+          "all_uncached": {
+            "n": 36,
+            "mean_ms": 50.89619444444444,
+            "p95_ms": 90.599,
+            "queries": 12,
+            "mean_reads": 1.4166666666666667
+          }
+        },
+        "D4": {
+          "seed": 11,
+          "parameters": 470468,
+          "checkpoint_bytes": 1889638,
+          "cached": {
+            "n": 120,
+            "mean_ms": 3.9748025,
+            "p95_ms": 5.2095,
+            "queries": 40,
+            "mean_reads": 1.45
+          },
+          "query_uncached": {
+            "n": 36,
+            "mean_ms": 41.13498611111111,
+            "p95_ms": 53.687200000000004,
+            "queries": 12,
+            "mean_reads": 1.4166666666666667
+          },
+          "all_uncached": {
+            "n": 36,
+            "mean_ms": 51.32870555555556,
+            "p95_ms": 91.14659999999999,
+            "queries": 12,
+            "mean_reads": 1.4166666666666667
+          }
+        },
+        "D8": {
+          "seed": 11,
+          "parameters": 470468,
+          "checkpoint_bytes": 1889638,
+          "cached": {
+            "n": 120,
+            "mean_ms": 5.10803,
+            "p95_ms": 6.4699,
+            "queries": 40,
+            "mean_reads": 1.45
+          },
+          "query_uncached": {
+            "n": 36,
+            "mean_ms": 42.30940555555556,
+            "p95_ms": 55.3269,
+            "queries": 12,
+            "mean_reads": 1.4166666666666667
+          },
+          "all_uncached": {
+            "n": 36,
+            "mean_ms": 52.58418888888889,
+            "p95_ms": 92.75229999999999,
+            "queries": 12,
+            "mean_reads": 1.4166666666666667
+          }
+        }
+      }
+    }
+  }
+}

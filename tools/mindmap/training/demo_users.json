@@ -1,0 +1,34 @@
+{
+  "note": "학습·검증·시험에 쓰지 않는 시연 전용 가상 사용자. 모든 시점과 기대 결과는 모델 실행 전에 작성했다.",
+  "users": [
+    {
+      "user_id": "demo-stage-fern",
+      "sessions": [
+        ["종이극 리허설에서 커튼 뒤 음향을 맡은 사람은 해온이야.", "커튼 뒤에서 소리 큐를 맞추는구나.", "객석 통로 안내는 리우가 맡았어.", "두 사람 역할이 다르네.", "첫 장면에서는 푸른 천리본을 흔들기로 했어.", "막이 오르면 리본이 보이겠구나.", "무대 열쇠는 매표소 바구니에 두기로 했어.", "다음 연습 때 꺼내면 되겠네."],
+        ["해온이 빌려준 상자에는 소리 내는 나무 개구리가 들어 있었어.", "그 상자 안에 소품이 있었구나.", "리우가 빌려준 상자에는 납작한 쇠방울이 들어 있었어.", "둘을 다른 상자에 담아 두었네."],
+        ["어제 새로 녹음한 빗소리 파일은 '파란 기와집'이라는 이름으로 저장했어.", "새로 녹음했구나."],
+        ["열쇠를 매표소 바구니에 둔다는 계획은 바꿨어. 이제 무대 열쇠는 의상실 서랍에 두기로 했어.", "의상실로 보관 장소가 바뀌었구나."]
+      ],
+      "memories": [
+        {"key":"m1","source":["1.1"]},{"key":"m2","source":["1.3"]},{"key":"m3","source":["1.5"]},
+        {"key":"m4","source":["1.7"]},{"key":"m5","source":["2.1"]},{"key":"m6","source":["2.3"]},
+        {"key":"m7","source":["3.1"]},{"key":"m8","source":["4.1"],"relation":{"kind":"corrects","target":"m4"}}
+      ],
+      "cases": [
+        {"case":"personalized_a","at":"2.4","query":"첫 장면에서 흔들기로 한 소품이 뭐였지?","type":"direct","sets":[["m3"]]},
+        {"case":"two_hop","at":"2.4","query":"커튼 뒤 음향을 맡았던 사람 있지? 그 사람이 빌려준 상자에는 뭐가 들었더라?","type":"bridge","sets":[["m1","m5"]],"requires":{"m5":["m1"]}},
+        {"case":"before_new_experience","at":"2.4","query":"새로 녹음한 빗소리 파일에 내가 붙인 이름이 뭐야?","type":"no_useful_memory","sets":[],"stop":"no_useful_memory"},
+        {"case":"after_new_experience","at":"3.2","query":"새로 녹음한 빗소리 파일에 내가 붙인 이름이 뭐야?","type":"direct","sets":[["m7"]]},
+        {"case":"before_correction","at":"3.2","query":"지금 무대 열쇠를 어디에 두기로 했지?","type":"direct","sets":[["m4"]]},
+        {"case":"after_correction","at":"4.2","query":"지금 무대 열쇠를 어디에 두기로 했지?","type":"change","sets":[["m8"]]},
+        {"case":"no_memory","at":"4.2","query":"빈 무대를 촬영할 때 쓴 삼각대 제조사가 어디였지?","type":"no_useful_memory","sets":[],"stop":"no_useful_memory"}
+      ]
+    },
+    {
+      "user_id":"demo-stage-mint",
+      "sessions":[["우리 그림자 연극 첫 장면에선 흰 종이우산을 흔들기로 했어.","첫 장면 소품을 정했구나.","막이 닫힐 때는 자주색 손수건을 접어서 내려놓을 거야.","마지막 동작은 다르네.","입구 안내판에는 동그란 조개껍질을 붙여 놨어.","안내판에도 손이 많이 갔겠네."]],
+      "memories":[{"key":"m1","source":["1.1"]},{"key":"m2","source":["1.3"]},{"key":"m3","source":["1.5"]}],
+      "cases":[{"case":"personalized_b","at":"1.6","query":"첫 장면에서 흔들기로 한 소품이 뭐였지?","type":"direct","sets":[["m1"]]}]
+    }
+  ]
+}

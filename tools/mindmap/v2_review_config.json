@@ -1,0 +1,16 @@
+{
+  "version": "fintris-recall-ko-v2",
+  "memory_review_output_tokens_per_card": 24,
+  "blind_output_tokens_per_question": 185,
+  "blind_batch_size": 16,
+  "provider": {
+    "models": {"review": "qwen3.5:9b"},
+    "model_digests": {"qwen3.5:9b": "6488c96fa5faab64bb65cbd30d4289e20e6130ef535a93ef9a49f42eda893ea7"},
+    "temperatures": {"review": 0},
+    "concurrency": 1, "retries": 1, "max_requests": 1000,
+    "max_output_tokens": 8192, "max_total_output_tokens": 1900000,
+    "context_window": 16384, "timeout_seconds": 300, "seed": 13371,
+    "runner_recovery": {"version":"cuda-batch32-v1","num_batch":32},
+    "cpu_runner_recovery": {"version":"cpu-after-gpu-access-v1","num_batch":64,"timeout_seconds":1200}
+  }
+}

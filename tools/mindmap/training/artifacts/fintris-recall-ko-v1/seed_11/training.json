@@ -1,0 +1,550 @@
+{
+  "metadata": {
+    "data_version": "fintris-recall-ko-v1",
+    "frozen_hashes_sha256": "11c00986868cd0205b884423e7b2347fe3b023124e668eb21d94df382daf341f",
+    "device": "cuda",
+    "torch": "2.13.0+cu132",
+    "dimensions": 1024,
+    "training_states": 297,
+    "validation_states": 61,
+    "splits_used": [
+      "train",
+      "validation"
+    ],
+    "checkpoint_selection": "mean of validation joint top-1 action/ID accuracy, action macro-F1, and READ MRR; stop-reason accuracy breaks ties, then earliest epoch",
+    "seed": 11
+  },
+  "config": {
+    "width": 128,
+    "learning_rate": 0.001,
+    "weight_decay": 0.001,
+    "batch_size": 64,
+    "epochs": 6,
+    "smoke_epochs": 6,
+    "seeds": [
+      11,
+      23,
+      37
+    ],
+    "fm_weight": 1.0,
+    "retrieval_weight": 1.0,
+    "stop_weight": 0.8,
+    "stop_reason_weight": 0.5,
+    "temperature": 0.075,
+    "flow_steps": 2,
+    "max_steps": 6,
+    "stop_threshold": 0.5,
+    "stop_threshold_grid": [
+      0.35,
+      0.45,
+      0.5,
+      0.55,
+      0.65
+    ],
+    "initial_threshold": 0.55,
+    "next_threshold": 0.65,
+    "recent_threshold": 0.55,
+    "baseline_threshold_grid": [
+      -1.0,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      1.01
+    ]
+  },
+  "embedding_cache_this_run": {
+    "vectors_encoded": 0,
+    "encoding_seconds": 0.0,
+    "model_load_seconds": 0.0
+  },
+  "models": {
+    "A": {
+      "parameters": 0,
+      "checkpoint": "A.pt",
+      "bytes": 3721,
+      "validation": {
+        "states": 61,
+        "joint_top1": 0.6229508196721312,
+        "read_stop_accuracy": 0.7377049180327869,
+        "read_stop_macro_f1": 0.7359307359307359,
+        "read_mrr": 0.6914285714285714,
+        "stop_correct_reason": 0.8064516129032258,
+        "selection_score": 0.6834367090104795
+      },
+      "selected_config": {
+        "width": 128,
+        "learning_rate": 0.001,
+        "weight_decay": 0.001,
+        "batch_size": 64,
+        "epochs": 6,
+        "smoke_epochs": 6,
+        "seeds": [
+          11,
+          23,
+          37
+        ],
+        "fm_weight": 1.0,
+        "retrieval_weight": 1.0,
+        "stop_weight": 0.8,
+        "stop_reason_weight": 0.5,
+        "temperature": 0.075,
+        "flow_steps": 2,
+        "max_steps": 6,
+        "stop_threshold": 0.5,
+        "stop_threshold_grid": [
+          0.35,
+          0.45,
+          0.5,
+          0.55,
+          0.65
+        ],
+        "initial_threshold": 0.45,
+        "next_threshold": 0.8,
+        "recent_threshold": 0.55,
+        "baseline_threshold_grid": [
+          -1.0,
+          0.3,
+          0.35,
+          0.4,
+          0.45,
+          0.5,
+          0.55,
+          0.6,
+          0.65,
+          0.7,
+          0.75,
+          0.8,
+          1.01
+        ]
+      },
+      "epochs": [],
+      "elapsed_seconds": 0.3748889999988023
+    },
+    "B": {
+      "parameters": 0,
+      "checkpoint": "B.pt",
+      "bytes": 3721,
+      "validation": {
+        "states": 61,
+        "joint_top1": 0.6229508196721312,
+        "read_stop_accuracy": 0.7377049180327869,
+        "read_stop_macro_f1": 0.7359307359307359,
+        "read_mrr": 0.6184006734006733,
+        "stop_correct_reason": 0.8064516129032258,
+        "selection_score": 0.6590940763345134
+      },
+      "selected_config": {
+        "width": 128,
+        "learning_rate": 0.001,
+        "weight_decay": 0.001,
+        "batch_size": 64,
+        "epochs": 6,
+        "smoke_epochs": 6,
+        "seeds": [
+          11,
+          23,
+          37
+        ],
+        "fm_weight": 1.0,
+        "retrieval_weight": 1.0,
+        "stop_weight": 0.8,
+        "stop_reason_weight": 0.5,
+        "temperature": 0.075,
+        "flow_steps": 2,
+        "max_steps": 6,
+        "stop_threshold": 0.5,
+        "stop_threshold_grid": [
+          0.35,
+          0.45,
+          0.5,
+          0.55,
+          0.65
+        ],
+        "initial_threshold": 0.45,
+        "next_threshold": 0.8,
+        "recent_threshold": 0.55,
+        "baseline_threshold_grid": [
+          -1.0,
+          0.3,
+          0.35,
+          0.4,
+          0.45,
+          0.5,
+          0.55,
+          0.6,
+          0.65,
+          0.7,
+          0.75,
+          0.8,
+          1.01
+        ]
+      },
+      "epochs": [],
+      "elapsed_seconds": 0.11845660000108182
+    },
+    "C": {
+      "parameters": 470084,
+      "checkpoint": "C.pt",
+      "bytes": 1888102,
+      "selected_epoch": 1,
+      "selected_config": {
+        "width": 128,
+        "learning_rate": 0.001,
+        "weight_decay": 0.001,
+        "batch_size": 64,
+        "epochs": 6,
+        "smoke_epochs": 6,
+        "seeds": [
+          11,
+          23,
+          37
+        ],
+        "fm_weight": 1.0,
+        "retrieval_weight": 1.0,
+        "stop_weight": 0.8,
+        "stop_reason_weight": 0.5,
+        "temperature": 0.075,
+        "flow_steps": 2,
+        "max_steps": 6,
+        "stop_threshold": 0.45,
+        "stop_threshold_grid": [
+          0.35,
+          0.45,
+          0.5,
+          0.55,
+          0.65
+        ],
+        "initial_threshold": 0.55,
+        "next_threshold": 0.65,
+        "recent_threshold": 0.55,
+        "baseline_threshold_grid": [
+          -1.0,
+          0.3,
+          0.35,
+          0.4,
+          0.45,
+          0.5,
+          0.55,
+          0.6,
+          0.65,
+          0.7,
+          0.75,
+          0.8,
+          1.01
+        ]
+      },
+      "validation": {
+        "states": 61,
+        "joint_top1": 0.6229508196721312,
+        "read_stop_accuracy": 0.7540983606557377,
+        "read_stop_macro_f1": 0.751696065128901,
+        "read_mrr": 0.5947619047619046,
+        "stop_correct_reason": 0.8064516129032258,
+        "selection_score": 0.6564695965209789
+      },
+      "epochs": [
+        {
+          "epoch": 1,
+          "losses": {
+            "combined": 2.0485880864589703,
+            "fm": 0.0,
+            "retrieval": 1.2177384132488007,
+            "stop": 1.038562040136318
+          },
+          "validation": {
+            "states": 61,
+            "joint_top1": 0.6229508196721312,
+            "read_stop_accuracy": 0.7540983606557377,
+            "read_stop_macro_f1": 0.751696065128901,
+            "read_mrr": 0.5947619047619046,
+            "stop_correct_reason": 0.8064516129032258,
+            "selection_score": 0.6564695965209789
+          },
+          "stop_threshold": 0.45
+        },
+        {
+          "epoch": 2,
+          "losses": {
+            "combined": 1.6053739039584844,
+            "fm": 0.0,
+            "retrieval": 0.9433314830365808,
+            "stop": 0.8275530153653438
+          },
+          "validation": {
+            "states": 61,
+            "joint_top1": 0.6065573770491803,
+            "read_stop_accuracy": 0.7377049180327869,
+            "read_stop_macro_f1": 0.7359307359307359,
+            "read_mrr": 0.586084656084656,
+            "stop_correct_reason": 0.8064516129032258,
+            "selection_score": 0.6428575896881907
+          },
+          "stop_threshold": 0.5
+        },
+        {
+          "epoch": 3,
+          "losses": {
+            "combined": 1.2995354679698494,
+            "fm": 0.0,
+            "retrieval": 0.7619378165363864,
+            "stop": 0.671997014721636
+          },
+          "validation": {
+            "states": 61,
+            "joint_top1": 0.6065573770491803,
+            "read_stop_accuracy": 0.7377049180327869,
+            "read_stop_macro_f1": 0.7359307359307359,
+            "read_mrr": 0.583015873015873,
+            "stop_correct_reason": 0.8064516129032258,
+            "selection_score": 0.6418346619985964
+          },
+          "stop_threshold": 0.5
+        },
+        {
+          "epoch": 4,
+          "losses": {
+            "combined": 1.0796458022763031,
+            "fm": 0.0,
+            "retrieval": 0.6202240136737374,
+            "stop": 0.5742772217551466
+          },
+          "validation": {
+            "states": 61,
+            "joint_top1": 0.6065573770491803,
+            "read_stop_accuracy": 0.7377049180327869,
+            "read_stop_macro_f1": 0.7359307359307359,
+            "read_mrr": 0.6093518518518518,
+            "stop_correct_reason": 0.8064516129032258,
+            "selection_score": 0.6506133216105893
+          },
+          "stop_threshold": 0.5
+        },
+        {
+          "epoch": 5,
+          "losses": {
+            "combined": 0.8106989491266835,
+            "fm": 0.0,
+            "retrieval": 0.42170700460973415,
+            "stop": 0.48623992537809946
+          },
+          "validation": {
+            "states": 61,
+            "joint_top1": 0.6065573770491803,
+            "read_stop_accuracy": 0.7377049180327869,
+            "read_stop_macro_f1": 0.7359307359307359,
+            "read_mrr": 0.610132275132275,
+            "stop_correct_reason": 0.8064516129032258,
+            "selection_score": 0.6508734627040638
+          },
+          "stop_threshold": 0.5
+        },
+        {
+          "epoch": 6,
+          "losses": {
+            "combined": 0.5984428352378435,
+            "fm": 0.0,
+            "retrieval": 0.2673927022752537,
+            "stop": 0.4138126616124754
+          },
+          "validation": {
+            "states": 61,
+            "joint_top1": 0.5573770491803278,
+            "read_stop_accuracy": 0.7377049180327869,
+            "read_stop_macro_f1": 0.7370689655172413,
+            "read_mrr": 0.5711671335200746,
+            "stop_correct_reason": 0.7741935483870968,
+            "selection_score": 0.6218710494058812
+          },
+          "stop_threshold": 0.45
+        }
+      ],
+      "elapsed_seconds": 1.803733300010208
+    },
+    "D": {
+      "parameters": 470468,
+      "checkpoint": "D.pt",
+      "bytes": 1889638,
+      "selected_epoch": 6,
+      "selected_config": {
+        "width": 128,
+        "learning_rate": 0.001,
+        "weight_decay": 0.001,
+        "batch_size": 64,
+        "epochs": 6,
+        "smoke_epochs": 6,
+        "seeds": [
+          11,
+          23,
+          37
+        ],
+        "fm_weight": 1.0,
+        "retrieval_weight": 1.0,
+        "stop_weight": 0.8,
+        "stop_reason_weight": 0.5,
+        "temperature": 0.075,
+        "flow_steps": 2,
+        "max_steps": 6,
+        "stop_threshold": 0.45,
+        "stop_threshold_grid": [
+          0.35,
+          0.45,
+          0.5,
+          0.55,
+          0.65
+        ],
+        "initial_threshold": 0.55,
+        "next_threshold": 0.65,
+        "recent_threshold": 0.55,
+        "baseline_threshold_grid": [
+          -1.0,
+          0.3,
+          0.35,
+          0.4,
+          0.45,
+          0.5,
+          0.55,
+          0.6,
+          0.65,
+          0.7,
+          0.75,
+          0.8,
+          1.01
+        ]
+      },
+      "validation": {
+        "states": 61,
+        "joint_top1": 0.6229508196721312,
+        "read_stop_accuracy": 0.7377049180327869,
+        "read_stop_macro_f1": 0.7359307359307359,
+        "read_mrr": 0.6746011396011394,
+        "stop_correct_reason": 0.8064516129032258,
+        "selection_score": 0.6778275650680022
+      },
+      "epochs": [
+        {
+          "epoch": 1,
+          "losses": {
+            "combined": 2.8758603201972113,
+            "fm": 0.8264115978571702,
+            "retrieval": 1.22938846096848,
+            "stop": 1.025075275087196
+          },
+          "validation": {
+            "states": 61,
+            "joint_top1": 0.6065573770491803,
+            "read_stop_accuracy": 0.7377049180327869,
+            "read_stop_macro_f1": 0.7359307359307359,
+            "read_mrr": 0.6141810966810967,
+            "stop_correct_reason": 0.8064516129032258,
+            "selection_score": 0.6522230698870043
+          },
+          "stop_threshold": 0.5
+        },
+        {
+          "epoch": 2,
+          "losses": {
+            "combined": 2.4749680817729294,
+            "fm": 0.8287239823277149,
+            "retrieval": 1.0017015564722647,
+            "stop": 0.8056781165527575
+          },
+          "validation": {
+            "states": 61,
+            "joint_top1": 0.5901639344262295,
+            "read_stop_accuracy": 0.7377049180327869,
+            "read_stop_macro_f1": 0.7359307359307359,
+            "read_mrr": 0.5984371184371183,
+            "stop_correct_reason": 0.8064516129032258,
+            "selection_score": 0.6415105962646946
+          },
+          "stop_threshold": 0.5
+        },
+        {
+          "epoch": 3,
+          "losses": {
+            "combined": 2.2125737534628973,
+            "fm": 0.8101832290691158,
+            "retrieval": 0.8758873287274781,
+            "stop": 0.6581289253451608
+          },
+          "validation": {
+            "states": 61,
+            "joint_top1": 0.6065573770491803,
+            "read_stop_accuracy": 0.7377049180327869,
+            "read_stop_macro_f1": 0.7359307359307359,
+            "read_mrr": 0.6206593406593406,
+            "stop_correct_reason": 0.8064516129032258,
+            "selection_score": 0.6543824845464189
+          },
+          "stop_threshold": 0.5
+        },
+        {
+          "epoch": 4,
+          "losses": {
+            "combined": 1.9280646914986248,
+            "fm": 0.7561122437920234,
+            "retrieval": 0.6993973170868074,
+            "stop": 0.5906938896436081
+          },
+          "validation": {
+            "states": 61,
+            "joint_top1": 0.5901639344262295,
+            "read_stop_accuracy": 0.7377049180327869,
+            "read_stop_macro_f1": 0.7359307359307359,
+            "read_mrr": 0.6105555555555555,
+            "stop_correct_reason": 0.8064516129032258,
+            "selection_score": 0.6455500753041736
+          },
+          "stop_threshold": 0.5
+        },
+        {
+          "epoch": 5,
+          "losses": {
+            "combined": 1.6633045019124093,
+            "fm": 0.766827050282899,
+            "retrieval": 0.471229172314859,
+            "stop": 0.5315603507488263
+          },
+          "validation": {
+            "states": 61,
+            "joint_top1": 0.5901639344262295,
+            "read_stop_accuracy": 0.7377049180327869,
+            "read_stop_macro_f1": 0.7359307359307359,
+            "read_mrr": 0.6401984126984127,
+            "stop_correct_reason": 0.8064516129032258,
+            "selection_score": 0.655431027685126
+          },
+          "stop_threshold": 0.5
+        },
+        {
+          "epoch": 6,
+          "losses": {
+            "combined": 1.3934021060314243,
+            "fm": 0.7415590043421145,
+            "retrieval": 0.29052125123213435,
+            "stop": 0.45165229606307317
+          },
+          "validation": {
+            "states": 61,
+            "joint_top1": 0.6229508196721312,
+            "read_stop_accuracy": 0.7377049180327869,
+            "read_stop_macro_f1": 0.7359307359307359,
+            "read_mrr": 0.6746011396011394,
+            "stop_correct_reason": 0.8064516129032258,
+            "selection_score": 0.6778275650680022
+          },
+          "stop_threshold": 0.45
+        }
+      ],
+      "elapsed_seconds": 0.4230132000084268
+    }
+  }
+}

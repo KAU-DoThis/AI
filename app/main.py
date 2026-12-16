@@ -1,11 +1,12 @@
 import os
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.api.v1 import agent_events, initial_blocks, jobs
+from app.core.internal_auth import require_internal_token
 from app.core.runtime import Runtime, create_sqs
 from app.core.settings import Settings
 from app.schemas.finance import MAX_CHAT_BYTES
@@ -60,6 +61,12 @@ def create_app(settings=None, sqs_factory=create_sqs):
     @app.get("/health")
     async def health():
         return {"status": "ok", "agent_runtime": "in_memory"}
+
+    @app.get("/internal/ai/memory/status", dependencies=[Depends(require_internal_token)])
+    async def memory_status(request: Request):
+        runtime = request.app.state.runtime
+        return {"generalEnabled": bool(runtime.general_memory), "generalState": runtime.general_memory_state,
+                "mindmap": dict(runtime.mindmap_status)}
 
     return app
 

@@ -3,11 +3,13 @@ import asyncio
 import json
 import logging
 from collections.abc import Awaitable, Callable
+from contextlib import nullcontext
 from dataclasses import replace
 from typing import Generic
 
 from pydantic import TypeAdapter
 
+from .general.policies import restricted
 from .contracts import (ConversationSnapshot, EventText, MemoryEngine, MemoryExtractor, MemoryQuery,
                         MemoryRecord, MemoryRepository, Scope, Tx, identity, owner_key)
 
@@ -28,6 +30,7 @@ class MemoryService(Generic[Tx]):
         self._recall_limit = recall_limit
         self._max_per_user = max_per_user
         self._max_total = max_total
+        self.write_lock = None
 
     async def start(self) -> None:
         def initialize():
@@ -52,6 +55,10 @@ class MemoryService(Generic[Tx]):
         if await asyncio.to_thread(committed):
             return True
         events = await self._extractor.extract(snapshot)
+        async with self.write_lock(snapshot.user_id) if self.write_lock else nullcontext():
+            return await self._write_events(snapshot, events, begin_write)
+
+    async def _write_events(self, snapshot, events, begin_write):
         if begin_write is not None and not begin_write():
             return False
         write = asyncio.create_task(asyncio.to_thread(self._persist, snapshot, events))
@@ -64,8 +71,10 @@ class MemoryService(Generic[Tx]):
         return True
 
     def _persist(self, snapshot: ConversationSnapshot, events: list[str]) -> None:
-        events = _EVENTS.validate_python(events, strict=True)
+        events = [event for event in _EVENTS.validate_python(events, strict=True) if not restricted(event)]
         owner = snapshot.user_id
+        prepare = getattr(self._engine, "prepare_index", None)
+        prepared = prepare(events) if prepare else None
         with self._repository.transaction(write=True) as tx:
             if not self._repository.claim(tx, snapshot):
                 return
@@ -73,7 +82,10 @@ class MemoryService(Generic[Tx]):
             records = [self._repository.insert(tx, snapshot, index, content)
                        for index, content in enumerate(events[first:], start=first + 1)]
             if records:
-                self._engine.index(tx, owner, records)
+                if prepared is None:
+                    self._engine.index(tx, owner, records)
+                else:
+                    self._engine.index(tx, owner, records, prepared)
             self._remove(tx, owner, self._repository.excess_for_user(tx, owner, self._max_per_user))
             for victim, keys in self._repository.global_excess(tx, self._max_total).items():
                 self._remove(tx, victim, keys)
@@ -111,7 +123,7 @@ class MemoryService(Generic[Tx]):
                 if query.scope == "session" and record.session_id != query.session_id:
                     continue
                 key = identity(record.content)
-                if key not in seen:
+                if key not in seen and not restricted(record.content):
                     seen.add(key)
                     records.append(record)
                     if len(records) == query.limit:
@@ -160,6 +172,16 @@ class MemoryService(Generic[Tx]):
                 records = self._repository.list_user(tx, user_id)
                 self._remove(tx, user_id, [r.memory_id for r in records])
                 self._repository.forget_batches(tx, user_id)
+
+        await asyncio.to_thread(remove)
+
+    async def delete_matching(self, user_id: int, matches: Callable[[str], bool]) -> None:
+        owner_key(user_id)
+
+        def remove():
+            with self._repository.transaction(write=True) as tx:
+                records = self._repository.list_user(tx, user_id)
+                self._remove(tx, user_id, [r.memory_id for r in records if matches(r.content)])
 
         await asyncio.to_thread(remove)
 

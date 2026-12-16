@@ -1,0 +1,201 @@
+diff --git a/ai_worker/exceptions.py b/ai_worker/exceptions.py
+--- a/ai_worker/exceptions.py
++++ b/ai_worker/exceptions.py
+@@ -45,6 +45,10 @@
+     code = "BACKEND_ERROR"
+ 
+ 
++class InvalidModelJSON(BackendError):
++    code = "INVALID_MODEL_JSON"
++
++
+ class PageUnavailable(WorkerError):
+     """검색 서버가 웹페이지 본문을 못 가져왔다고 알림 (success=false)."""
+ 
+diff --git a/ai_worker/schemas/errors.py b/ai_worker/schemas/errors.py
+--- a/ai_worker/schemas/errors.py
++++ b/ai_worker/schemas/errors.py
+@@ -13,6 +13,7 @@
+     TIMEOUT = "TIMEOUT"                          # 엔진의 시간 초과. 요청 기한 때문이면 결과는 EXPIRED_REQUEST
+     MODEL_NOT_SERVED = "MODEL_NOT_SERVED"        # 이 노드에 없는 모델
+     BAD_REQUEST = "BAD_REQUEST"                  # 확인된 형식 오류
++    INVALID_MODEL_JSON = "INVALID_MODEL_JSON"
+     BACKEND_ERROR = "BACKEND_ERROR"              # 엔진 거절·응답 계약 위반 등
+     EXPIRED_REQUEST = "EXPIRED_REQUEST"          # 요청 기한이 지남 (추론 전·추론 중 모두)
+     UNSUPPORTED_TASK = "UNSUPPORTED_TASK"        # 이 큐가 받지 않는 작업 이름
+@@ -25,6 +26,7 @@
+     ErrorCode.TIMEOUT: True,
+     ErrorCode.MODEL_NOT_SERVED: False,
+     ErrorCode.BAD_REQUEST: False,
++    ErrorCode.INVALID_MODEL_JSON: False,
+     ErrorCode.BACKEND_ERROR: False,
+     ErrorCode.EXPIRED_REQUEST: False,  # 같은 요청을 다시 보내도 이미 지난 기한이다
+     ErrorCode.UNSUPPORTED_TASK: False,
+diff --git a/ai_worker/host/proxy.py b/ai_worker/host/proxy.py
+--- a/ai_worker/host/proxy.py
++++ b/ai_worker/host/proxy.py
+@@ -17,6 +17,7 @@
+     BackendUnavailable,
+     BadRequest,
+     InferenceTimeout,
++    InvalidModelJSON,
+     ModelNotServed,
+     PageUnavailable,
+     UnsupportedFeature,
+@@ -38,6 +39,7 @@
+     ErrorCode.BACKEND_UNAVAILABLE: BackendUnavailable,
+     ErrorCode.MODEL_NOT_SERVED: ModelNotServed,
+     ErrorCode.BAD_REQUEST: BadRequest,
++    ErrorCode.INVALID_MODEL_JSON: InvalidModelJSON,
+     ErrorCode.BACKEND_ERROR: BackendError,
+     ErrorCode.UNSUPPORTED_FEATURE: UnsupportedFeature,
+     ErrorCode.PAGE_UNAVAILABLE: PageUnavailable,
+diff --git a/ai_worker/schemas/v1.py b/ai_worker/schemas/v1.py
+--- a/ai_worker/schemas/v1.py
++++ b/ai_worker/schemas/v1.py
+@@ -59,6 +59,7 @@
+     ErrorCode.TIMEOUT: ("MODEL_TIMEOUT", "Model timed out."),
+     ErrorCode.MODEL_NOT_SERVED: ("UNSUPPORTED_MODEL", "This worker does not serve the requested model."),
+     ErrorCode.BAD_REQUEST: ("INVALID_PAYLOAD", "Request does not match the protocol."),
++    ErrorCode.INVALID_MODEL_JSON: ("INFERENCE_FAILED", "INVALID_MODEL_JSON"),
+     ErrorCode.BACKEND_ERROR: ("INFERENCE_FAILED", "Inference failed."),
+     ErrorCode.EXPIRED_REQUEST: ("EXPIRED_REQUEST", "Request expired."),
+     ErrorCode.UNSUPPORTED_FEATURE: ("UNSUPPORTED_FEATURE", "The requested feature is not supported."),
+diff --git a/ai_worker/schemas/jsonsafe.py b/ai_worker/schemas/jsonsafe.py
+--- a/ai_worker/schemas/jsonsafe.py
++++ b/ai_worker/schemas/jsonsafe.py
+@@ -18,6 +18,10 @@
+ 
+ class NotJson(ValueError):
+     """JSON 문법 오류, 또는 파서 재귀 한계."""
++
++
++class InvalidSyntax(NotJson):
++    """Distinguish a syntax violation from recursion exhaustion without exporting text."""
+ 
+ 
+ @dataclass
+@@ -76,7 +80,9 @@
+     try:
+         data = json.loads(text, object_pairs_hook=pairs, parse_constant=no_constant,
+                           parse_float=number_float, parse_int=number_int)
+-    except (json.JSONDecodeError, RecursionError):
++    except json.JSONDecodeError as exc:
++        raise InvalidSyntax("extra_data" if exc.msg == "Extra data" else "syntax") from None
++    except RecursionError:
+         raise NotJson("not_json") from None
+     return Parsed(data, duplicated, bad, keep)
+ 
+diff --git a/ai_worker/inference/llm/chat_format.py b/ai_worker/inference/llm/chat_format.py
+--- a/ai_worker/inference/llm/chat_format.py
++++ b/ai_worker/inference/llm/chat_format.py
+@@ -5,7 +5,7 @@
+ 
+ - 도구 인자와 구조화 출력은 JSON 객체로 풀어서 준다. 못 풀면 BACKEND_ERROR("bad_output").
+   도구 인자·구조화 출력이 스키마에 맞는지는 AI 서버가 검사한다.
+-- length로 끝난 출력은 불완전하다. 도구 인자·구조화 출력을 풀지 않고 length 그대로 알린다 (AI 서버가 실패 처리).
++- 구조화 본문의 문법 오류만 별도로 알린다. length는 추가 출력이 확인된 경우 외에는 그대로 실패한다.
+ - vLLM이 모르는 양식 조건(uniqueItems)은 vLLM 쪽으로 보낼 때만 뺀다. 그 조건은 AI 서버가 원래 양식으로 답을 검사해 지킨다 (D63).
+ - 엔진이 준 도구 호출 ID가 없거나, 규칙에 안 맞거나, 대화 안에서 겹치면 새로 만든다 (ID는 대화에서 고유해야 함).
+ """
+@@ -17,7 +17,7 @@
+ from collections.abc import Collection, Mapping, Sequence
+ from typing import Any
+ 
+-from ai_worker.exceptions import BackendError, UnsupportedFeature
++from ai_worker.exceptions import BackendError, InvalidModelJSON, UnsupportedFeature
+ from ai_worker.schemas import jsonsafe
+ from ai_worker.schemas.internal import LlmResponse
+ 
+@@ -166,13 +166,22 @@
+     if not (content is None or isinstance(content, str)) or not isinstance(calls, list):
+         raise BackendError("bad_response")
+     if reason == "length":
++        # A truncated string is still a length failure. Only a definite tail can be classified.
++        if structured and not calls and content and not jsonsafe.too_deep(content, _MAX_DEPTH):
++            try:
++                jsonsafe.loads(content)
++            except jsonsafe.InvalidSyntax as exc:
++                if str(exc) == "extra_data":
++                    raise InvalidModelJSON("bad_output") from None
++            except jsonsafe.NotJson:
++                pass
+         return _result(content, [], "length", None)
+     if reason not in ("stop", "tool_calls"):
+         raise BackendError("bad_response")
+     if structured:
+         if calls:
+             raise BackendError("bad_output")
+-        return _result(None, [], "stop", _object(content))
++        return _result(None, [], "stop", _object(content, structured=True))
+     if calls:
+         return _result(content, _calls(calls, messages), "tool_calls", None)
+     if reason == "tool_calls" or content is None or not content.strip():
+@@ -202,7 +211,7 @@
+     return out
+ 
+ 
+-def _object(value: Any) -> dict[str, Any]:
++def _object(value: Any, *, structured: bool = False) -> dict[str, Any]:
+     """JSON 객체로 푼다. 결과 큐로 못 보낼 값(NaN·중복 키·깊은 중첩 등)은 실패."""
+     if isinstance(value, dict):  # Ollama는 이미 객체로 준다. 같은 검사를 거치게 글자로 되돌린다
+         value = json.dumps(value)
+@@ -210,6 +219,10 @@
+         raise BackendError("bad_output")
+     try:
+         parsed = jsonsafe.loads(value)
++    except jsonsafe.InvalidSyntax:
++        if structured and value.strip():
++            raise InvalidModelJSON("bad_output") from None
++        raise BackendError("bad_output") from None
+     except jsonsafe.NotJson:
+         raise BackendError("bad_output") from None
+     if (parsed.duplicated or parsed.bad_number or not isinstance(parsed.data, dict)
+diff --git a/tests/unit/test_structured_failure.py b/tests/unit/test_structured_failure.py
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/test_structured_failure.py
+@@ -0,0 +1,43 @@
++import json
++import uuid
++
++import pytest
++
++from ai_worker.exceptions import BackendError, InvalidModelJSON
++from ai_worker.host import ipc, proxy
++from ai_worker.inference.llm.chat_format import from_ollama
++from ai_worker.schemas.errors import ErrorCode
++from ai_worker.schemas.internal import Failure
++from ai_worker.schemas.v1 import V1Codec, LLM
++
++
++def generated(text, reason="stop", calls=None):
++    return from_ollama({"done": True, "done_reason": reason, "message": {
++        "content": text, "tool_calls": calls}}, [], True).response
++
++
++@pytest.mark.parametrize("text,reason", [('{}{}', 'stop'), ('{}tail', 'length'), ('{"field":', 'stop')])
++def test_signal_survives_child_and_v1(text, reason):
++    with pytest.raises(InvalidModelJSON) as failure:
++        generated(text, reason)
++    reply = ipc.parse_child(ipc.dump({"t": "error", "id": 1, "code": failure.value.code}))
++    error = proxy._ERRORS[reply.code]("bad_output")
++    codec = V1Codec(LLM, reply_to="local")
++    raw = codec.encode(Failure(str(uuid.uuid4()), "local", ErrorCode(error.code)))
++    assert json.loads(raw)["error"] == {
++        "code": "INFERENCE_FAILED", "message": "INVALID_MODEL_JSON", "retryable": False}
++
++
++@pytest.mark.parametrize("text", ['{"x":2,"x":3}', '[]', '{"n":NaN}', ""])
++def test_other_failures_are_not_syntax(text):
++    with pytest.raises(BackendError) as error:
++        generated(text)
++    assert error.value.code == "BACKEND_ERROR"
++
++
++def test_truncation_and_tool_conflicts_do_not_trigger_regeneration():
++    assert generated('{"x":', "length")["finish_reason"] == "length"
++    with pytest.raises(BackendError) as error:
++        generated("{}{}", calls=[{}])
++    assert error.value.code == "BACKEND_ERROR"
++    assert generated(' {"x":"{}"} ')["structured_output"] == {"x": "{}"}

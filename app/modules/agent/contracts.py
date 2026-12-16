@@ -11,6 +11,26 @@ from .progress import ProgressReporter
 
 Message = dict[str, Any]
 
+
+def trim_history(messages: list[Message], history_count: int, definitions: dict | list) -> None:
+    """Reserve 16 KiB of the 256 KiB worker envelope for host-added fields and guidance.
+
+    Remove complete old turns from this inference copy only. The current input,
+    its tool evidence and the persisted dialogue must remain intact.
+    """
+    if not history_count:
+        return
+    overflow = len(json.dumps([messages, definitions], ensure_ascii=False).encode()) - 240 * 1024
+    if overflow <= 0:
+        return
+    for index in range(1, history_count + 1):
+        message = messages[index]
+        overflow -= len(json.dumps(message, ensure_ascii=False).encode()) + 2
+        if overflow <= 0 and message["role"] == "assistant" and not message.get("tool_calls"):
+            break
+    del messages[1:index + 1]
+
+
 @dataclass(frozen=True)
 class ToolCall:
     id: str
@@ -52,7 +72,7 @@ class AgentInput:
     progress: ProgressReporter | None = None
     context: dict[str, Any] = field(default_factory=dict)
     inbox: InputInbox | None = None
-    recall: Callable[[str], Awaitable[list[str]]] | None = None
+    recall: Callable[[str], Awaitable[list[str] | dict[str, Any]]] | None = None
     system_context: str = ""  # Host instructions, separate from user data and history.
 
     @property
@@ -84,7 +104,12 @@ class AgentInput:
         hits = await self.recall(query)
         if not hits:
             return self
-        return replace(self, context={**self.context, "recalledMemories": hits})
+        # A memory provider must not override trusted host data such as a financial snapshot.
+        if isinstance(hits, dict):
+            extra = {key: hits[key] for key in ("memory", "recalledMemories") if key in hits}
+        else:
+            extra = {"recalledMemories": hits}
+        return replace(self, context={**self.context, **extra})
 
 @dataclass(frozen=True)
 class AgentResult:
@@ -95,6 +120,9 @@ class AgentResult:
     input_version: int = 0
     # Unresolved tool failures in the final plan, excluding repaired attempts.
     unverified_tools: tuple[str, ...] = ()
+    # Job-local proposals for input_version. Only the host can commit them.
+    memory_actions: tuple[dict, ...] = ()
+    memory_rejected: bool = False
 
 class Agent(Protocol):
     async def run(self, request: AgentInput, tools: ToolExecutor) -> AgentResult: ...

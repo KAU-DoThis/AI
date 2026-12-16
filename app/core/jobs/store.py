@@ -38,6 +38,7 @@ class Job:
     result: dict | None = None
     error: dict | None = None
     stop_reason: tuple[str, dict | None] | None = None
+    finalizing: bool = False  # Internal input fence. Public status remains running.
     seq: int = 0
     events: deque = field(default_factory=deque)
 

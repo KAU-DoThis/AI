@@ -1,0 +1,120 @@
+diff --git a/evaluation/infra.py b/evaluation/infra.py
+--- a/evaluation/infra.py
++++ b/evaluation/infra.py
+@@ -23,7 +23,8 @@
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ load_dotenv(ROOT / ".env")
+-TARGET = Path(os.getenv("EVAL_TARGET", ROOT.parent / "fintris_ai")).resolve()
++TARGET = ROOT.parents[1]
++from .json_output import strict_object
+ HOST = "http://127.0.0.1:11434"
+ REV = "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3"
+ WEIGHTS = Path(
+@@ -202,6 +203,9 @@
+     return request
+ 
+ 
++class InvalidGeneration(Exception):
++    pass
++
+ def convert(output, fmt):
+     msg = output["message"]
+     calls = [
+@@ -212,7 +216,12 @@
+         }
+         for c in msg.get("tool_calls", [])
+     ]
+-    value = json.loads(msg["content"]) if fmt is not None else None
++    try:
++        value = strict_object(msg["content"]) if fmt is not None else None
++    except json.JSONDecodeError as exc:
++        raise InvalidGeneration("Invalid structured response syntax") from exc
++    if output.get("done") is not True or (fmt is not None and calls):
++        raise ValueError("Incomplete or conflicting response")
+     return dict(
+         content=msg.get("content") or None,
+         structured_output=value,
+@@ -313,6 +322,7 @@
+             response = dict(version=1, request_id=env["request_id"], ok=False, error=None, result=None)
+             try:
+                 request = adapt(pay, self.cfg)
++                record.update(payload=pay)
+                 schema = request.get("format")
+                 stage = (
+                     "planner" if schema and "oneOf" in schema else "structured" if schema else "executor"
+@@ -327,6 +337,7 @@
+                 out = self.model_client.post(HOST + "/api/chat", json=request).raise_for_status().json()
+                 record.update(
+                     raw=out["message"].get("content"),
++                    protocol_done=out.get("done"),tool_calls=out["message"].get("tool_calls",[]),
+                     done=out.get("done_reason"),
+                     input_tokens=out.get("prompt_eval_count"),
+                     output_tokens=out.get("eval_count"),
+@@ -349,14 +360,14 @@
+             except Exception as exc:
+                 error = (
+                     "INVALID_MODEL_JSON"
+-                    if isinstance(exc, json.JSONDecodeError)
++                    if isinstance(exc, InvalidGeneration)
+                     else "MODEL_TIMEOUT"
+                     if isinstance(exc, httpx.TimeoutException)
+                     else "INFRASTRUCTURE_ERROR"
+                 )
+                 record.update(error=error, detail=str(exc)[:260])
+                 response["error"] = dict(
+-                    code="MODEL_TIMEOUT" if error == "MODEL_TIMEOUT" else "INFERENCE_FAILED",
++                    code=error if error in {"MODEL_TIMEOUT","INVALID_MODEL_JSON"} else "INFERENCE_FAILED",
+                     message=error,
+                     retryable=False,
+                 )
+@@ -419,6 +430,8 @@
+             AWS_ACCESS_KEY_ID="local-only",
+             AWS_SECRET_ACCESS_KEY="dummy",
+             AWS_EC2_METADATA_DISABLED="true",
++            GM_TRACE=str(self.folder/"memory.jsonl"),
++            PYTHONPATH=str(ROOT),
+             AWS_CONFIG_FILE=os.devnull,
+             AWS_SHARED_CREDENTIALS_FILE=os.devnull,
+             AWS_ENDPOINT_URL_SQS=self.url,
+@@ -453,7 +466,7 @@
+             "-B",
+             "-m",
+             "uvicorn",
+-            "app.main:app",
++            "observer:app",
+             "--app-dir",
+             str(TARGET),
+             "--host",
+diff --git a/evaluation/json_output.py b/evaluation/json_output.py
+new file mode 100644
+--- /dev/null
++++ b/evaluation/json_output.py
+@@ -0,0 +1,27 @@
++"""Strict JSON boundaries for result envelopes and raw structured worker output."""
++import json
++import math
++
++
++def _object(pairs):
++    result = {}
++    for key, value in pairs:
++        if key in result:
++            raise ValueError("Duplicate JSON field")
++        result[key] = value
++    return result
++
++
++def _finite(value):
++    number = float(value)
++    if not math.isfinite(number):
++        raise ValueError("Non-finite JSON number")
++    return number
++
++
++def strict_object(text: str | bytes) -> dict:
++    """A syntax error is distinct from a duplicate field, non-object or invalid number."""
++    obj = json.loads(text, object_pairs_hook=_object, parse_constant=_finite, parse_float=_finite)
++    if not isinstance(obj, dict):
++        raise ValueError("Expected JSON object")
++    return obj

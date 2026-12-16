@@ -15,7 +15,8 @@ class Services:
         self.runtime = runtime
         self.current_progress = ContextVar("service_progress")
         self.classifier = classify.build_classifier(runtime.settings, self.request)
-        self.room = CoachRoomService(self.request, runtime.settings.llm_alias)
+        self.room = CoachRoomService(self.request, runtime.settings.llm_alias,
+                                     getattr(runtime, "memory_coordinator", None))
         self.messages = MessageGenerationService(self.request, runtime.settings.llm_alias)
         self.allocation = AllocationProposalService(self.request, runtime.settings.llm_alias)
 
@@ -79,5 +80,8 @@ class Services:
 
     async def chat(self, body, progress):
         job = progress.ctx.job
-        execution = await self.runtime.agents.chat(body, job_id=job.job_id, progress=progress, inbox=job.inbox)
+        execution = await self.runtime.agents.chat(
+            body, job_id=job.job_id, progress=progress, inbox=job.inbox,
+            finalize=lambda version: self.runtime.jobs.finalize_chat(job, version),
+        )
         return build_chat_response(execution)

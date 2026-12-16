@@ -1,0 +1,22 @@
+{
+  "version": "fintris-recall-ko-v1",
+  "seed": 20261202,
+  "split_sizes": {"train": 16, "validation": 4, "test": 4},
+  "sessions_per_user": 8,
+  "messages_per_session": [4, 10],
+  "memories_per_user": [20, 30],
+  "questions_per_user": 12,
+  "pilot_users": 2,
+  "pilot_dialogue_format_users": ["u01", "u02"],
+  "semantic_repairs": 1,
+  "provider": {
+    "models": {"dialogue": "gemma4:12b", "annotation": "gemma4:12b", "review": "qwen3.5:9b", "adjudicate": "qwen3.8:27b"},
+    "model_digests": {"qwen3.8:27b":"22130167c4c20e20c7b71454612966ca8e8171e9b3cc8ab6ce8aa6cbfec79643"},
+    "temperatures": {"dialogue":0.75,"annotation":0.1,"review":0.0,"adjudicate":0.0},
+    "runner_recovery": {"version":"cuda-batch32-v1","num_batch":32},
+    "cpu_runner_recovery": {"version":"cpu-after-gpu-access-v1","num_batch":64,"timeout_seconds":1200},
+    "concurrency": 1, "retries": 1, "max_requests": 900, "max_output_tokens": 8192,
+    "max_total_output_tokens": 1450000, "context_window": 24576, "timeout_seconds": 300,
+    "seed": 1701
+  }
+}

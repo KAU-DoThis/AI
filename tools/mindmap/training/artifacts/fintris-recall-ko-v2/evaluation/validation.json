@@ -1,0 +1,3296 @@
+{
+  "11": {
+    "A": {
+      "step": {
+        "states": 605,
+        "read_states": 315,
+        "next_accuracy": 0.7142857142857143,
+        "recall_at_k_any": {
+          "1": 0.7142857142857143,
+          "3": 0.8603174603174604,
+          "5": 0.9333333333333333
+        },
+        "recall_at_k_set": {
+          "1": 0.6121164021164021,
+          "3": 0.847989417989418,
+          "5": 0.9312169312169312
+        },
+        "mrr": 0.8030550401978973,
+        "action_accuracy": 0.7371900826446282,
+        "action": {
+          "READ": {
+            "support": 315,
+            "predicted": 174,
+            "precision": 0.9482758620689655,
+            "recall": 0.5238095238095238,
+            "f1": 0.6748466257668712
+          },
+          "STOP": {
+            "support": 290,
+            "predicted": 431,
+            "precision": 0.6519721577726219,
+            "recall": 0.9689655172413794,
+            "f1": 0.7794729542302358
+          }
+        },
+        "action_macro_f1": 0.7271597899985535,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 267,
+            "predicted": 404,
+            "precision": 0.6608910891089109,
+            "recall": 1.0,
+            "f1": 0.7958271236959762
+          },
+          "no_useful_memory": {
+            "support": 16,
+            "predicted": 24,
+            "precision": 0.4583333333333333,
+            "recall": 0.6875,
+            "f1": 0.55
+          },
+          "current_context_sufficient": {
+            "support": 7,
+            "predicted": 3,
+            "precision": 1.0,
+            "recall": 0.42857142857142855,
+            "f1": 0.6
+          }
+        },
+        "history_contrast": {
+          "queries": 178,
+          "pairs": 571,
+          "both_correct": 0.4010507880910683,
+          "query_macro": 0.47512038523274475,
+          "read_vs_read_pairs": 107,
+          "read_vs_read_both_correct": 0.0,
+          "same_depth_pairs": 30,
+          "same_depth_both_correct": 0.0
+        }
+      },
+      "rollout": {
+        "queries": 201,
+        "positive_queries": 178,
+        "gated_queries": 77,
+        "strict_success": 0.36318407960199006,
+        "evidence_set_success": 0.33146067415730335,
+        "ordered_evidence_success": 0.33146067415730335,
+        "gated_success": 0.0,
+        "gated_ordered_acquisition": 0.0,
+        "unnecessary_read_rate": 0.19540229885057472,
+        "premature_stop_rate": 0.6685393258426966,
+        "extra_search_rate": 0.04477611940298507,
+        "mean_reads": 0.8656716417910447,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 201,
+        "change_cancel_queries": 26,
+        "change_cancel_accuracy": 0.5769230769230769,
+        "explicit_correction_cancel_queries": 26,
+        "explicit_correction_cancel_accuracy": 0.5769230769230769,
+        "by_type": {
+          "bridge": {
+            "n": 77,
+            "strict_success": 0.0
+          },
+          "change": {
+            "n": 11,
+            "strict_success": 0.0
+          },
+          "current_context_sufficient": {
+            "n": 7,
+            "strict_success": 0.42857142857142855
+          },
+          "direct": {
+            "n": 30,
+            "strict_success": 0.9666666666666667
+          },
+          "historical_vs_current": {
+            "n": 15,
+            "strict_success": 1.0
+          },
+          "multi": {
+            "n": 30,
+            "strict_success": 0.0
+          },
+          "no_useful_memory": {
+            "n": 16,
+            "strict_success": 0.6875
+          },
+          "polarity": {
+            "n": 15,
+            "strict_success": 1.0
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 174,
+        "outside_teacher_prefixes": 34,
+        "mean_teacher_self_state_cosine": 1.000000068511086
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 77,
+        "actual_next_top1": 0.3116883116883117,
+        "replaced_history_next_top1": 0.3116883116883117
+      },
+      "parameters": 0,
+      "checkpoint_bytes": 3721,
+      "field_evaluations_per_read": 0
+    },
+    "B": {
+      "step": {
+        "states": 605,
+        "read_states": 315,
+        "next_accuracy": 0.7492063492063492,
+        "recall_at_k_any": {
+          "1": 0.7492063492063492,
+          "3": 0.9047619047619048,
+          "5": 0.9682539682539683
+        },
+        "recall_at_k_set": {
+          "1": 0.6470370370370371,
+          "3": 0.8924338624338625,
+          "5": 0.9661375661375661
+        },
+        "mrr": 0.8388170823885109,
+        "action_accuracy": 0.7371900826446282,
+        "action": {
+          "READ": {
+            "support": 315,
+            "predicted": 200,
+            "precision": 0.89,
+            "recall": 0.5650793650793651,
+            "f1": 0.6912621359223301
+          },
+          "STOP": {
+            "support": 290,
+            "predicted": 405,
+            "precision": 0.6617283950617284,
+            "recall": 0.9241379310344827,
+            "f1": 0.7712230215827338
+          }
+        },
+        "action_macro_f1": 0.731242578752532,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 267,
+            "predicted": 404,
+            "precision": 0.6608910891089109,
+            "recall": 1.0,
+            "f1": 0.7958271236959762
+          },
+          "no_useful_memory": {
+            "support": 16,
+            "predicted": 1,
+            "precision": 1.0,
+            "recall": 0.0625,
+            "f1": 0.11764705882352941
+          },
+          "current_context_sufficient": {
+            "support": 7,
+            "predicted": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "history_contrast": {
+          "queries": 178,
+          "pairs": 571,
+          "both_correct": 0.404553415061296,
+          "query_macro": 0.4901016586409845,
+          "read_vs_read_pairs": 107,
+          "read_vs_read_both_correct": 0.0,
+          "same_depth_pairs": 30,
+          "same_depth_both_correct": 0.0
+        }
+      },
+      "rollout": {
+        "queries": 201,
+        "positive_queries": 178,
+        "gated_queries": 77,
+        "strict_success": 0.31343283582089554,
+        "evidence_set_success": 0.34831460674157305,
+        "ordered_evidence_success": 0.34831460674157305,
+        "gated_success": 0.0,
+        "gated_ordered_acquisition": 0.0,
+        "unnecessary_read_rate": 0.29,
+        "premature_stop_rate": 0.651685393258427,
+        "extra_search_rate": 0.10945273631840796,
+        "mean_reads": 0.9950248756218906,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 201,
+        "change_cancel_queries": 26,
+        "change_cancel_accuracy": 0.7307692307692307,
+        "explicit_correction_cancel_queries": 26,
+        "explicit_correction_cancel_accuracy": 0.7307692307692307,
+        "by_type": {
+          "bridge": {
+            "n": 77,
+            "strict_success": 0.0
+          },
+          "change": {
+            "n": 11,
+            "strict_success": 0.36363636363636365
+          },
+          "current_context_sufficient": {
+            "n": 7,
+            "strict_success": 0.0
+          },
+          "direct": {
+            "n": 30,
+            "strict_success": 0.9333333333333333
+          },
+          "historical_vs_current": {
+            "n": 15,
+            "strict_success": 1.0
+          },
+          "multi": {
+            "n": 30,
+            "strict_success": 0.0
+          },
+          "no_useful_memory": {
+            "n": 16,
+            "strict_success": 0.0625
+          },
+          "polarity": {
+            "n": 15,
+            "strict_success": 1.0
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 200,
+        "outside_teacher_prefixes": 58,
+        "mean_teacher_self_state_cosine": 1.0000000551342965
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 77,
+        "actual_next_top1": 0.5714285714285714,
+        "replaced_history_next_top1": 0.06493506493506493
+      },
+      "parameters": 0,
+      "checkpoint_bytes": 3721,
+      "field_evaluations_per_read": 0
+    },
+    "B_graph": {
+      "step": {
+        "states": 605,
+        "read_states": 315,
+        "next_accuracy": 0.7174603174603175,
+        "recall_at_k_any": {
+          "1": 0.7174603174603175,
+          "3": 0.8666666666666667,
+          "5": 0.9619047619047619
+        },
+        "recall_at_k_set": {
+          "1": 0.6152910052910053,
+          "3": 0.8543386243386244,
+          "5": 0.9597883597883597
+        },
+        "mrr": 0.8110430839002267,
+        "action_accuracy": 0.7371900826446282,
+        "action": {
+          "READ": {
+            "support": 315,
+            "predicted": 200,
+            "precision": 0.89,
+            "recall": 0.5650793650793651,
+            "f1": 0.6912621359223301
+          },
+          "STOP": {
+            "support": 290,
+            "predicted": 405,
+            "precision": 0.6617283950617284,
+            "recall": 0.9241379310344827,
+            "f1": 0.7712230215827338
+          }
+        },
+        "action_macro_f1": 0.731242578752532,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 267,
+            "predicted": 404,
+            "precision": 0.6608910891089109,
+            "recall": 1.0,
+            "f1": 0.7958271236959762
+          },
+          "no_useful_memory": {
+            "support": 16,
+            "predicted": 1,
+            "precision": 1.0,
+            "recall": 0.0625,
+            "f1": 0.11764705882352941
+          },
+          "current_context_sufficient": {
+            "support": 7,
+            "predicted": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "history_contrast": {
+          "queries": 178,
+          "pairs": 571,
+          "both_correct": 0.404553415061296,
+          "query_macro": 0.4901016586409845,
+          "read_vs_read_pairs": 107,
+          "read_vs_read_both_correct": 0.0,
+          "same_depth_pairs": 30,
+          "same_depth_both_correct": 0.0
+        }
+      },
+      "rollout": {
+        "queries": 201,
+        "positive_queries": 178,
+        "gated_queries": 77,
+        "strict_success": 0.31343283582089554,
+        "evidence_set_success": 0.34831460674157305,
+        "ordered_evidence_success": 0.34831460674157305,
+        "gated_success": 0.0,
+        "gated_ordered_acquisition": 0.0,
+        "unnecessary_read_rate": 0.29,
+        "premature_stop_rate": 0.651685393258427,
+        "extra_search_rate": 0.10945273631840796,
+        "mean_reads": 0.9950248756218906,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 201,
+        "change_cancel_queries": 26,
+        "change_cancel_accuracy": 0.7307692307692307,
+        "explicit_correction_cancel_queries": 26,
+        "explicit_correction_cancel_accuracy": 0.7307692307692307,
+        "by_type": {
+          "bridge": {
+            "n": 77,
+            "strict_success": 0.0
+          },
+          "change": {
+            "n": 11,
+            "strict_success": 0.36363636363636365
+          },
+          "current_context_sufficient": {
+            "n": 7,
+            "strict_success": 0.0
+          },
+          "direct": {
+            "n": 30,
+            "strict_success": 0.9333333333333333
+          },
+          "historical_vs_current": {
+            "n": 15,
+            "strict_success": 1.0
+          },
+          "multi": {
+            "n": 30,
+            "strict_success": 0.0
+          },
+          "no_useful_memory": {
+            "n": 16,
+            "strict_success": 0.0625
+          },
+          "polarity": {
+            "n": 15,
+            "strict_success": 1.0
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 200,
+        "outside_teacher_prefixes": 58,
+        "mean_teacher_self_state_cosine": 1.0000000551342965
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 77,
+        "actual_next_top1": 0.6103896103896104,
+        "replaced_history_next_top1": 0.05194805194805195
+      },
+      "parameters": 0,
+      "checkpoint_bytes": 3721,
+      "field_evaluations_per_read": 0
+    },
+    "C": {
+      "step": {
+        "states": 605,
+        "read_states": 315,
+        "next_accuracy": 0.8761904761904762,
+        "recall_at_k_any": {
+          "1": 0.8761904761904762,
+          "3": 0.9714285714285714,
+          "5": 0.9936507936507937
+        },
+        "recall_at_k_set": {
+          "1": 0.774021164021164,
+          "3": 0.9601587301587301,
+          "5": 0.9915343915343915
+        },
+        "mrr": 0.9245238095238096,
+        "action_accuracy": 0.9851239669421488,
+        "action": {
+          "READ": {
+            "support": 315,
+            "predicted": 312,
+            "precision": 0.9903846153846154,
+            "recall": 0.9809523809523809,
+            "f1": 0.9856459330143541
+          },
+          "STOP": {
+            "support": 290,
+            "predicted": 293,
+            "precision": 0.9795221843003413,
+            "recall": 0.9896551724137931,
+            "f1": 0.9845626072041166
+          }
+        },
+        "action_macro_f1": 0.9851042701092354,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 267,
+            "predicted": 270,
+            "precision": 0.9814814814814815,
+            "recall": 0.9925093632958801,
+            "f1": 0.9869646182495344
+          },
+          "no_useful_memory": {
+            "support": 16,
+            "predicted": 16,
+            "precision": 0.9375,
+            "recall": 0.9375,
+            "f1": 0.9375
+          },
+          "current_context_sufficient": {
+            "support": 7,
+            "predicted": 7,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "history_contrast": {
+          "queries": 178,
+          "pairs": 571,
+          "both_correct": 0.8423817863397548,
+          "query_macro": 0.8400214018191546,
+          "read_vs_read_pairs": 107,
+          "read_vs_read_both_correct": 0.6635514018691588,
+          "same_depth_pairs": 30,
+          "same_depth_both_correct": 0.8
+        }
+      },
+      "rollout": {
+        "queries": 201,
+        "positive_queries": 178,
+        "gated_queries": 77,
+        "strict_success": 0.6616915422885572,
+        "evidence_set_success": 0.6629213483146067,
+        "ordered_evidence_success": 0.6629213483146067,
+        "gated_success": 0.38961038961038963,
+        "gated_ordered_acquisition": 0.38961038961038963,
+        "unnecessary_read_rate": 0.23157894736842105,
+        "premature_stop_rate": 0.33707865168539325,
+        "extra_search_rate": 0.03980099502487562,
+        "mean_reads": 1.4179104477611941,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 201,
+        "change_cancel_queries": 26,
+        "change_cancel_accuracy": 0.9230769230769231,
+        "explicit_correction_cancel_queries": 26,
+        "explicit_correction_cancel_accuracy": 0.9230769230769231,
+        "by_type": {
+          "bridge": {
+            "n": 77,
+            "strict_success": 0.38961038961038963
+          },
+          "change": {
+            "n": 11,
+            "strict_success": 1.0
+          },
+          "current_context_sufficient": {
+            "n": 7,
+            "strict_success": 1.0
+          },
+          "direct": {
+            "n": 30,
+            "strict_success": 0.8
+          },
+          "historical_vs_current": {
+            "n": 15,
+            "strict_success": 0.9333333333333333
+          },
+          "multi": {
+            "n": 30,
+            "strict_success": 0.6333333333333333
+          },
+          "no_useful_memory": {
+            "n": 16,
+            "strict_success": 0.9375
+          },
+          "polarity": {
+            "n": 15,
+            "strict_success": 0.8666666666666667
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 285,
+        "outside_teacher_prefixes": 66,
+        "mean_teacher_self_state_cosine": 0.3805950595360053
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 77,
+        "actual_next_top1": 0.6883116883116883,
+        "replaced_history_next_top1": 0.09090909090909091
+      },
+      "parameters": 470084,
+      "checkpoint_bytes": 1888102,
+      "field_evaluations_per_read": 1
+    },
+    "D1": {
+      "step": {
+        "states": 605,
+        "read_states": 315,
+        "next_accuracy": 0.8666666666666667,
+        "recall_at_k_any": {
+          "1": 0.8666666666666667,
+          "3": 0.9587301587301588,
+          "5": 0.9873015873015873
+        },
+        "recall_at_k_set": {
+          "1": 0.7644973544973545,
+          "3": 0.9474603174603174,
+          "5": 0.9851851851851852
+        },
+        "mrr": 0.9176543209876544,
+        "action_accuracy": 0.9950413223140496,
+        "action": {
+          "READ": {
+            "support": 315,
+            "predicted": 318,
+            "precision": 0.9905660377358491,
+            "recall": 1.0,
+            "f1": 0.995260663507109
+          },
+          "STOP": {
+            "support": 290,
+            "predicted": 287,
+            "precision": 1.0,
+            "recall": 0.9896551724137931,
+            "f1": 0.9948006932409013
+          }
+        },
+        "action_macro_f1": 0.995030678374005,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 267,
+            "predicted": 264,
+            "precision": 1.0,
+            "recall": 0.9887640449438202,
+            "f1": 0.9943502824858758
+          },
+          "no_useful_memory": {
+            "support": 16,
+            "predicted": 16,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "current_context_sufficient": {
+            "support": 7,
+            "predicted": 7,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "history_contrast": {
+          "queries": 178,
+          "pairs": 571,
+          "both_correct": 0.8458844133099825,
+          "query_macro": 0.8400214018191546,
+          "read_vs_read_pairs": 107,
+          "read_vs_read_both_correct": 0.6448598130841121,
+          "same_depth_pairs": 30,
+          "same_depth_both_correct": 0.8333333333333334
+        }
+      },
+      "rollout": {
+        "queries": 201,
+        "positive_queries": 178,
+        "gated_queries": 77,
+        "strict_success": 0.746268656716418,
+        "evidence_set_success": 0.7584269662921348,
+        "ordered_evidence_success": 0.7584269662921348,
+        "gated_success": 0.5064935064935064,
+        "gated_ordered_acquisition": 0.5064935064935064,
+        "unnecessary_read_rate": 0.1896551724137931,
+        "premature_stop_rate": 0.24157303370786518,
+        "extra_search_rate": 0.03980099502487562,
+        "mean_reads": 1.4427860696517414,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 201,
+        "change_cancel_queries": 26,
+        "change_cancel_accuracy": 0.9615384615384616,
+        "explicit_correction_cancel_queries": 26,
+        "explicit_correction_cancel_accuracy": 0.9615384615384616,
+        "by_type": {
+          "bridge": {
+            "n": 77,
+            "strict_success": 0.5064935064935064
+          },
+          "change": {
+            "n": 11,
+            "strict_success": 1.0
+          },
+          "current_context_sufficient": {
+            "n": 7,
+            "strict_success": 1.0
+          },
+          "direct": {
+            "n": 30,
+            "strict_success": 0.8
+          },
+          "historical_vs_current": {
+            "n": 15,
+            "strict_success": 0.9333333333333333
+          },
+          "multi": {
+            "n": 30,
+            "strict_success": 0.8333333333333334
+          },
+          "no_useful_memory": {
+            "n": 16,
+            "strict_success": 1.0
+          },
+          "polarity": {
+            "n": 15,
+            "strict_success": 0.9333333333333333
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 290,
+        "outside_teacher_prefixes": 55,
+        "mean_teacher_self_state_cosine": 0.48944182663128294
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 77,
+        "actual_next_top1": 0.6103896103896104,
+        "replaced_history_next_top1": 0.1038961038961039
+      },
+      "parameters": 470468,
+      "checkpoint_bytes": 1889638,
+      "field_evaluations_per_read": 1
+    },
+    "D2": {
+      "step": {
+        "states": 605,
+        "read_states": 315,
+        "next_accuracy": 0.8825396825396825,
+        "recall_at_k_any": {
+          "1": 0.8825396825396825,
+          "3": 0.9587301587301588,
+          "5": 0.9873015873015873
+        },
+        "recall_at_k_set": {
+          "1": 0.7803703703703704,
+          "3": 0.9474603174603174,
+          "5": 0.9851851851851852
+        },
+        "mrr": 0.9268518518518518,
+        "action_accuracy": 0.9950413223140496,
+        "action": {
+          "READ": {
+            "support": 315,
+            "predicted": 318,
+            "precision": 0.9905660377358491,
+            "recall": 1.0,
+            "f1": 0.995260663507109
+          },
+          "STOP": {
+            "support": 290,
+            "predicted": 287,
+            "precision": 1.0,
+            "recall": 0.9896551724137931,
+            "f1": 0.9948006932409013
+          }
+        },
+        "action_macro_f1": 0.995030678374005,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 267,
+            "predicted": 264,
+            "precision": 1.0,
+            "recall": 0.9887640449438202,
+            "f1": 0.9943502824858758
+          },
+          "no_useful_memory": {
+            "support": 16,
+            "predicted": 16,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "current_context_sufficient": {
+            "support": 7,
+            "predicted": 7,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "history_contrast": {
+          "queries": 178,
+          "pairs": 571,
+          "both_correct": 0.8581436077057794,
+          "query_macro": 0.8531300160513644,
+          "read_vs_read_pairs": 107,
+          "read_vs_read_both_correct": 0.6635514018691588,
+          "same_depth_pairs": 30,
+          "same_depth_both_correct": 0.8333333333333334
+        }
+      },
+      "rollout": {
+        "queries": 201,
+        "positive_queries": 178,
+        "gated_queries": 77,
+        "strict_success": 0.7562189054726368,
+        "evidence_set_success": 0.7640449438202247,
+        "ordered_evidence_success": 0.7640449438202247,
+        "gated_success": 0.5064935064935064,
+        "gated_ordered_acquisition": 0.5064935064935064,
+        "unnecessary_read_rate": 0.17421602787456447,
+        "premature_stop_rate": 0.23595505617977527,
+        "extra_search_rate": 0.03482587064676617,
+        "mean_reads": 1.427860696517413,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 201,
+        "change_cancel_queries": 26,
+        "change_cancel_accuracy": 0.9615384615384616,
+        "explicit_correction_cancel_queries": 26,
+        "explicit_correction_cancel_accuracy": 0.9615384615384616,
+        "by_type": {
+          "bridge": {
+            "n": 77,
+            "strict_success": 0.5064935064935064
+          },
+          "change": {
+            "n": 11,
+            "strict_success": 1.0
+          },
+          "current_context_sufficient": {
+            "n": 7,
+            "strict_success": 1.0
+          },
+          "direct": {
+            "n": 30,
+            "strict_success": 0.8333333333333334
+          },
+          "historical_vs_current": {
+            "n": 15,
+            "strict_success": 0.9333333333333333
+          },
+          "multi": {
+            "n": 30,
+            "strict_success": 0.8666666666666667
+          },
+          "no_useful_memory": {
+            "n": 16,
+            "strict_success": 1.0
+          },
+          "polarity": {
+            "n": 15,
+            "strict_success": 0.9333333333333333
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 287,
+        "outside_teacher_prefixes": 50,
+        "mean_teacher_self_state_cosine": 0.5713067672082356
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 77,
+        "actual_next_top1": 0.6623376623376623,
+        "replaced_history_next_top1": 0.09090909090909091
+      },
+      "parameters": 470468,
+      "checkpoint_bytes": 1889638,
+      "field_evaluations_per_read": 2
+    },
+    "D4": {
+      "step": {
+        "states": 605,
+        "read_states": 315,
+        "next_accuracy": 0.8793650793650793,
+        "recall_at_k_any": {
+          "1": 0.8793650793650793,
+          "3": 0.9555555555555556,
+          "5": 0.9809523809523809
+        },
+        "recall_at_k_set": {
+          "1": 0.7771957671957672,
+          "3": 0.9442857142857143,
+          "5": 0.9788359788359787
+        },
+        "mrr": 0.9235714285714286,
+        "action_accuracy": 0.9950413223140496,
+        "action": {
+          "READ": {
+            "support": 315,
+            "predicted": 318,
+            "precision": 0.9905660377358491,
+            "recall": 1.0,
+            "f1": 0.995260663507109
+          },
+          "STOP": {
+            "support": 290,
+            "predicted": 287,
+            "precision": 1.0,
+            "recall": 0.9896551724137931,
+            "f1": 0.9948006932409013
+          }
+        },
+        "action_macro_f1": 0.995030678374005,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 267,
+            "predicted": 264,
+            "precision": 1.0,
+            "recall": 0.9887640449438202,
+            "f1": 0.9943502824858758
+          },
+          "no_useful_memory": {
+            "support": 16,
+            "predicted": 16,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "current_context_sufficient": {
+            "support": 7,
+            "predicted": 7,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "history_contrast": {
+          "queries": 178,
+          "pairs": 571,
+          "both_correct": 0.8546409807355516,
+          "query_macro": 0.8493846976993044,
+          "read_vs_read_pairs": 107,
+          "read_vs_read_both_correct": 0.6542056074766355,
+          "same_depth_pairs": 30,
+          "same_depth_both_correct": 0.8333333333333334
+        }
+      },
+      "rollout": {
+        "queries": 201,
+        "positive_queries": 178,
+        "gated_queries": 77,
+        "strict_success": 0.7711442786069652,
+        "evidence_set_success": 0.7696629213483146,
+        "ordered_evidence_success": 0.7696629213483146,
+        "gated_success": 0.5324675324675324,
+        "gated_ordered_acquisition": 0.5324675324675324,
+        "unnecessary_read_rate": 0.1649122807017544,
+        "premature_stop_rate": 0.2303370786516854,
+        "extra_search_rate": 0.024875621890547265,
+        "mean_reads": 1.4179104477611941,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 201,
+        "change_cancel_queries": 26,
+        "change_cancel_accuracy": 0.9615384615384616,
+        "explicit_correction_cancel_queries": 26,
+        "explicit_correction_cancel_accuracy": 0.9615384615384616,
+        "by_type": {
+          "bridge": {
+            "n": 77,
+            "strict_success": 0.5324675324675324
+          },
+          "change": {
+            "n": 11,
+            "strict_success": 1.0
+          },
+          "current_context_sufficient": {
+            "n": 7,
+            "strict_success": 1.0
+          },
+          "direct": {
+            "n": 30,
+            "strict_success": 0.9
+          },
+          "historical_vs_current": {
+            "n": 15,
+            "strict_success": 0.9333333333333333
+          },
+          "multi": {
+            "n": 30,
+            "strict_success": 0.8333333333333334
+          },
+          "no_useful_memory": {
+            "n": 16,
+            "strict_success": 1.0
+          },
+          "polarity": {
+            "n": 15,
+            "strict_success": 0.9333333333333333
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 285,
+        "outside_teacher_prefixes": 47,
+        "mean_teacher_self_state_cosine": 0.6046813200440323
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 77,
+        "actual_next_top1": 0.6493506493506493,
+        "replaced_history_next_top1": 0.07792207792207792
+      },
+      "parameters": 470468,
+      "checkpoint_bytes": 1889638,
+      "field_evaluations_per_read": 4
+    },
+    "D8": {
+      "step": {
+        "states": 605,
+        "read_states": 315,
+        "next_accuracy": 0.8793650793650793,
+        "recall_at_k_any": {
+          "1": 0.8793650793650793,
+          "3": 0.9587301587301588,
+          "5": 0.9809523809523809
+        },
+        "recall_at_k_set": {
+          "1": 0.7771957671957672,
+          "3": 0.9474603174603174,
+          "5": 0.9788359788359787
+        },
+        "mrr": 0.924289493575208,
+        "action_accuracy": 0.9950413223140496,
+        "action": {
+          "READ": {
+            "support": 315,
+            "predicted": 318,
+            "precision": 0.9905660377358491,
+            "recall": 1.0,
+            "f1": 0.995260663507109
+          },
+          "STOP": {
+            "support": 290,
+            "predicted": 287,
+            "precision": 1.0,
+            "recall": 0.9896551724137931,
+            "f1": 0.9948006932409013
+          }
+        },
+        "action_macro_f1": 0.995030678374005,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 267,
+            "predicted": 264,
+            "precision": 1.0,
+            "recall": 0.9887640449438202,
+            "f1": 0.9943502824858758
+          },
+          "no_useful_memory": {
+            "support": 16,
+            "predicted": 16,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "current_context_sufficient": {
+            "support": 7,
+            "predicted": 7,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "history_contrast": {
+          "queries": 178,
+          "pairs": 571,
+          "both_correct": 0.8546409807355516,
+          "query_macro": 0.8493846976993044,
+          "read_vs_read_pairs": 107,
+          "read_vs_read_both_correct": 0.6542056074766355,
+          "same_depth_pairs": 30,
+          "same_depth_both_correct": 0.8333333333333334
+        }
+      },
+      "rollout": {
+        "queries": 201,
+        "positive_queries": 178,
+        "gated_queries": 77,
+        "strict_success": 0.7761194029850746,
+        "evidence_set_success": 0.7696629213483146,
+        "ordered_evidence_success": 0.7696629213483146,
+        "gated_success": 0.5324675324675324,
+        "gated_ordered_acquisition": 0.5324675324675324,
+        "unnecessary_read_rate": 0.1619718309859155,
+        "premature_stop_rate": 0.2303370786516854,
+        "extra_search_rate": 0.01990049751243781,
+        "mean_reads": 1.4129353233830846,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 201,
+        "change_cancel_queries": 26,
+        "change_cancel_accuracy": 0.9615384615384616,
+        "explicit_correction_cancel_queries": 26,
+        "explicit_correction_cancel_accuracy": 0.9615384615384616,
+        "by_type": {
+          "bridge": {
+            "n": 77,
+            "strict_success": 0.5324675324675324
+          },
+          "change": {
+            "n": 11,
+            "strict_success": 1.0
+          },
+          "current_context_sufficient": {
+            "n": 7,
+            "strict_success": 1.0
+          },
+          "direct": {
+            "n": 30,
+            "strict_success": 0.9333333333333333
+          },
+          "historical_vs_current": {
+            "n": 15,
+            "strict_success": 0.9333333333333333
+          },
+          "multi": {
+            "n": 30,
+            "strict_success": 0.8333333333333334
+          },
+          "no_useful_memory": {
+            "n": 16,
+            "strict_success": 1.0
+          },
+          "polarity": {
+            "n": 15,
+            "strict_success": 0.9333333333333333
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 284,
+        "outside_teacher_prefixes": 46,
+        "mean_teacher_self_state_cosine": 0.6194689583400605
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 77,
+        "actual_next_top1": 0.6493506493506493,
+        "replaced_history_next_top1": 0.07792207792207792
+      },
+      "parameters": 470468,
+      "checkpoint_bytes": 1889638,
+      "field_evaluations_per_read": 8
+    }
+  },
+  "23": {
+    "A": {
+      "step": {
+        "states": 605,
+        "read_states": 315,
+        "next_accuracy": 0.7142857142857143,
+        "recall_at_k_any": {
+          "1": 0.7142857142857143,
+          "3": 0.8603174603174604,
+          "5": 0.9333333333333333
+        },
+        "recall_at_k_set": {
+          "1": 0.6121164021164021,
+          "3": 0.847989417989418,
+          "5": 0.9312169312169312
+        },
+        "mrr": 0.8030550401978973,
+        "action_accuracy": 0.7371900826446282,
+        "action": {
+          "READ": {
+            "support": 315,
+            "predicted": 174,
+            "precision": 0.9482758620689655,
+            "recall": 0.5238095238095238,
+            "f1": 0.6748466257668712
+          },
+          "STOP": {
+            "support": 290,
+            "predicted": 431,
+            "precision": 0.6519721577726219,
+            "recall": 0.9689655172413794,
+            "f1": 0.7794729542302358
+          }
+        },
+        "action_macro_f1": 0.7271597899985535,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 267,
+            "predicted": 404,
+            "precision": 0.6608910891089109,
+            "recall": 1.0,
+            "f1": 0.7958271236959762
+          },
+          "no_useful_memory": {
+            "support": 16,
+            "predicted": 24,
+            "precision": 0.4583333333333333,
+            "recall": 0.6875,
+            "f1": 0.55
+          },
+          "current_context_sufficient": {
+            "support": 7,
+            "predicted": 3,
+            "precision": 1.0,
+            "recall": 0.42857142857142855,
+            "f1": 0.6
+          }
+        },
+        "history_contrast": {
+          "queries": 178,
+          "pairs": 571,
+          "both_correct": 0.4010507880910683,
+          "query_macro": 0.47512038523274475,
+          "read_vs_read_pairs": 107,
+          "read_vs_read_both_correct": 0.0,
+          "same_depth_pairs": 30,
+          "same_depth_both_correct": 0.0
+        }
+      },
+      "rollout": {
+        "queries": 201,
+        "positive_queries": 178,
+        "gated_queries": 77,
+        "strict_success": 0.36318407960199006,
+        "evidence_set_success": 0.33146067415730335,
+        "ordered_evidence_success": 0.33146067415730335,
+        "gated_success": 0.0,
+        "gated_ordered_acquisition": 0.0,
+        "unnecessary_read_rate": 0.19540229885057472,
+        "premature_stop_rate": 0.6685393258426966,
+        "extra_search_rate": 0.04477611940298507,
+        "mean_reads": 0.8656716417910447,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 201,
+        "change_cancel_queries": 26,
+        "change_cancel_accuracy": 0.5769230769230769,
+        "explicit_correction_cancel_queries": 26,
+        "explicit_correction_cancel_accuracy": 0.5769230769230769,
+        "by_type": {
+          "bridge": {
+            "n": 77,
+            "strict_success": 0.0
+          },
+          "change": {
+            "n": 11,
+            "strict_success": 0.0
+          },
+          "current_context_sufficient": {
+            "n": 7,
+            "strict_success": 0.42857142857142855
+          },
+          "direct": {
+            "n": 30,
+            "strict_success": 0.9666666666666667
+          },
+          "historical_vs_current": {
+            "n": 15,
+            "strict_success": 1.0
+          },
+          "multi": {
+            "n": 30,
+            "strict_success": 0.0
+          },
+          "no_useful_memory": {
+            "n": 16,
+            "strict_success": 0.6875
+          },
+          "polarity": {
+            "n": 15,
+            "strict_success": 1.0
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 174,
+        "outside_teacher_prefixes": 34,
+        "mean_teacher_self_state_cosine": 1.000000068511086
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 77,
+        "actual_next_top1": 0.3116883116883117,
+        "replaced_history_next_top1": 0.3116883116883117
+      },
+      "parameters": 0,
+      "checkpoint_bytes": 3721,
+      "field_evaluations_per_read": 0
+    },
+    "B": {
+      "step": {
+        "states": 605,
+        "read_states": 315,
+        "next_accuracy": 0.7492063492063492,
+        "recall_at_k_any": {
+          "1": 0.7492063492063492,
+          "3": 0.9047619047619048,
+          "5": 0.9682539682539683
+        },
+        "recall_at_k_set": {
+          "1": 0.6470370370370371,
+          "3": 0.8924338624338625,
+          "5": 0.9661375661375661
+        },
+        "mrr": 0.8388170823885109,
+        "action_accuracy": 0.7371900826446282,
+        "action": {
+          "READ": {
+            "support": 315,
+            "predicted": 200,
+            "precision": 0.89,
+            "recall": 0.5650793650793651,
+            "f1": 0.6912621359223301
+          },
+          "STOP": {
+            "support": 290,
+            "predicted": 405,
+            "precision": 0.6617283950617284,
+            "recall": 0.9241379310344827,
+            "f1": 0.7712230215827338
+          }
+        },
+        "action_macro_f1": 0.731242578752532,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 267,
+            "predicted": 404,
+            "precision": 0.6608910891089109,
+            "recall": 1.0,
+            "f1": 0.7958271236959762
+          },
+          "no_useful_memory": {
+            "support": 16,
+            "predicted": 1,
+            "precision": 1.0,
+            "recall": 0.0625,
+            "f1": 0.11764705882352941
+          },
+          "current_context_sufficient": {
+            "support": 7,
+            "predicted": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "history_contrast": {
+          "queries": 178,
+          "pairs": 571,
+          "both_correct": 0.404553415061296,
+          "query_macro": 0.4901016586409845,
+          "read_vs_read_pairs": 107,
+          "read_vs_read_both_correct": 0.0,
+          "same_depth_pairs": 30,
+          "same_depth_both_correct": 0.0
+        }
+      },
+      "rollout": {
+        "queries": 201,
+        "positive_queries": 178,
+        "gated_queries": 77,
+        "strict_success": 0.31343283582089554,
+        "evidence_set_success": 0.34831460674157305,
+        "ordered_evidence_success": 0.34831460674157305,
+        "gated_success": 0.0,
+        "gated_ordered_acquisition": 0.0,
+        "unnecessary_read_rate": 0.29,
+        "premature_stop_rate": 0.651685393258427,
+        "extra_search_rate": 0.10945273631840796,
+        "mean_reads": 0.9950248756218906,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 201,
+        "change_cancel_queries": 26,
+        "change_cancel_accuracy": 0.7307692307692307,
+        "explicit_correction_cancel_queries": 26,
+        "explicit_correction_cancel_accuracy": 0.7307692307692307,
+        "by_type": {
+          "bridge": {
+            "n": 77,
+            "strict_success": 0.0
+          },
+          "change": {
+            "n": 11,
+            "strict_success": 0.36363636363636365
+          },
+          "current_context_sufficient": {
+            "n": 7,
+            "strict_success": 0.0
+          },
+          "direct": {
+            "n": 30,
+            "strict_success": 0.9333333333333333
+          },
+          "historical_vs_current": {
+            "n": 15,
+            "strict_success": 1.0
+          },
+          "multi": {
+            "n": 30,
+            "strict_success": 0.0
+          },
+          "no_useful_memory": {
+            "n": 16,
+            "strict_success": 0.0625
+          },
+          "polarity": {
+            "n": 15,
+            "strict_success": 1.0
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 200,
+        "outside_teacher_prefixes": 58,
+        "mean_teacher_self_state_cosine": 1.0000000551342965
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 77,
+        "actual_next_top1": 0.5714285714285714,
+        "replaced_history_next_top1": 0.06493506493506493
+      },
+      "parameters": 0,
+      "checkpoint_bytes": 3721,
+      "field_evaluations_per_read": 0
+    },
+    "B_graph": {
+      "step": {
+        "states": 605,
+        "read_states": 315,
+        "next_accuracy": 0.7174603174603175,
+        "recall_at_k_any": {
+          "1": 0.7174603174603175,
+          "3": 0.8666666666666667,
+          "5": 0.9619047619047619
+        },
+        "recall_at_k_set": {
+          "1": 0.6152910052910053,
+          "3": 0.8543386243386244,
+          "5": 0.9597883597883597
+        },
+        "mrr": 0.8110430839002267,
+        "action_accuracy": 0.7371900826446282,
+        "action": {
+          "READ": {
+            "support": 315,
+            "predicted": 200,
+            "precision": 0.89,
+            "recall": 0.5650793650793651,
+            "f1": 0.6912621359223301
+          },
+          "STOP": {
+            "support": 290,
+            "predicted": 405,
+            "precision": 0.6617283950617284,
+            "recall": 0.9241379310344827,
+            "f1": 0.7712230215827338
+          }
+        },
+        "action_macro_f1": 0.731242578752532,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 267,
+            "predicted": 404,
+            "precision": 0.6608910891089109,
+            "recall": 1.0,
+            "f1": 0.7958271236959762
+          },
+          "no_useful_memory": {
+            "support": 16,
+            "predicted": 1,
+            "precision": 1.0,
+            "recall": 0.0625,
+            "f1": 0.11764705882352941
+          },
+          "current_context_sufficient": {
+            "support": 7,
+            "predicted": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "history_contrast": {
+          "queries": 178,
+          "pairs": 571,
+          "both_correct": 0.404553415061296,
+          "query_macro": 0.4901016586409845,
+          "read_vs_read_pairs": 107,
+          "read_vs_read_both_correct": 0.0,
+          "same_depth_pairs": 30,
+          "same_depth_both_correct": 0.0
+        }
+      },
+      "rollout": {
+        "queries": 201,
+        "positive_queries": 178,
+        "gated_queries": 77,
+        "strict_success": 0.31343283582089554,
+        "evidence_set_success": 0.34831460674157305,
+        "ordered_evidence_success": 0.34831460674157305,
+        "gated_success": 0.0,
+        "gated_ordered_acquisition": 0.0,
+        "unnecessary_read_rate": 0.29,
+        "premature_stop_rate": 0.651685393258427,
+        "extra_search_rate": 0.10945273631840796,
+        "mean_reads": 0.9950248756218906,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 201,
+        "change_cancel_queries": 26,
+        "change_cancel_accuracy": 0.7307692307692307,
+        "explicit_correction_cancel_queries": 26,
+        "explicit_correction_cancel_accuracy": 0.7307692307692307,
+        "by_type": {
+          "bridge": {
+            "n": 77,
+            "strict_success": 0.0
+          },
+          "change": {
+            "n": 11,
+            "strict_success": 0.36363636363636365
+          },
+          "current_context_sufficient": {
+            "n": 7,
+            "strict_success": 0.0
+          },
+          "direct": {
+            "n": 30,
+            "strict_success": 0.9333333333333333
+          },
+          "historical_vs_current": {
+            "n": 15,
+            "strict_success": 1.0
+          },
+          "multi": {
+            "n": 30,
+            "strict_success": 0.0
+          },
+          "no_useful_memory": {
+            "n": 16,
+            "strict_success": 0.0625
+          },
+          "polarity": {
+            "n": 15,
+            "strict_success": 1.0
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 200,
+        "outside_teacher_prefixes": 58,
+        "mean_teacher_self_state_cosine": 1.0000000551342965
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 77,
+        "actual_next_top1": 0.6103896103896104,
+        "replaced_history_next_top1": 0.05194805194805195
+      },
+      "parameters": 0,
+      "checkpoint_bytes": 3721,
+      "field_evaluations_per_read": 0
+    },
+    "C": {
+      "step": {
+        "states": 605,
+        "read_states": 315,
+        "next_accuracy": 0.8698412698412699,
+        "recall_at_k_any": {
+          "1": 0.8698412698412699,
+          "3": 0.9714285714285714,
+          "5": 0.9873015873015873
+        },
+        "recall_at_k_set": {
+          "1": 0.7708465608465608,
+          "3": 0.9569841269841269,
+          "5": 0.9851851851851852
+        },
+        "mrr": 0.9197178130511464,
+        "action_accuracy": 0.9900826446280991,
+        "action": {
+          "READ": {
+            "support": 315,
+            "predicted": 309,
+            "precision": 1.0,
+            "recall": 0.9809523809523809,
+            "f1": 0.9903846153846154
+          },
+          "STOP": {
+            "support": 290,
+            "predicted": 296,
+            "precision": 0.9797297297297297,
+            "recall": 1.0,
+            "f1": 0.9897610921501706
+          }
+        },
+        "action_macro_f1": 0.9900728537673931,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 267,
+            "predicted": 271,
+            "precision": 0.985239852398524,
+            "recall": 1.0,
+            "f1": 0.9925650557620818
+          },
+          "no_useful_memory": {
+            "support": 16,
+            "predicted": 18,
+            "precision": 0.8888888888888888,
+            "recall": 1.0,
+            "f1": 0.9411764705882353
+          },
+          "current_context_sufficient": {
+            "support": 7,
+            "predicted": 7,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "history_contrast": {
+          "queries": 178,
+          "pairs": 571,
+          "both_correct": 0.8388791593695272,
+          "query_macro": 0.8437667201712145,
+          "read_vs_read_pairs": 107,
+          "read_vs_read_both_correct": 0.6355140186915887,
+          "same_depth_pairs": 30,
+          "same_depth_both_correct": 0.8
+        }
+      },
+      "rollout": {
+        "queries": 201,
+        "positive_queries": 178,
+        "gated_queries": 77,
+        "strict_success": 0.746268656716418,
+        "evidence_set_success": 0.7752808988764045,
+        "ordered_evidence_success": 0.7752808988764045,
+        "gated_success": 0.5974025974025974,
+        "gated_ordered_acquisition": 0.5974025974025974,
+        "unnecessary_read_rate": 0.17301038062283736,
+        "premature_stop_rate": 0.2247191011235955,
+        "extra_search_rate": 0.04975124378109453,
+        "mean_reads": 1.4378109452736318,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 201,
+        "change_cancel_queries": 26,
+        "change_cancel_accuracy": 0.8461538461538461,
+        "explicit_correction_cancel_queries": 26,
+        "explicit_correction_cancel_accuracy": 0.8461538461538461,
+        "by_type": {
+          "bridge": {
+            "n": 77,
+            "strict_success": 0.5974025974025974
+          },
+          "change": {
+            "n": 11,
+            "strict_success": 1.0
+          },
+          "current_context_sufficient": {
+            "n": 7,
+            "strict_success": 1.0
+          },
+          "direct": {
+            "n": 30,
+            "strict_success": 0.7666666666666667
+          },
+          "historical_vs_current": {
+            "n": 15,
+            "strict_success": 0.9333333333333333
+          },
+          "multi": {
+            "n": 30,
+            "strict_success": 0.7333333333333333
+          },
+          "no_useful_memory": {
+            "n": 16,
+            "strict_success": 1.0
+          },
+          "polarity": {
+            "n": 15,
+            "strict_success": 0.7333333333333333
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 289,
+        "outside_teacher_prefixes": 52,
+        "mean_teacher_self_state_cosine": 0.3752392707811507
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 77,
+        "actual_next_top1": 0.6363636363636364,
+        "replaced_history_next_top1": 0.11688311688311688
+      },
+      "parameters": 470084,
+      "checkpoint_bytes": 1888102,
+      "field_evaluations_per_read": 1
+    },
+    "D1": {
+      "step": {
+        "states": 605,
+        "read_states": 315,
+        "next_accuracy": 0.8603174603174604,
+        "recall_at_k_any": {
+          "1": 0.8603174603174604,
+          "3": 0.9682539682539683,
+          "5": 0.9841269841269841
+        },
+        "recall_at_k_set": {
+          "1": 0.7581481481481481,
+          "3": 0.9569841269841269,
+          "5": 0.982010582010582
+        },
+        "mrr": 0.914400352733686,
+        "action_accuracy": 0.9851239669421488,
+        "action": {
+          "READ": {
+            "support": 315,
+            "predicted": 308,
+            "precision": 0.9967532467532467,
+            "recall": 0.9746031746031746,
+            "f1": 0.985553772070626
+          },
+          "STOP": {
+            "support": 290,
+            "predicted": 297,
+            "precision": 0.9730639730639731,
+            "recall": 0.996551724137931,
+            "f1": 0.9846678023850085
+          }
+        },
+        "action_macro_f1": 0.9851107872278173,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 267,
+            "predicted": 271,
+            "precision": 0.981549815498155,
+            "recall": 0.9962546816479401,
+            "f1": 0.9888475836431226
+          },
+          "no_useful_memory": {
+            "support": 16,
+            "predicted": 19,
+            "precision": 0.8421052631578947,
+            "recall": 1.0,
+            "f1": 0.9142857142857143
+          },
+          "current_context_sufficient": {
+            "support": 7,
+            "predicted": 7,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "history_contrast": {
+          "queries": 178,
+          "pairs": 571,
+          "both_correct": 0.8178633975481612,
+          "query_macro": 0.8301230604601391,
+          "read_vs_read_pairs": 107,
+          "read_vs_read_both_correct": 0.6074766355140186,
+          "same_depth_pairs": 30,
+          "same_depth_both_correct": 0.6666666666666666
+        }
+      },
+      "rollout": {
+        "queries": 201,
+        "positive_queries": 178,
+        "gated_queries": 77,
+        "strict_success": 0.6567164179104478,
+        "evidence_set_success": 0.6404494382022472,
+        "ordered_evidence_success": 0.6404494382022472,
+        "gated_success": 0.3246753246753247,
+        "gated_ordered_acquisition": 0.3246753246753247,
+        "unnecessary_read_rate": 0.24113475177304963,
+        "premature_stop_rate": 0.3595505617977528,
+        "extra_search_rate": 0.01990049751243781,
+        "mean_reads": 1.4029850746268657,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 201,
+        "change_cancel_queries": 26,
+        "change_cancel_accuracy": 0.9615384615384616,
+        "explicit_correction_cancel_queries": 26,
+        "explicit_correction_cancel_accuracy": 0.9615384615384616,
+        "by_type": {
+          "bridge": {
+            "n": 77,
+            "strict_success": 0.3246753246753247
+          },
+          "change": {
+            "n": 11,
+            "strict_success": 1.0
+          },
+          "current_context_sufficient": {
+            "n": 7,
+            "strict_success": 1.0
+          },
+          "direct": {
+            "n": 30,
+            "strict_success": 0.8333333333333334
+          },
+          "historical_vs_current": {
+            "n": 15,
+            "strict_success": 0.9333333333333333
+          },
+          "multi": {
+            "n": 30,
+            "strict_success": 0.6666666666666666
+          },
+          "no_useful_memory": {
+            "n": 16,
+            "strict_success": 1.0
+          },
+          "polarity": {
+            "n": 15,
+            "strict_success": 0.9333333333333333
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 282,
+        "outside_teacher_prefixes": 68,
+        "mean_teacher_self_state_cosine": 0.3708087479586693
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 77,
+        "actual_next_top1": 0.6363636363636364,
+        "replaced_history_next_top1": 0.11688311688311688
+      },
+      "parameters": 470468,
+      "checkpoint_bytes": 1889638,
+      "field_evaluations_per_read": 1
+    },
+    "D2": {
+      "step": {
+        "states": 605,
+        "read_states": 315,
+        "next_accuracy": 0.8793650793650793,
+        "recall_at_k_any": {
+          "1": 0.8793650793650793,
+          "3": 0.9650793650793651,
+          "5": 0.9841269841269841
+        },
+        "recall_at_k_set": {
+          "1": 0.7771957671957672,
+          "3": 0.9538095238095238,
+          "5": 0.982010582010582
+        },
+        "mrr": 0.9266402116402116,
+        "action_accuracy": 0.9851239669421488,
+        "action": {
+          "READ": {
+            "support": 315,
+            "predicted": 308,
+            "precision": 0.9967532467532467,
+            "recall": 0.9746031746031746,
+            "f1": 0.985553772070626
+          },
+          "STOP": {
+            "support": 290,
+            "predicted": 297,
+            "precision": 0.9730639730639731,
+            "recall": 0.996551724137931,
+            "f1": 0.9846678023850085
+          }
+        },
+        "action_macro_f1": 0.9851107872278173,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 267,
+            "predicted": 271,
+            "precision": 0.981549815498155,
+            "recall": 0.9962546816479401,
+            "f1": 0.9888475836431226
+          },
+          "no_useful_memory": {
+            "support": 16,
+            "predicted": 19,
+            "precision": 0.8421052631578947,
+            "recall": 1.0,
+            "f1": 0.9142857142857143
+          },
+          "current_context_sufficient": {
+            "support": 7,
+            "predicted": 7,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "history_contrast": {
+          "queries": 178,
+          "pairs": 571,
+          "both_correct": 0.840630472854641,
+          "query_macro": 0.8459069020866774,
+          "read_vs_read_pairs": 107,
+          "read_vs_read_both_correct": 0.6448598130841121,
+          "same_depth_pairs": 30,
+          "same_depth_both_correct": 0.7333333333333333
+        }
+      },
+      "rollout": {
+        "queries": 201,
+        "positive_queries": 178,
+        "gated_queries": 77,
+        "strict_success": 0.7313432835820896,
+        "evidence_set_success": 0.7134831460674157,
+        "ordered_evidence_success": 0.7134831460674157,
+        "gated_success": 0.4805194805194805,
+        "gated_ordered_acquisition": 0.4805194805194805,
+        "unnecessary_read_rate": 0.18214285714285713,
+        "premature_stop_rate": 0.28651685393258425,
+        "extra_search_rate": 0.014925373134328358,
+        "mean_reads": 1.3930348258706469,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 201,
+        "change_cancel_queries": 26,
+        "change_cancel_accuracy": 0.9615384615384616,
+        "explicit_correction_cancel_queries": 26,
+        "explicit_correction_cancel_accuracy": 0.9615384615384616,
+        "by_type": {
+          "bridge": {
+            "n": 77,
+            "strict_success": 0.4805194805194805
+          },
+          "change": {
+            "n": 11,
+            "strict_success": 1.0
+          },
+          "current_context_sufficient": {
+            "n": 7,
+            "strict_success": 1.0
+          },
+          "direct": {
+            "n": 30,
+            "strict_success": 0.8666666666666667
+          },
+          "historical_vs_current": {
+            "n": 15,
+            "strict_success": 1.0
+          },
+          "multi": {
+            "n": 30,
+            "strict_success": 0.7
+          },
+          "no_useful_memory": {
+            "n": 16,
+            "strict_success": 1.0
+          },
+          "polarity": {
+            "n": 15,
+            "strict_success": 0.9333333333333333
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 280,
+        "outside_teacher_prefixes": 51,
+        "mean_teacher_self_state_cosine": 0.40801316841638513
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 77,
+        "actual_next_top1": 0.6493506493506493,
+        "replaced_history_next_top1": 0.11688311688311688
+      },
+      "parameters": 470468,
+      "checkpoint_bytes": 1889638,
+      "field_evaluations_per_read": 2
+    },
+    "D4": {
+      "step": {
+        "states": 605,
+        "read_states": 315,
+        "next_accuracy": 0.8698412698412699,
+        "recall_at_k_any": {
+          "1": 0.8698412698412699,
+          "3": 0.9650793650793651,
+          "5": 0.9873015873015873
+        },
+        "recall_at_k_set": {
+          "1": 0.7676719576719576,
+          "3": 0.9538095238095238,
+          "5": 0.9851851851851852
+        },
+        "mrr": 0.9203968253968254,
+        "action_accuracy": 0.9851239669421488,
+        "action": {
+          "READ": {
+            "support": 315,
+            "predicted": 308,
+            "precision": 0.9967532467532467,
+            "recall": 0.9746031746031746,
+            "f1": 0.985553772070626
+          },
+          "STOP": {
+            "support": 290,
+            "predicted": 297,
+            "precision": 0.9730639730639731,
+            "recall": 0.996551724137931,
+            "f1": 0.9846678023850085
+          }
+        },
+        "action_macro_f1": 0.9851107872278173,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 267,
+            "predicted": 271,
+            "precision": 0.981549815498155,
+            "recall": 0.9962546816479401,
+            "f1": 0.9888475836431226
+          },
+          "no_useful_memory": {
+            "support": 16,
+            "predicted": 19,
+            "precision": 0.8421052631578947,
+            "recall": 1.0,
+            "f1": 0.9142857142857143
+          },
+          "current_context_sufficient": {
+            "support": 7,
+            "predicted": 7,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "history_contrast": {
+          "queries": 178,
+          "pairs": 571,
+          "both_correct": 0.830122591943958,
+          "query_macro": 0.8346709470304977,
+          "read_vs_read_pairs": 107,
+          "read_vs_read_both_correct": 0.616822429906542,
+          "same_depth_pairs": 30,
+          "same_depth_both_correct": 0.7333333333333333
+        }
+      },
+      "rollout": {
+        "queries": 201,
+        "positive_queries": 178,
+        "gated_queries": 77,
+        "strict_success": 0.7313432835820896,
+        "evidence_set_success": 0.7078651685393258,
+        "ordered_evidence_success": 0.7078651685393258,
+        "gated_success": 0.45454545454545453,
+        "gated_ordered_acquisition": 0.45454545454545453,
+        "unnecessary_read_rate": 0.17753623188405798,
+        "premature_stop_rate": 0.29213483146067415,
+        "extra_search_rate": 0.009950248756218905,
+        "mean_reads": 1.373134328358209,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 201,
+        "change_cancel_queries": 26,
+        "change_cancel_accuracy": 0.9615384615384616,
+        "explicit_correction_cancel_queries": 26,
+        "explicit_correction_cancel_accuracy": 0.9615384615384616,
+        "by_type": {
+          "bridge": {
+            "n": 77,
+            "strict_success": 0.45454545454545453
+          },
+          "change": {
+            "n": 11,
+            "strict_success": 1.0
+          },
+          "current_context_sufficient": {
+            "n": 7,
+            "strict_success": 1.0
+          },
+          "direct": {
+            "n": 30,
+            "strict_success": 0.9
+          },
+          "historical_vs_current": {
+            "n": 15,
+            "strict_success": 1.0
+          },
+          "multi": {
+            "n": 30,
+            "strict_success": 0.7333333333333333
+          },
+          "no_useful_memory": {
+            "n": 16,
+            "strict_success": 1.0
+          },
+          "polarity": {
+            "n": 15,
+            "strict_success": 0.9333333333333333
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 276,
+        "outside_teacher_prefixes": 49,
+        "mean_teacher_self_state_cosine": 0.47990784637522005
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 77,
+        "actual_next_top1": 0.6233766233766234,
+        "replaced_history_next_top1": 0.11688311688311688
+      },
+      "parameters": 470468,
+      "checkpoint_bytes": 1889638,
+      "field_evaluations_per_read": 4
+    },
+    "D8": {
+      "step": {
+        "states": 605,
+        "read_states": 315,
+        "next_accuracy": 0.8666666666666667,
+        "recall_at_k_any": {
+          "1": 0.8666666666666667,
+          "3": 0.9650793650793651,
+          "5": 0.9873015873015873
+        },
+        "recall_at_k_set": {
+          "1": 0.7644973544973545,
+          "3": 0.9538095238095238,
+          "5": 0.9851851851851852
+        },
+        "mrr": 0.9188095238095239,
+        "action_accuracy": 0.9851239669421488,
+        "action": {
+          "READ": {
+            "support": 315,
+            "predicted": 308,
+            "precision": 0.9967532467532467,
+            "recall": 0.9746031746031746,
+            "f1": 0.985553772070626
+          },
+          "STOP": {
+            "support": 290,
+            "predicted": 297,
+            "precision": 0.9730639730639731,
+            "recall": 0.996551724137931,
+            "f1": 0.9846678023850085
+          }
+        },
+        "action_macro_f1": 0.9851107872278173,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 267,
+            "predicted": 271,
+            "precision": 0.981549815498155,
+            "recall": 0.9962546816479401,
+            "f1": 0.9888475836431226
+          },
+          "no_useful_memory": {
+            "support": 16,
+            "predicted": 19,
+            "precision": 0.8421052631578947,
+            "recall": 1.0,
+            "f1": 0.9142857142857143
+          },
+          "current_context_sufficient": {
+            "support": 7,
+            "predicted": 7,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "history_contrast": {
+          "queries": 178,
+          "pairs": 571,
+          "both_correct": 0.8266199649737302,
+          "query_macro": 0.8309256286784377,
+          "read_vs_read_pairs": 107,
+          "read_vs_read_both_correct": 0.6074766355140186,
+          "same_depth_pairs": 30,
+          "same_depth_both_correct": 0.7333333333333333
+        }
+      },
+      "rollout": {
+        "queries": 201,
+        "positive_queries": 178,
+        "gated_queries": 77,
+        "strict_success": 0.736318407960199,
+        "evidence_set_success": 0.7134831460674157,
+        "ordered_evidence_success": 0.7134831460674157,
+        "gated_success": 0.4675324675324675,
+        "gated_ordered_acquisition": 0.4675324675324675,
+        "unnecessary_read_rate": 0.17153284671532848,
+        "premature_stop_rate": 0.28651685393258425,
+        "extra_search_rate": 0.009950248756218905,
+        "mean_reads": 1.36318407960199,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 201,
+        "change_cancel_queries": 26,
+        "change_cancel_accuracy": 0.9615384615384616,
+        "explicit_correction_cancel_queries": 26,
+        "explicit_correction_cancel_accuracy": 0.9615384615384616,
+        "by_type": {
+          "bridge": {
+            "n": 77,
+            "strict_success": 0.4675324675324675
+          },
+          "change": {
+            "n": 11,
+            "strict_success": 1.0
+          },
+          "current_context_sufficient": {
+            "n": 7,
+            "strict_success": 1.0
+          },
+          "direct": {
+            "n": 30,
+            "strict_success": 0.9
+          },
+          "historical_vs_current": {
+            "n": 15,
+            "strict_success": 1.0
+          },
+          "multi": {
+            "n": 30,
+            "strict_success": 0.7333333333333333
+          },
+          "no_useful_memory": {
+            "n": 16,
+            "strict_success": 1.0
+          },
+          "polarity": {
+            "n": 15,
+            "strict_success": 0.9333333333333333
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 274,
+        "outside_teacher_prefixes": 47,
+        "mean_teacher_self_state_cosine": 0.5179337550253764
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 77,
+        "actual_next_top1": 0.6233766233766234,
+        "replaced_history_next_top1": 0.11688311688311688
+      },
+      "parameters": 470468,
+      "checkpoint_bytes": 1889638,
+      "field_evaluations_per_read": 8
+    }
+  },
+  "37": {
+    "A": {
+      "step": {
+        "states": 605,
+        "read_states": 315,
+        "next_accuracy": 0.7142857142857143,
+        "recall_at_k_any": {
+          "1": 0.7142857142857143,
+          "3": 0.8603174603174604,
+          "5": 0.9333333333333333
+        },
+        "recall_at_k_set": {
+          "1": 0.6121164021164021,
+          "3": 0.847989417989418,
+          "5": 0.9312169312169312
+        },
+        "mrr": 0.8030550401978973,
+        "action_accuracy": 0.7371900826446282,
+        "action": {
+          "READ": {
+            "support": 315,
+            "predicted": 174,
+            "precision": 0.9482758620689655,
+            "recall": 0.5238095238095238,
+            "f1": 0.6748466257668712
+          },
+          "STOP": {
+            "support": 290,
+            "predicted": 431,
+            "precision": 0.6519721577726219,
+            "recall": 0.9689655172413794,
+            "f1": 0.7794729542302358
+          }
+        },
+        "action_macro_f1": 0.7271597899985535,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 267,
+            "predicted": 404,
+            "precision": 0.6608910891089109,
+            "recall": 1.0,
+            "f1": 0.7958271236959762
+          },
+          "no_useful_memory": {
+            "support": 16,
+            "predicted": 24,
+            "precision": 0.4583333333333333,
+            "recall": 0.6875,
+            "f1": 0.55
+          },
+          "current_context_sufficient": {
+            "support": 7,
+            "predicted": 3,
+            "precision": 1.0,
+            "recall": 0.42857142857142855,
+            "f1": 0.6
+          }
+        },
+        "history_contrast": {
+          "queries": 178,
+          "pairs": 571,
+          "both_correct": 0.4010507880910683,
+          "query_macro": 0.47512038523274475,
+          "read_vs_read_pairs": 107,
+          "read_vs_read_both_correct": 0.0,
+          "same_depth_pairs": 30,
+          "same_depth_both_correct": 0.0
+        }
+      },
+      "rollout": {
+        "queries": 201,
+        "positive_queries": 178,
+        "gated_queries": 77,
+        "strict_success": 0.36318407960199006,
+        "evidence_set_success": 0.33146067415730335,
+        "ordered_evidence_success": 0.33146067415730335,
+        "gated_success": 0.0,
+        "gated_ordered_acquisition": 0.0,
+        "unnecessary_read_rate": 0.19540229885057472,
+        "premature_stop_rate": 0.6685393258426966,
+        "extra_search_rate": 0.04477611940298507,
+        "mean_reads": 0.8656716417910447,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 201,
+        "change_cancel_queries": 26,
+        "change_cancel_accuracy": 0.5769230769230769,
+        "explicit_correction_cancel_queries": 26,
+        "explicit_correction_cancel_accuracy": 0.5769230769230769,
+        "by_type": {
+          "bridge": {
+            "n": 77,
+            "strict_success": 0.0
+          },
+          "change": {
+            "n": 11,
+            "strict_success": 0.0
+          },
+          "current_context_sufficient": {
+            "n": 7,
+            "strict_success": 0.42857142857142855
+          },
+          "direct": {
+            "n": 30,
+            "strict_success": 0.9666666666666667
+          },
+          "historical_vs_current": {
+            "n": 15,
+            "strict_success": 1.0
+          },
+          "multi": {
+            "n": 30,
+            "strict_success": 0.0
+          },
+          "no_useful_memory": {
+            "n": 16,
+            "strict_success": 0.6875
+          },
+          "polarity": {
+            "n": 15,
+            "strict_success": 1.0
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 174,
+        "outside_teacher_prefixes": 34,
+        "mean_teacher_self_state_cosine": 1.000000068511086
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 77,
+        "actual_next_top1": 0.3116883116883117,
+        "replaced_history_next_top1": 0.3116883116883117
+      },
+      "parameters": 0,
+      "checkpoint_bytes": 3721,
+      "field_evaluations_per_read": 0
+    },
+    "B": {
+      "step": {
+        "states": 605,
+        "read_states": 315,
+        "next_accuracy": 0.7492063492063492,
+        "recall_at_k_any": {
+          "1": 0.7492063492063492,
+          "3": 0.9047619047619048,
+          "5": 0.9682539682539683
+        },
+        "recall_at_k_set": {
+          "1": 0.6470370370370371,
+          "3": 0.8924338624338625,
+          "5": 0.9661375661375661
+        },
+        "mrr": 0.8388170823885109,
+        "action_accuracy": 0.7371900826446282,
+        "action": {
+          "READ": {
+            "support": 315,
+            "predicted": 200,
+            "precision": 0.89,
+            "recall": 0.5650793650793651,
+            "f1": 0.6912621359223301
+          },
+          "STOP": {
+            "support": 290,
+            "predicted": 405,
+            "precision": 0.6617283950617284,
+            "recall": 0.9241379310344827,
+            "f1": 0.7712230215827338
+          }
+        },
+        "action_macro_f1": 0.731242578752532,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 267,
+            "predicted": 404,
+            "precision": 0.6608910891089109,
+            "recall": 1.0,
+            "f1": 0.7958271236959762
+          },
+          "no_useful_memory": {
+            "support": 16,
+            "predicted": 1,
+            "precision": 1.0,
+            "recall": 0.0625,
+            "f1": 0.11764705882352941
+          },
+          "current_context_sufficient": {
+            "support": 7,
+            "predicted": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "history_contrast": {
+          "queries": 178,
+          "pairs": 571,
+          "both_correct": 0.404553415061296,
+          "query_macro": 0.4901016586409845,
+          "read_vs_read_pairs": 107,
+          "read_vs_read_both_correct": 0.0,
+          "same_depth_pairs": 30,
+          "same_depth_both_correct": 0.0
+        }
+      },
+      "rollout": {
+        "queries": 201,
+        "positive_queries": 178,
+        "gated_queries": 77,
+        "strict_success": 0.31343283582089554,
+        "evidence_set_success": 0.34831460674157305,
+        "ordered_evidence_success": 0.34831460674157305,
+        "gated_success": 0.0,
+        "gated_ordered_acquisition": 0.0,
+        "unnecessary_read_rate": 0.29,
+        "premature_stop_rate": 0.651685393258427,
+        "extra_search_rate": 0.10945273631840796,
+        "mean_reads": 0.9950248756218906,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 201,
+        "change_cancel_queries": 26,
+        "change_cancel_accuracy": 0.7307692307692307,
+        "explicit_correction_cancel_queries": 26,
+        "explicit_correction_cancel_accuracy": 0.7307692307692307,
+        "by_type": {
+          "bridge": {
+            "n": 77,
+            "strict_success": 0.0
+          },
+          "change": {
+            "n": 11,
+            "strict_success": 0.36363636363636365
+          },
+          "current_context_sufficient": {
+            "n": 7,
+            "strict_success": 0.0
+          },
+          "direct": {
+            "n": 30,
+            "strict_success": 0.9333333333333333
+          },
+          "historical_vs_current": {
+            "n": 15,
+            "strict_success": 1.0
+          },
+          "multi": {
+            "n": 30,
+            "strict_success": 0.0
+          },
+          "no_useful_memory": {
+            "n": 16,
+            "strict_success": 0.0625
+          },
+          "polarity": {
+            "n": 15,
+            "strict_success": 1.0
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 200,
+        "outside_teacher_prefixes": 58,
+        "mean_teacher_self_state_cosine": 1.0000000551342965
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 77,
+        "actual_next_top1": 0.5714285714285714,
+        "replaced_history_next_top1": 0.06493506493506493
+      },
+      "parameters": 0,
+      "checkpoint_bytes": 3721,
+      "field_evaluations_per_read": 0
+    },
+    "B_graph": {
+      "step": {
+        "states": 605,
+        "read_states": 315,
+        "next_accuracy": 0.7174603174603175,
+        "recall_at_k_any": {
+          "1": 0.7174603174603175,
+          "3": 0.8666666666666667,
+          "5": 0.9619047619047619
+        },
+        "recall_at_k_set": {
+          "1": 0.6152910052910053,
+          "3": 0.8543386243386244,
+          "5": 0.9597883597883597
+        },
+        "mrr": 0.8110430839002267,
+        "action_accuracy": 0.7371900826446282,
+        "action": {
+          "READ": {
+            "support": 315,
+            "predicted": 200,
+            "precision": 0.89,
+            "recall": 0.5650793650793651,
+            "f1": 0.6912621359223301
+          },
+          "STOP": {
+            "support": 290,
+            "predicted": 405,
+            "precision": 0.6617283950617284,
+            "recall": 0.9241379310344827,
+            "f1": 0.7712230215827338
+          }
+        },
+        "action_macro_f1": 0.731242578752532,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 267,
+            "predicted": 404,
+            "precision": 0.6608910891089109,
+            "recall": 1.0,
+            "f1": 0.7958271236959762
+          },
+          "no_useful_memory": {
+            "support": 16,
+            "predicted": 1,
+            "precision": 1.0,
+            "recall": 0.0625,
+            "f1": 0.11764705882352941
+          },
+          "current_context_sufficient": {
+            "support": 7,
+            "predicted": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "history_contrast": {
+          "queries": 178,
+          "pairs": 571,
+          "both_correct": 0.404553415061296,
+          "query_macro": 0.4901016586409845,
+          "read_vs_read_pairs": 107,
+          "read_vs_read_both_correct": 0.0,
+          "same_depth_pairs": 30,
+          "same_depth_both_correct": 0.0
+        }
+      },
+      "rollout": {
+        "queries": 201,
+        "positive_queries": 178,
+        "gated_queries": 77,
+        "strict_success": 0.31343283582089554,
+        "evidence_set_success": 0.34831460674157305,
+        "ordered_evidence_success": 0.34831460674157305,
+        "gated_success": 0.0,
+        "gated_ordered_acquisition": 0.0,
+        "unnecessary_read_rate": 0.29,
+        "premature_stop_rate": 0.651685393258427,
+        "extra_search_rate": 0.10945273631840796,
+        "mean_reads": 0.9950248756218906,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 201,
+        "change_cancel_queries": 26,
+        "change_cancel_accuracy": 0.7307692307692307,
+        "explicit_correction_cancel_queries": 26,
+        "explicit_correction_cancel_accuracy": 0.7307692307692307,
+        "by_type": {
+          "bridge": {
+            "n": 77,
+            "strict_success": 0.0
+          },
+          "change": {
+            "n": 11,
+            "strict_success": 0.36363636363636365
+          },
+          "current_context_sufficient": {
+            "n": 7,
+            "strict_success": 0.0
+          },
+          "direct": {
+            "n": 30,
+            "strict_success": 0.9333333333333333
+          },
+          "historical_vs_current": {
+            "n": 15,
+            "strict_success": 1.0
+          },
+          "multi": {
+            "n": 30,
+            "strict_success": 0.0
+          },
+          "no_useful_memory": {
+            "n": 16,
+            "strict_success": 0.0625
+          },
+          "polarity": {
+            "n": 15,
+            "strict_success": 1.0
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 200,
+        "outside_teacher_prefixes": 58,
+        "mean_teacher_self_state_cosine": 1.0000000551342965
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 77,
+        "actual_next_top1": 0.6103896103896104,
+        "replaced_history_next_top1": 0.05194805194805195
+      },
+      "parameters": 0,
+      "checkpoint_bytes": 3721,
+      "field_evaluations_per_read": 0
+    },
+    "C": {
+      "step": {
+        "states": 605,
+        "read_states": 315,
+        "next_accuracy": 0.8666666666666667,
+        "recall_at_k_any": {
+          "1": 0.8666666666666667,
+          "3": 0.9682539682539683,
+          "5": 0.9873015873015873
+        },
+        "recall_at_k_set": {
+          "1": 0.7644973544973545,
+          "3": 0.9569841269841269,
+          "5": 0.9851851851851852
+        },
+        "mrr": 0.9193776769967247,
+        "action_accuracy": 0.9851239669421488,
+        "action": {
+          "READ": {
+            "support": 315,
+            "predicted": 308,
+            "precision": 0.9967532467532467,
+            "recall": 0.9746031746031746,
+            "f1": 0.985553772070626
+          },
+          "STOP": {
+            "support": 290,
+            "predicted": 297,
+            "precision": 0.9730639730639731,
+            "recall": 0.996551724137931,
+            "f1": 0.9846678023850085
+          }
+        },
+        "action_macro_f1": 0.9851107872278173,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 267,
+            "predicted": 271,
+            "precision": 0.981549815498155,
+            "recall": 0.9962546816479401,
+            "f1": 0.9888475836431226
+          },
+          "no_useful_memory": {
+            "support": 16,
+            "predicted": 19,
+            "precision": 0.8421052631578947,
+            "recall": 1.0,
+            "f1": 0.9142857142857143
+          },
+          "current_context_sufficient": {
+            "support": 7,
+            "predicted": 7,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "history_contrast": {
+          "queries": 178,
+          "pairs": 571,
+          "both_correct": 0.8318739054290718,
+          "query_macro": 0.8301230604601391,
+          "read_vs_read_pairs": 107,
+          "read_vs_read_both_correct": 0.616822429906542,
+          "same_depth_pairs": 30,
+          "same_depth_both_correct": 0.8
+        }
+      },
+      "rollout": {
+        "queries": 201,
+        "positive_queries": 178,
+        "gated_queries": 77,
+        "strict_success": 0.6766169154228856,
+        "evidence_set_success": 0.7078651685393258,
+        "ordered_evidence_success": 0.7078651685393258,
+        "gated_success": 0.45454545454545453,
+        "gated_ordered_acquisition": 0.45454545454545453,
+        "unnecessary_read_rate": 0.21602787456445993,
+        "premature_stop_rate": 0.29213483146067415,
+        "extra_search_rate": 0.06467661691542288,
+        "mean_reads": 1.427860696517413,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 201,
+        "change_cancel_queries": 26,
+        "change_cancel_accuracy": 0.7692307692307693,
+        "explicit_correction_cancel_queries": 26,
+        "explicit_correction_cancel_accuracy": 0.7692307692307693,
+        "by_type": {
+          "bridge": {
+            "n": 77,
+            "strict_success": 0.45454545454545453
+          },
+          "change": {
+            "n": 11,
+            "strict_success": 1.0
+          },
+          "current_context_sufficient": {
+            "n": 7,
+            "strict_success": 1.0
+          },
+          "direct": {
+            "n": 30,
+            "strict_success": 0.7333333333333333
+          },
+          "historical_vs_current": {
+            "n": 15,
+            "strict_success": 0.9333333333333333
+          },
+          "multi": {
+            "n": 30,
+            "strict_success": 0.7333333333333333
+          },
+          "no_useful_memory": {
+            "n": 16,
+            "strict_success": 1.0
+          },
+          "polarity": {
+            "n": 15,
+            "strict_success": 0.6
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 287,
+        "outside_teacher_prefixes": 62,
+        "mean_teacher_self_state_cosine": 0.42366625155721394
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 77,
+        "actual_next_top1": 0.6233766233766234,
+        "replaced_history_next_top1": 0.12987012987012986
+      },
+      "parameters": 470084,
+      "checkpoint_bytes": 1888102,
+      "field_evaluations_per_read": 1
+    },
+    "D1": {
+      "step": {
+        "states": 605,
+        "read_states": 315,
+        "next_accuracy": 0.8539682539682539,
+        "recall_at_k_any": {
+          "1": 0.8539682539682539,
+          "3": 0.9587301587301588,
+          "5": 0.9841269841269841
+        },
+        "recall_at_k_set": {
+          "1": 0.7517989417989418,
+          "3": 0.9474603174603174,
+          "5": 0.982010582010582
+        },
+        "mrr": 0.9079667422524564,
+        "action_accuracy": 0.9900826446280991,
+        "action": {
+          "READ": {
+            "support": 315,
+            "predicted": 317,
+            "precision": 0.9873817034700315,
+            "recall": 0.9936507936507937,
+            "f1": 0.990506329113924
+          },
+          "STOP": {
+            "support": 290,
+            "predicted": 288,
+            "precision": 0.9930555555555556,
+            "recall": 0.9862068965517241,
+            "f1": 0.9896193771626297
+          }
+        },
+        "action_macro_f1": 0.9900628531382769,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 267,
+            "predicted": 264,
+            "precision": 0.9962121212121212,
+            "recall": 0.9850187265917603,
+            "f1": 0.9905838041431262
+          },
+          "no_useful_memory": {
+            "support": 16,
+            "predicted": 17,
+            "precision": 0.9411764705882353,
+            "recall": 1.0,
+            "f1": 0.9696969696969697
+          },
+          "current_context_sufficient": {
+            "support": 7,
+            "predicted": 7,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "history_contrast": {
+          "queries": 178,
+          "pairs": 571,
+          "both_correct": 0.8231173380035026,
+          "query_macro": 0.8103263777421081,
+          "read_vs_read_pairs": 107,
+          "read_vs_read_both_correct": 0.5981308411214953,
+          "same_depth_pairs": 30,
+          "same_depth_both_correct": 0.8333333333333334
+        }
+      },
+      "rollout": {
+        "queries": 201,
+        "positive_queries": 178,
+        "gated_queries": 77,
+        "strict_success": 0.6567164179104478,
+        "evidence_set_success": 0.6573033707865169,
+        "ordered_evidence_success": 0.651685393258427,
+        "gated_success": 0.33766233766233766,
+        "gated_ordered_acquisition": 0.33766233766233766,
+        "unnecessary_read_rate": 0.23404255319148937,
+        "premature_stop_rate": 0.34269662921348315,
+        "extra_search_rate": 0.01990049751243781,
+        "mean_reads": 1.4029850746268657,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 201,
+        "change_cancel_queries": 26,
+        "change_cancel_accuracy": 0.9615384615384616,
+        "explicit_correction_cancel_queries": 26,
+        "explicit_correction_cancel_accuracy": 0.9615384615384616,
+        "by_type": {
+          "bridge": {
+            "n": 77,
+            "strict_success": 0.33766233766233766
+          },
+          "change": {
+            "n": 11,
+            "strict_success": 1.0
+          },
+          "current_context_sufficient": {
+            "n": 7,
+            "strict_success": 1.0
+          },
+          "direct": {
+            "n": 30,
+            "strict_success": 0.8333333333333334
+          },
+          "historical_vs_current": {
+            "n": 15,
+            "strict_success": 0.9333333333333333
+          },
+          "multi": {
+            "n": 30,
+            "strict_success": 0.6333333333333333
+          },
+          "no_useful_memory": {
+            "n": 16,
+            "strict_success": 1.0
+          },
+          "polarity": {
+            "n": 15,
+            "strict_success": 0.9333333333333333
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 282,
+        "outside_teacher_prefixes": 68,
+        "mean_teacher_self_state_cosine": 0.4357300646328995
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 77,
+        "actual_next_top1": 0.5844155844155844,
+        "replaced_history_next_top1": 0.1038961038961039
+      },
+      "parameters": 470468,
+      "checkpoint_bytes": 1889638,
+      "field_evaluations_per_read": 1
+    },
+    "D2": {
+      "step": {
+        "states": 605,
+        "read_states": 315,
+        "next_accuracy": 0.8698412698412699,
+        "recall_at_k_any": {
+          "1": 0.8698412698412699,
+          "3": 0.9523809523809523,
+          "5": 0.9841269841269841
+        },
+        "recall_at_k_set": {
+          "1": 0.7676719576719576,
+          "3": 0.9411111111111111,
+          "5": 0.982010582010582
+        },
+        "mrr": 0.9157180650037794,
+        "action_accuracy": 0.9900826446280991,
+        "action": {
+          "READ": {
+            "support": 315,
+            "predicted": 317,
+            "precision": 0.9873817034700315,
+            "recall": 0.9936507936507937,
+            "f1": 0.990506329113924
+          },
+          "STOP": {
+            "support": 290,
+            "predicted": 288,
+            "precision": 0.9930555555555556,
+            "recall": 0.9862068965517241,
+            "f1": 0.9896193771626297
+          }
+        },
+        "action_macro_f1": 0.9900628531382769,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 267,
+            "predicted": 264,
+            "precision": 0.9962121212121212,
+            "recall": 0.9850187265917603,
+            "f1": 0.9905838041431262
+          },
+          "no_useful_memory": {
+            "support": 16,
+            "predicted": 17,
+            "precision": 0.9411764705882353,
+            "recall": 1.0,
+            "f1": 0.9696969696969697
+          },
+          "current_context_sufficient": {
+            "support": 7,
+            "predicted": 7,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "history_contrast": {
+          "queries": 178,
+          "pairs": 571,
+          "both_correct": 0.8423817863397548,
+          "query_macro": 0.8255751738897807,
+          "read_vs_read_pairs": 107,
+          "read_vs_read_both_correct": 0.6355140186915887,
+          "same_depth_pairs": 30,
+          "same_depth_both_correct": 0.8666666666666667
+        }
+      },
+      "rollout": {
+        "queries": 201,
+        "positive_queries": 178,
+        "gated_queries": 77,
+        "strict_success": 0.7213930348258707,
+        "evidence_set_success": 0.7247191011235955,
+        "ordered_evidence_success": 0.7191011235955056,
+        "gated_success": 0.44155844155844154,
+        "gated_ordered_acquisition": 0.44155844155844154,
+        "unnecessary_read_rate": 0.1993006993006993,
+        "premature_stop_rate": 0.2752808988764045,
+        "extra_search_rate": 0.024875621890547265,
+        "mean_reads": 1.4228855721393034,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 201,
+        "change_cancel_queries": 26,
+        "change_cancel_accuracy": 0.9615384615384616,
+        "explicit_correction_cancel_queries": 26,
+        "explicit_correction_cancel_accuracy": 0.9615384615384616,
+        "by_type": {
+          "bridge": {
+            "n": 77,
+            "strict_success": 0.44155844155844154
+          },
+          "change": {
+            "n": 11,
+            "strict_success": 1.0
+          },
+          "current_context_sufficient": {
+            "n": 7,
+            "strict_success": 1.0
+          },
+          "direct": {
+            "n": 30,
+            "strict_success": 0.8666666666666667
+          },
+          "historical_vs_current": {
+            "n": 15,
+            "strict_success": 0.9333333333333333
+          },
+          "multi": {
+            "n": 30,
+            "strict_success": 0.7666666666666667
+          },
+          "no_useful_memory": {
+            "n": 16,
+            "strict_success": 1.0
+          },
+          "polarity": {
+            "n": 15,
+            "strict_success": 0.9333333333333333
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 286,
+        "outside_teacher_prefixes": 59,
+        "mean_teacher_self_state_cosine": 0.47383978444972186
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 77,
+        "actual_next_top1": 0.6103896103896104,
+        "replaced_history_next_top1": 0.1038961038961039
+      },
+      "parameters": 470468,
+      "checkpoint_bytes": 1889638,
+      "field_evaluations_per_read": 2
+    },
+    "D4": {
+      "step": {
+        "states": 605,
+        "read_states": 315,
+        "next_accuracy": 0.8761904761904762,
+        "recall_at_k_any": {
+          "1": 0.8761904761904762,
+          "3": 0.9555555555555556,
+          "5": 0.9841269841269841
+        },
+        "recall_at_k_set": {
+          "1": 0.774021164021164,
+          "3": 0.9442857142857143,
+          "5": 0.982010582010582
+        },
+        "mrr": 0.9186810279667422,
+        "action_accuracy": 0.9900826446280991,
+        "action": {
+          "READ": {
+            "support": 315,
+            "predicted": 317,
+            "precision": 0.9873817034700315,
+            "recall": 0.9936507936507937,
+            "f1": 0.990506329113924
+          },
+          "STOP": {
+            "support": 290,
+            "predicted": 288,
+            "precision": 0.9930555555555556,
+            "recall": 0.9862068965517241,
+            "f1": 0.9896193771626297
+          }
+        },
+        "action_macro_f1": 0.9900628531382769,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 267,
+            "predicted": 264,
+            "precision": 0.9962121212121212,
+            "recall": 0.9850187265917603,
+            "f1": 0.9905838041431262
+          },
+          "no_useful_memory": {
+            "support": 16,
+            "predicted": 17,
+            "precision": 0.9411764705882353,
+            "recall": 1.0,
+            "f1": 0.9696969696969697
+          },
+          "current_context_sufficient": {
+            "support": 7,
+            "predicted": 7,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "history_contrast": {
+          "queries": 178,
+          "pairs": 571,
+          "both_correct": 0.8493870402802102,
+          "query_macro": 0.8330658105939004,
+          "read_vs_read_pairs": 107,
+          "read_vs_read_both_correct": 0.6542056074766355,
+          "same_depth_pairs": 30,
+          "same_depth_both_correct": 0.8666666666666667
+        }
+      },
+      "rollout": {
+        "queries": 201,
+        "positive_queries": 178,
+        "gated_queries": 77,
+        "strict_success": 0.746268656716418,
+        "evidence_set_success": 0.7471910112359551,
+        "ordered_evidence_success": 0.7471910112359551,
+        "gated_success": 0.5064935064935064,
+        "gated_ordered_acquisition": 0.5064935064935064,
+        "unnecessary_read_rate": 0.1853146853146853,
+        "premature_stop_rate": 0.25280898876404495,
+        "extra_search_rate": 0.024875621890547265,
+        "mean_reads": 1.4228855721393034,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 201,
+        "change_cancel_queries": 26,
+        "change_cancel_accuracy": 0.9615384615384616,
+        "explicit_correction_cancel_queries": 26,
+        "explicit_correction_cancel_accuracy": 0.9615384615384616,
+        "by_type": {
+          "bridge": {
+            "n": 77,
+            "strict_success": 0.5064935064935064
+          },
+          "change": {
+            "n": 11,
+            "strict_success": 1.0
+          },
+          "current_context_sufficient": {
+            "n": 7,
+            "strict_success": 1.0
+          },
+          "direct": {
+            "n": 30,
+            "strict_success": 0.8666666666666667
+          },
+          "historical_vs_current": {
+            "n": 15,
+            "strict_success": 0.9333333333333333
+          },
+          "multi": {
+            "n": 30,
+            "strict_success": 0.7666666666666667
+          },
+          "no_useful_memory": {
+            "n": 16,
+            "strict_success": 1.0
+          },
+          "polarity": {
+            "n": 15,
+            "strict_success": 0.9333333333333333
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 286,
+        "outside_teacher_prefixes": 54,
+        "mean_teacher_self_state_cosine": 0.5258479631812005
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 77,
+        "actual_next_top1": 0.6363636363636364,
+        "replaced_history_next_top1": 0.1038961038961039
+      },
+      "parameters": 470468,
+      "checkpoint_bytes": 1889638,
+      "field_evaluations_per_read": 4
+    },
+    "D8": {
+      "step": {
+        "states": 605,
+        "read_states": 315,
+        "next_accuracy": 0.8698412698412699,
+        "recall_at_k_any": {
+          "1": 0.8698412698412699,
+          "3": 0.9555555555555556,
+          "5": 0.9809523809523809
+        },
+        "recall_at_k_set": {
+          "1": 0.7676719576719576,
+          "3": 0.9442857142857143,
+          "5": 0.9788359788359787
+        },
+        "mrr": 0.9160884353741496,
+        "action_accuracy": 0.9900826446280991,
+        "action": {
+          "READ": {
+            "support": 315,
+            "predicted": 317,
+            "precision": 0.9873817034700315,
+            "recall": 0.9936507936507937,
+            "f1": 0.990506329113924
+          },
+          "STOP": {
+            "support": 290,
+            "predicted": 288,
+            "precision": 0.9930555555555556,
+            "recall": 0.9862068965517241,
+            "f1": 0.9896193771626297
+          }
+        },
+        "action_macro_f1": 0.9900628531382769,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 267,
+            "predicted": 264,
+            "precision": 0.9962121212121212,
+            "recall": 0.9850187265917603,
+            "f1": 0.9905838041431262
+          },
+          "no_useful_memory": {
+            "support": 16,
+            "predicted": 17,
+            "precision": 0.9411764705882353,
+            "recall": 1.0,
+            "f1": 0.9696969696969697
+          },
+          "current_context_sufficient": {
+            "support": 7,
+            "predicted": 7,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "history_contrast": {
+          "queries": 178,
+          "pairs": 571,
+          "both_correct": 0.8423817863397548,
+          "query_macro": 0.8255751738897807,
+          "read_vs_read_pairs": 107,
+          "read_vs_read_both_correct": 0.6355140186915887,
+          "same_depth_pairs": 30,
+          "same_depth_both_correct": 0.8666666666666667
+        }
+      },
+      "rollout": {
+        "queries": 201,
+        "positive_queries": 178,
+        "gated_queries": 77,
+        "strict_success": 0.746268656716418,
+        "evidence_set_success": 0.7471910112359551,
+        "ordered_evidence_success": 0.7471910112359551,
+        "gated_success": 0.5064935064935064,
+        "gated_ordered_acquisition": 0.5064935064935064,
+        "unnecessary_read_rate": 0.1888111888111888,
+        "premature_stop_rate": 0.25280898876404495,
+        "extra_search_rate": 0.024875621890547265,
+        "mean_reads": 1.4228855721393034,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 201,
+        "change_cancel_queries": 26,
+        "change_cancel_accuracy": 0.9615384615384616,
+        "explicit_correction_cancel_queries": 26,
+        "explicit_correction_cancel_accuracy": 0.9615384615384616,
+        "by_type": {
+          "bridge": {
+            "n": 77,
+            "strict_success": 0.5064935064935064
+          },
+          "change": {
+            "n": 11,
+            "strict_success": 1.0
+          },
+          "current_context_sufficient": {
+            "n": 7,
+            "strict_success": 1.0
+          },
+          "direct": {
+            "n": 30,
+            "strict_success": 0.8666666666666667
+          },
+          "historical_vs_current": {
+            "n": 15,
+            "strict_success": 0.9333333333333333
+          },
+          "multi": {
+            "n": 30,
+            "strict_success": 0.7666666666666667
+          },
+          "no_useful_memory": {
+            "n": 16,
+            "strict_success": 1.0
+          },
+          "polarity": {
+            "n": 15,
+            "strict_success": 0.9333333333333333
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 286,
+        "outside_teacher_prefixes": 55,
+        "mean_teacher_self_state_cosine": 0.5585209530862895
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 77,
+        "actual_next_top1": 0.6233766233766234,
+        "replaced_history_next_top1": 0.1038961038961039
+      },
+      "parameters": 470468,
+      "checkpoint_bytes": 1889638,
+      "field_evaluations_per_read": 8
+    }
+  }
+}

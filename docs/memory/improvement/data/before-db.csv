@@ -1,0 +1,11 @@
+﻿key,run,record_count,counts,profiles,statuses,index,needed,extra,formats,operations,owners,db_bytes
+smoke-G,run_20261215_190917_6f4bb9620e_G,0,{},0,{},0,0,0,[],0,0,0
+smoke-H,run_20261215_191014_fafb3f8a60_H,12,"{""profile"":6,""topic"":3,""fact"":3}",6,"{""ACTIVE"":12}",6,6,0,"[{""encoder"":""hashing"",""version"":""1"",""dimension"":4096,""n"":6}]",9,3,65536
+smoke-I,run_20261215_191135_659b5d14da_I,12,"{""profile"":6,""topic"":3,""fact"":3}",6,"{""ACTIVE"":12}",6,6,0,"[{""encoder"":""qwen3"",""version"":""v1-17de8e35b275df89-97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3"",""dimension"":1024,""n"":6}]",9,3,90112
+stability-H,run_20261215_191335_5b6e85580a_H,80,"{""profile"":20,""topic"":30,""fact"":30}",20,"{""ACTIVE"":80}",60,60,0,"[{""encoder"":""hashing"",""version"":""1"",""dimension"":4096,""n"":60}]",50,50,204800
+regression-H,run_20261215_191705_d0368b85bd_H,44,"{""profile"":6,""topic"":18,""fact"":20}",6,"{""ACTIVE"":44}",38,38,0,"[{""encoder"":""hashing"",""version"":""1"",""dimension"":4096,""n"":38}]",27,19,122880
+standard-G,run_20261215_191902_f88d338305_G,0,{},0,{},0,0,0,[],0,0,0
+standard-H,run_20261215_192244_ea8c779a86_H,32,"{""profile"":2,""topic"":14,""fact"":16}",2,"{""ACTIVE"":32}",30,30,0,"[{""encoder"":""hashing"",""version"":""1"",""dimension"":4096,""n"":30}]",18,2,90112
+standard-I,run_20261215_192758_e64ebf48ee_I,32,"{""profile"":2,""topic"":14,""fact"":16}",2,"{""ACTIVE"":32}",30,30,0,"[{""encoder"":""qwen3"",""version"":""v1-17de8e35b275df89-97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3"",""dimension"":1024,""n"":30}]",19,2,221184
+regression-G,run_20261215_193355_af55b3ba43_G,0,{},0,{},0,0,0,[],0,0,0
+regression-I,run_20261215_193502_edce75e9e9_I,46,"{""profile"":6,""topic"":19,""fact"":21}",6,"{""ACTIVE"":46}",40,40,0,"[{""encoder"":""qwen3"",""version"":""v1-17de8e35b275df89-97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3"",""dimension"":1024,""n"":40}]",28,19,307200

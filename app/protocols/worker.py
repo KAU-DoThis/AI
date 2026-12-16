@@ -9,6 +9,7 @@ from jsonschema import Draft202012Validator, SchemaError
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, HttpUrl, JsonValue, TypeAdapter, field_validator, model_validator
 from pydantic_core import PydanticCustomError
 from referencing import Registry
+from app.modules.agent.memory_contract import proposal_envelope, validation_view
 
 Text = Annotated[str, Field(min_length=1, pattern=r"\S")]
 Identifier = Annotated[str, Field(pattern=r"^[A-Za-z_][A-Za-z0-9_-]{0,127}$")]
@@ -45,6 +46,9 @@ class ToolCall(Wire):
     id: Identifier
     name: Identifier
     arguments: Object
+
+    def validation_arguments(self, parameters):
+        return validation_view(self.arguments, parameters) if self.name == "save_memory" else self.arguments
 
 
 class TextMessage(Wire):
@@ -120,7 +124,8 @@ class ChatPayload(Wire):
                     for call in msg.tool_calls:
                         if call.id in seen or call.name not in names:
                             raise ValueError("Invalid historical tool call")
-                        matches(names[call.name].parameters, call.arguments)
+                        params = names[call.name].parameters
+                        matches(params, call.validation_arguments(params))
                         pending.add(call.id)
                         seen.add(call.id)
         if pending:
@@ -307,7 +312,8 @@ def validate_result(request: WorkerRequest, raw: dict) -> dict:
         for call in result.tool_calls:
             if call.name not in tools or call.id in seen:
                 raise ValueError("Unrequested tool or duplicate call ID")
-            matches(tools[call.name].parameters, call.arguments)
+            params = tools[call.name].parameters
+            matches(params, call.validation_arguments(params))
             seen.add(call.id)
         if bool(result.tool_calls) != (result.finish_reason == "tool_calls"):
             raise ValueError("Unexpected finish reason")
@@ -315,7 +321,7 @@ def validate_result(request: WorkerRequest, raw: dict) -> dict:
         if (fmt is None) != (result.structured_output is None):
             raise ValueError("Unexpected or missing structured output")
         if fmt:
-            matches(fmt.json_schema, result.structured_output)
+            matches(fmt.json_schema, proposal_envelope(fmt.json_schema, result.structured_output))
         elif not result.tool_calls and not (result.content or "").strip():
             raise ValueError("Empty generation")
     return result.model_dump(mode="json")

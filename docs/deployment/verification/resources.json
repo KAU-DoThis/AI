@@ -1,0 +1,178 @@
+{
+  "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+  "logical": 24,
+  "physical": 12,
+  "threads": 4,
+  "base": {
+    "startup": {
+      "wall_ms": 12.54,
+      "cpu_ms": 15.62,
+      "cpu_cores": 1.25,
+      "rss": 58.29
+    }
+  },
+  "general": {
+    "startup": {
+      "wall_ms": 432.72,
+      "cpu_ms": 437.5,
+      "cpu_cores": 1.01,
+      "rss": 77.98
+    },
+    "qwen_query": {
+      "wall_ms": 8287.32,
+      "cpu_ms": 9609.38,
+      "cpu_cores": 1.16,
+      "rss": 2674.45
+    },
+    "samples": [
+      {
+        "wall_ms": 1.57,
+        "cpu_ms": 0.0,
+        "cpu_cores": 0.0,
+        "rss": 2682.52
+      },
+      {
+        "wall_ms": 0.86,
+        "cpu_ms": 0.0,
+        "cpu_cores": 0.0,
+        "rss": 2682.52
+      },
+      {
+        "wall_ms": 1.11,
+        "cpu_ms": 0.0,
+        "cpu_cores": 0.0,
+        "rss": 2682.54
+      },
+      {
+        "wall_ms": 0.87,
+        "cpu_ms": 0.0,
+        "cpu_cores": 0.0,
+        "rss": 2682.54
+      },
+      {
+        "wall_ms": 0.93,
+        "cpu_ms": 0.0,
+        "cpu_cores": 0.0,
+        "rss": 2682.54
+      }
+    ],
+    "rss": 2682.54,
+    "peak_mib": 3802.81
+  },
+  "mindmap": {
+    "startup": {
+      "wall_ms": 8111.84,
+      "cpu_ms": 8671.88,
+      "cpu_cores": 1.07,
+      "rss": 395.76
+    },
+    "models": {
+      "state": "ready",
+      "variant": "D8",
+      "inferences": 0,
+      "failures": 0,
+      "checkpoint_ms": 2273.19,
+      "encoder_ms": 5389.63
+    },
+    "samples": [
+      {
+        "wall_ms": 86.76,
+        "cpu_ms": 546.88,
+        "cpu_cores": 6.3,
+        "rss": 1251.23,
+        "d8": 3.978
+      },
+      {
+        "wall_ms": 67.42,
+        "cpu_ms": 765.62,
+        "cpu_cores": 11.36,
+        "rss": 1255.13,
+        "d8": 3.198
+      },
+      {
+        "wall_ms": 73.07,
+        "cpu_ms": 734.38,
+        "cpu_cores": 10.05,
+        "rss": 1258.84,
+        "d8": 2.963
+      },
+      {
+        "wall_ms": 81.46,
+        "cpu_ms": 953.12,
+        "cpu_cores": 11.7,
+        "rss": 1259.07,
+        "d8": 3.054
+      },
+      {
+        "wall_ms": 71.47,
+        "cpu_ms": 875.0,
+        "cpu_cores": 12.24,
+        "rss": 1263.19,
+        "d8": 2.426
+      }
+    ],
+    "rss": 1263.19,
+    "peak_mib": 1263.19
+  },
+  "dual": {
+    "startup": {
+      "wall_ms": 8527.63,
+      "cpu_ms": 9000.0,
+      "cpu_cores": 1.06,
+      "rss": 395.2
+    },
+    "models": {
+      "state": "ready",
+      "variant": "D8",
+      "inferences": 0,
+      "failures": 0,
+      "checkpoint_ms": 2494.5,
+      "encoder_ms": 5531.86
+    },
+    "qwen_query": {
+      "wall_ms": 116.83,
+      "cpu_ms": 437.5,
+      "cpu_cores": 3.74,
+      "rss": 1242.11
+    },
+    "samples": [
+      {
+        "wall_ms": 72.96,
+        "cpu_ms": 734.38,
+        "cpu_cores": 10.07,
+        "rss": 1262.25,
+        "d8": 3.707
+      },
+      {
+        "wall_ms": 70.51,
+        "cpu_ms": 828.12,
+        "cpu_cores": 11.75,
+        "rss": 1266.09,
+        "d8": 2.899
+      },
+      {
+        "wall_ms": 70.9,
+        "cpu_ms": 765.62,
+        "cpu_cores": 10.8,
+        "rss": 1268.95,
+        "d8": 3.382
+      },
+      {
+        "wall_ms": 70.53,
+        "cpu_ms": 968.75,
+        "cpu_cores": 13.73,
+        "rss": 1272.8,
+        "d8": 2.953
+      },
+      {
+        "wall_ms": 64.94,
+        "cpu_ms": 625.0,
+        "cpu_cores": 9.62,
+        "rss": 1274.09,
+        "d8": 2.708
+      }
+    ],
+    "rss": 1274.09,
+    "peak_mib": 1274.09
+  }
+}

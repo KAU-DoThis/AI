@@ -1,0 +1,581 @@
+{
+  "commit": "a203d3e43bd803b1844bc4758ce3f6abf57d73d6",
+  "prior_status_entries": 87,
+  "initial_files": 227,
+  "changed": [
+    "app/agent/chat_manager.py",
+    "app/core/model_requests/manager.py",
+    "app/core/runtime.py",
+    "app/modules/agent/planning.py",
+    "app/modules/agent/simple_agent.py",
+    "app/modules/agent/tools.py",
+    "app/modules/memory/coordinator.py",
+    "app/modules/memory/general/actions.py",
+    "app/modules/memory/general/manager.py",
+    "app/modules/memory/general/policies.py",
+    "app/modules/memory/general/service.py",
+    "app/protocols/worker.py",
+    "app/tools/memory.py"
+  ],
+  "added": [
+    "app/modules/agent/memory_contract.py",
+    "app/protocols/json_output.py",
+    "tests/test_memory_improvement.py"
+  ],
+  "verified_original_files": 383,
+  "mismatches": [],
+  "model": {
+    "name": "gemma4:26b",
+    "model": "gemma4:26b",
+    "modified_at": "2026-04-25T22:08:47.2120837+09:00",
+    "size": 17987581215,
+    "digest": "5571076f3d70050487b26b341705799e0ab29b808164f90d20d4cf84f699d251",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "gemma4",
+      "families": [
+        "gemma4"
+      ],
+      "parameter_size": "25.8B",
+      "quantization_level": "Q4_K_M"
+    },
+    "capabilities": [
+      "completion",
+      "tools",
+      "thinking"
+    ]
+  },
+  "ollama": {
+    "version": "0.32.15"
+  },
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 4080 SUPER",
+    "driver": "610.88",
+    "total_mib": 16376,
+    "used_mib": 15694,
+    "util_pct": 7
+  },
+  "embedding_revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+  "dataset_checksums": {
+    "datasets/regression_aae076c835e3606e/events.jsonl": "e3778a4db19f3b98d4cab3dc34d149c6a3caf7c94366278d8ea58407c718b55e",
+    "datasets/regression_aae076c835e3606e/manifest.json": "3f934acd382d6d0315c90da99050a3dfb3f8c1058ef9b5f544de6c53e1e3f6f0",
+    "datasets/regression_aae076c835e3606e/personas.json": "8675662e690bf132a9c0879fdbde59d3ff992f9ab30560ed20633a1cda286604",
+    "datasets/regression_aae076c835e3606e/questions.jsonl": "fd215b385598fb1d680ee597573cfb142d6e6d575ad34c199f7832f90023d9f1",
+    "datasets/smoke_3fef40430913ecee/events.jsonl": "396ca2b7da1f1cc8785adf52a40ba3c7688659f49d788311b80f51ad40c20a2d",
+    "datasets/smoke_3fef40430913ecee/manifest.json": "daafeec86a4c86d7bb0f832d2dd73a6f934bd4193e071231016eb1d74e25cdc1",
+    "datasets/smoke_3fef40430913ecee/personas.json": "f7d085d98c4fc49440784f641ef895777558e189ac8e6dddc38df262b3b27a26",
+    "datasets/smoke_3fef40430913ecee/questions.jsonl": "a7fc34420600d785bc5a3986ab441c9746da4de31e2f3683a2fbee902d08f716",
+    "datasets/stability_e9a603249741d5bf/events.jsonl": "f07d17023911e3139c7704522a3f1cc66ca728d9b832835096d12ee3bb2914b8",
+    "datasets/stability_e9a603249741d5bf/manifest.json": "d0ccd55429e0c110ea0d784ee923787cffb1f30c7f7567f7b3c2fcfc6592abca",
+    "datasets/stability_e9a603249741d5bf/personas.json": "d61ca98ed217236691df3b49822357105eaf5eb469cb2e16762eace7b56d3e6e",
+    "datasets/stability_e9a603249741d5bf/questions.jsonl": "f122aa9a05a2469a730aaea3a403a7d0c6cb5125c80bc2c7f2c70313267b5ba2",
+    "datasets/standard_819693a099c7a8fd/events.jsonl": "605e5384180163036795c6a3b1e4d0561e1f7a5e24f37065323e183304b339d6",
+    "datasets/standard_819693a099c7a8fd/manifest.json": "6ddd664a7dfc02fcc3f850c853b826cb23f65eb85c18fec3591561df5a0da213",
+    "datasets/standard_819693a099c7a8fd/personas.json": "2603d1c314f3bab0e8157c2256c6d07e196da03e086d93f933cbfe40e8da9044",
+    "datasets/standard_819693a099c7a8fd/questions.jsonl": "8d6e709e8e2a3c99d435790db0a00a7438cf3512fae592968d5c17299c0d11e3"
+  },
+  "scripts": {
+    "evaluation/grade.py": "beed46ca12d9d26f2d3c14a6933c86ab9a503f6281005cc29ca3f7f94f17a155",
+    "evaluation/runner.py": "d3d265d2a9649de3ee881958cbaf4e0962fcf8612e4bb289a81871db2559f793",
+    "evaluation/infra.py": "b22041f77455a05fbad086b5bbec8937caa79745c3a4dc2f0e08c55c5cb073b4",
+    "evaluation/json_output.py": "3928b3b7840c05e5b5dfe6a6146c8d6c162de953a87abc4b57e56ecf101e3ecd",
+    "observer.py": "31ec4d056cc4350250ff3bafbf0f321769ca5b5defd4fa00f4bb0644fe38235a",
+    "run_suite.py": "644bf7c87c19001dd80dc5965e7b00e4e96ec57ea5ab875ac05e8f8c22ee066f"
+  },
+  "runs": [
+    {
+      "key": "stability-H",
+      "at": 1797401409.977039,
+      "run": "run_20261216_060823_bddad3e795_H",
+      "jobs": 110,
+      "status": {
+        "completed": 110
+      },
+      "scores": {
+        "setup": 60,
+        "exact": 40,
+        "wrong": 10
+      },
+      "calls": 110,
+      "mean_sec": 0.8385547627263639,
+      "source": "56e566e6173ad21851b33255077ea74bdac0a2d17aa7a3e12287b9dcded55d8f",
+      "model": "5571076f3d70050487b26b341705799e0ab29b808164f90d20d4cf84f699d251",
+      "dataset": "stability_e9a603249741d5bf",
+      "idle_memory": false,
+      "limit": null,
+      "encoder": "hashing",
+      "namespace": "bddad3e795",
+      "checksums": {
+        "responses.jsonl": "eb776814d6c923657e4b832dd4c0599b3840c6b8438c3344952ce5167a9ed68b",
+        "worker.jsonl": "d9853c2c7900f88376e228809095f8d6cc9813db44702edbf572c0e34f60e303",
+        "memory.jsonl": "a098df8c7149a369bdaf4f988ebfc9f35f352da8ad5b4de475b1781362be38b1",
+        "evaluation.sqlite3": "7d32066ef629cb1d75af2abeb98993cf6e55d6f6c37c82b6f3df099fb1b544bd",
+        "judgments.jsonl": "dd3241bbebcbdd621aa041f0ec30c59a0a5fa0a683b935bfdf336e89ba523d64",
+        "config.json": "36a3356cd650a7f05746a79ba80af924cc0e607b0f83c0da1f7cea7a62a48908",
+        "environment.json": "201dd66f6b312750d4d2cc4b535626d73fafbeb9bfced3e796f63b2bcd05b215",
+        "dataset_manifest.json": "d0ccd55429e0c110ea0d784ee923787cffb1f30c7f7567f7b3c2fcfc6592abca"
+      }
+    },
+    {
+      "key": "smoke-G",
+      "at": 1797401468.7964575,
+      "run": "run_20261216_061010_ce82ef6f0b_G",
+      "jobs": 54,
+      "status": {
+        "completed": 54
+      },
+      "scores": {
+        "setup": 30,
+        "wrong": 22,
+        "exact": 2
+      },
+      "calls": 54,
+      "mean_sec": 0.9500644166675758,
+      "source": "56e566e6173ad21851b33255077ea74bdac0a2d17aa7a3e12287b9dcded55d8f",
+      "model": "5571076f3d70050487b26b341705799e0ab29b808164f90d20d4cf84f699d251",
+      "dataset": "smoke_3fef40430913ecee",
+      "idle_memory": false,
+      "limit": null,
+      "encoder": null,
+      "namespace": "ce82ef6f0b",
+      "checksums": {
+        "responses.jsonl": "800aa0fe21b285f3ed4e79dfbd2862fa83e1f4396e254a3b1b214b725d330852",
+        "worker.jsonl": "f67f662fdc25e8572bddb578d717cd228a4cc05178ca20e33798bf7747276a00",
+        "memory.jsonl": "e400431cfc2a751d75e72237f42d8c7e52b0d166da3a4bb3f99542f374adc33e",
+        "judgments.jsonl": "2d79755129fa423c5855782a4d982dba35e8b28477ccdce0b3dce41ed948fbd5",
+        "config.json": "652eb34b8bb7d7e01e0090901442cfa9c558aabd4f6aecb6fb5b8838ff9098b5",
+        "environment.json": "d1bf324779bc0446502e819095af60885c016611ad1fcf8829facceb1e084b1f",
+        "dataset_manifest.json": "daafeec86a4c86d7bb0f832d2dd73a6f934bd4193e071231016eb1d74e25cdc1"
+      }
+    },
+    {
+      "key": "smoke-H",
+      "at": 1797401551.6504824,
+      "run": "run_20261216_061109_7030a27aef_H",
+      "jobs": 54,
+      "status": {
+        "completed": 54
+      },
+      "scores": {
+        "setup": 30,
+        "exact": 20,
+        "wrong": 4
+      },
+      "calls": 54,
+      "mean_sec": 1.402638701853532,
+      "source": "56e566e6173ad21851b33255077ea74bdac0a2d17aa7a3e12287b9dcded55d8f",
+      "model": "5571076f3d70050487b26b341705799e0ab29b808164f90d20d4cf84f699d251",
+      "dataset": "smoke_3fef40430913ecee",
+      "idle_memory": false,
+      "limit": null,
+      "encoder": "hashing",
+      "namespace": "7030a27aef",
+      "checksums": {
+        "responses.jsonl": "41817e4a61a7928e117c4c54a6f5ea335b238ba4404acceea882b63edec25af5",
+        "worker.jsonl": "9898b33820d8aa44bce31a4f8963472d3a0692fbf85ff93af02dc72a7d40241e",
+        "memory.jsonl": "f4e8b3e6d4ae8369a29fbc8a3ef2ebc9b5365632c05dba943683d586e9b2510e",
+        "evaluation.sqlite3": "8c443d8fbd94cbe0f66cd4613f7b021952452eac88ab04408b5a0ddd7d6b426a",
+        "judgments.jsonl": "2e238e520fd663b0b6413f05a726ab28e1f7503f8dc6649e395b2ffd00c7dbe7",
+        "config.json": "d17d22cc38f900193f0524e0bac02deedd8a4f4338789c9d51cab4aadcf5ca6a",
+        "environment.json": "88d8a9179fa858454e66093ee3bb9a3714750f3615867c59b584048fd172e059",
+        "dataset_manifest.json": "daafeec86a4c86d7bb0f832d2dd73a6f934bd4193e071231016eb1d74e25cdc1"
+      }
+    },
+    {
+      "key": "smoke-I",
+      "at": 1797401660.797601,
+      "run": "run_20261216_061232_df0a907ba3_I",
+      "jobs": 54,
+      "status": {
+        "completed": 54
+      },
+      "scores": {
+        "setup": 30,
+        "partial": 1,
+        "exact": 23
+      },
+      "calls": 54,
+      "mean_sec": 1.8791389425955627,
+      "source": "56e566e6173ad21851b33255077ea74bdac0a2d17aa7a3e12287b9dcded55d8f",
+      "model": "5571076f3d70050487b26b341705799e0ab29b808164f90d20d4cf84f699d251",
+      "dataset": "smoke_3fef40430913ecee",
+      "idle_memory": false,
+      "limit": null,
+      "encoder": "qwen",
+      "namespace": "df0a907ba3",
+      "checksums": {
+        "responses.jsonl": "bc38f98c27aa79a0b89a57a5ee2c8a267eaf703db0a19cf43d36af11abdc7525",
+        "worker.jsonl": "ca68194e5e6d829ca196bcd24e4fc58eac9888453ee579895240aa01b16d6de2",
+        "memory.jsonl": "eeb86db7314437c822f1dd42fe57427e86254a9fa4385328f8dd0c5d1ccdb99f",
+        "evaluation.sqlite3": "cdcd20adfe091ddf28d377f70eae250e0d5584f079e27b5c75e0c404457782e1",
+        "judgments.jsonl": "86a0979ea61de1dabe42233dc1ce7f7212a0c536dd1ed7a15b924a746624855d",
+        "config.json": "0086342b1b5e3fee986a1668c5c02176a3a7e00ae1730f78b60ee9a312aa7284",
+        "environment.json": "7cd3f5294cc6f53f630fabfce25917d155acc867b62ddfb0e207a3a994e4838c",
+        "dataset_manifest.json": "daafeec86a4c86d7bb0f832d2dd73a6f934bd4193e071231016eb1d74e25cdc1"
+      }
+    },
+    {
+      "key": "regression-G",
+      "at": 1797401730.7102776,
+      "run": "run_20261216_061421_dc346a85c8_G",
+      "jobs": 66,
+      "status": {
+        "completed": 66
+      },
+      "scores": {
+        "setup": 35,
+        "exact": 9,
+        "wrong": 22
+      },
+      "calls": 69,
+      "mean_sec": 0.9465845545478673,
+      "source": "56e566e6173ad21851b33255077ea74bdac0a2d17aa7a3e12287b9dcded55d8f",
+      "model": "5571076f3d70050487b26b341705799e0ab29b808164f90d20d4cf84f699d251",
+      "dataset": "regression_aae076c835e3606e",
+      "idle_memory": false,
+      "limit": null,
+      "encoder": null,
+      "namespace": "dc346a85c8",
+      "checksums": {
+        "responses.jsonl": "113ee5cbac09facd2481151702c6fb116e253c9cedfdfd3402b38e8249ddc95a",
+        "worker.jsonl": "ceb18ab9eb15fc189a6b103ba79f1f06d89fe30d0ba3b552c266b595185ed351",
+        "memory.jsonl": "9847e01fb0ff6dc8a99a20f1fc2ad49c70e6893508d78b671060bfff194f3ef8",
+        "judgments.jsonl": "1dead2d71a2cbe42cec00a082fcfd7e70107fa9a3b2660407bd8f2669739e10e",
+        "config.json": "e13f003fae4b06a8c0e56dea822851d80ca750afd5df50980fb7de8e1389e8e3",
+        "environment.json": "11d9f9c5413274a6da528c62133845e67789246dd05e1313adf358f569eac093",
+        "dataset_manifest.json": "3f934acd382d6d0315c90da99050a3dfb3f8c1058ef9b5f544de6c53e1e3f6f0"
+      }
+    },
+    {
+      "key": "regression-H",
+      "at": 1797401831.8268783,
+      "run": "run_20261216_061531_4f75a9eff3_H",
+      "jobs": 66,
+      "status": {
+        "completed": 66
+      },
+      "scores": {
+        "setup": 35,
+        "exact": 24,
+        "wrong": 6,
+        "partial": 1
+      },
+      "calls": 74,
+      "mean_sec": 1.4151020712121285,
+      "source": "56e566e6173ad21851b33255077ea74bdac0a2d17aa7a3e12287b9dcded55d8f",
+      "model": "5571076f3d70050487b26b341705799e0ab29b808164f90d20d4cf84f699d251",
+      "dataset": "regression_aae076c835e3606e",
+      "idle_memory": false,
+      "limit": null,
+      "encoder": "hashing",
+      "namespace": "4f75a9eff3",
+      "checksums": {
+        "responses.jsonl": "2212451349d65b40b1cf6f49ae9e5209f42ed8986634c6d1469f80521916cf6f",
+        "worker.jsonl": "2e7e228d9dc4126584729bd6737717326693ca70fb14ff051f3d71d80be45f87",
+        "memory.jsonl": "f3d32c2ba6aa29dd4c0d701f83c52cefb7a8c48de323760592815a15d7e70037",
+        "evaluation.sqlite3": "c36c36beac8b79b11149cc82503c7e65d1b039395093abb94eb08d9d3529a72c",
+        "judgments.jsonl": "f9066b5335f41727beb91dee681de36283bc013967e36a1675011447db4b9f84",
+        "config.json": "3a82c33300bf36005a67508de229bbbc9cc1b6a5dd3eed1b7a7fd448c099b0f6",
+        "environment.json": "b110e8cd55c8ee1476f1e4f56d91645d602b4e9358bb6a2393896ccb744f9350",
+        "dataset_manifest.json": "3f934acd382d6d0315c90da99050a3dfb3f8c1058ef9b5f544de6c53e1e3f6f0"
+      }
+    },
+    {
+      "key": "regression-I",
+      "at": 1797401952.4008758,
+      "run": "run_20261216_061712_d84222cb17_I",
+      "jobs": 66,
+      "status": {
+        "completed": 66
+      },
+      "scores": {
+        "setup": 35,
+        "exact": 27,
+        "wrong": 3,
+        "partial": 1
+      },
+      "calls": 71,
+      "mean_sec": 1.7074873257603913,
+      "source": "56e566e6173ad21851b33255077ea74bdac0a2d17aa7a3e12287b9dcded55d8f",
+      "model": "5571076f3d70050487b26b341705799e0ab29b808164f90d20d4cf84f699d251",
+      "dataset": "regression_aae076c835e3606e",
+      "idle_memory": false,
+      "limit": null,
+      "encoder": "qwen",
+      "namespace": "d84222cb17",
+      "checksums": {
+        "responses.jsonl": "6c0d24d2df67405c6478f758e9a356f6737ace671977485a3af04cda80153e9e",
+        "worker.jsonl": "09f92238b95cb39c1696ab2f7555cd72f0fee41e791e1275b2cfb8267aadf58b",
+        "memory.jsonl": "23f12e2025f53609783fc02fddd53717c4db0b035dc511b10c09b7eb5c4e99b5",
+        "evaluation.sqlite3": "7a231866ceab8727e5422cc394793d29d56acdaf6902d1489245b0c6bd84f17b",
+        "judgments.jsonl": "ff5295bcf19c6ea804fad0e217768c55090d04502223badd37faf48760b7a350",
+        "config.json": "15a41a4ef118309d9b13e93a3d0b5ec9c09feedd2ada13c5a1b1c7eb96540fee",
+        "environment.json": "2cece62cfb2beb340e753035286f7d6604f77eb895c4606004078b94b8a41cc2",
+        "dataset_manifest.json": "3f934acd382d6d0315c90da99050a3dfb3f8c1058ef9b5f544de6c53e1e3f6f0"
+      }
+    },
+    {
+      "key": "stability-G",
+      "at": 1797402053.556422,
+      "run": "run_20261216_061913_22189a15ab_G",
+      "jobs": 110,
+      "status": {
+        "completed": 110
+      },
+      "scores": {
+        "setup": 60,
+        "wrong": 50
+      },
+      "calls": 110,
+      "mean_sec": 0.8763785863647089,
+      "source": "56e566e6173ad21851b33255077ea74bdac0a2d17aa7a3e12287b9dcded55d8f",
+      "model": "5571076f3d70050487b26b341705799e0ab29b808164f90d20d4cf84f699d251",
+      "dataset": "stability_e9a603249741d5bf",
+      "idle_memory": false,
+      "limit": null,
+      "encoder": null,
+      "namespace": "22189a15ab",
+      "checksums": {
+        "responses.jsonl": "0694dc6d2c801278e3255214098906d5f9dc38a8dbea1e7af798bfb575220a5b",
+        "worker.jsonl": "b7cc935208e9d5259ff37128fe6c25d22796834bca90e105f27a9b395cbba93f",
+        "memory.jsonl": "52b12d477c94b6710d52949ea802154defd9f175fffbedc8799c15947dc973d2",
+        "judgments.jsonl": "17cfb798851bf7d16375d081ec83f4a38c329b3743afe30d22243b5c7f08d1e1",
+        "config.json": "bb0f368dee13ca41d0a3564536bbbb8477776fa797692863c01336df5e226e01",
+        "environment.json": "cd1fafb377e3044b5734f144a8f9e12fc0c9d2f470b464f79a9fdecddf764dd2",
+        "dataset_manifest.json": "d0ccd55429e0c110ea0d784ee923787cffb1f30c7f7567f7b3c2fcfc6592abca"
+      }
+    },
+    {
+      "key": "stability-I",
+      "at": 1797402178.506065,
+      "run": "run_20261216_062054_abe01b8794_I",
+      "jobs": 110,
+      "status": {
+        "completed": 110
+      },
+      "scores": {
+        "setup": 60,
+        "exact": 50
+      },
+      "calls": 110,
+      "mean_sec": 1.0885642509100515,
+      "source": "56e566e6173ad21851b33255077ea74bdac0a2d17aa7a3e12287b9dcded55d8f",
+      "model": "5571076f3d70050487b26b341705799e0ab29b808164f90d20d4cf84f699d251",
+      "dataset": "stability_e9a603249741d5bf",
+      "idle_memory": false,
+      "limit": null,
+      "encoder": "qwen",
+      "namespace": "abe01b8794",
+      "checksums": {
+        "responses.jsonl": "86b098747ed209a06d314778fe124192536ce0d1362b4eb64fd14cb75d209143",
+        "worker.jsonl": "aa79b46ed181c92d721c089fce56573b7afde2056445a3e3a5fb2066830e9737",
+        "memory.jsonl": "08b19e2b39384c30f4fab3212c09fafc08b6e8ff8af204b5b8c07bc8a7cc438d",
+        "evaluation.sqlite3": "114bb1e6d8fe8fd2531f865c68e1fb16527980477eba686917e379618460707c",
+        "judgments.jsonl": "627521baf5d363b3c683d26dc06f588b5e84d96bb0d068b2e5c55f666af2de78",
+        "config.json": "430b5979577195bda1af8c749978403aacb717d5036eec4670deccdb01a54cbd",
+        "environment.json": "863cc4725e9055740d21e39e04aded5dd3e7bdfacf57a2722492dd5bcdbeeaa6",
+        "dataset_manifest.json": "d0ccd55429e0c110ea0d784ee923787cffb1f30c7f7567f7b3c2fcfc6592abca"
+      }
+    },
+    {
+      "key": "standard-G",
+      "at": 1797402470.1972334,
+      "run": "run_20261216_062259_fe98cfd20a_G",
+      "jobs": 162,
+      "status": {
+        "completed": 162
+      },
+      "scores": {
+        "setup": 118,
+        "wrong": 38,
+        "exact": 6
+      },
+      "calls": 192,
+      "mean_sec": 1.7716131092607543,
+      "source": "56e566e6173ad21851b33255077ea74bdac0a2d17aa7a3e12287b9dcded55d8f",
+      "model": "5571076f3d70050487b26b341705799e0ab29b808164f90d20d4cf84f699d251",
+      "dataset": "standard_819693a099c7a8fd",
+      "idle_memory": false,
+      "limit": 2,
+      "encoder": null,
+      "namespace": "fe98cfd20a",
+      "checksums": {
+        "responses.jsonl": "10b803af1bd3ca72c5f9f1b13e75c3caccdb5a9a8bbc681fb305fb690cc4bf47",
+        "worker.jsonl": "5f4cd5aebc6366a4771ab8632ff1e78778d33d12e29e063806c6e2cd416b09c6",
+        "memory.jsonl": "a8f3e34e69a2d6fed916858d80b8360009bcd1af75dee97546b76197fe9875f1",
+        "judgments.jsonl": "26b27a02625db65acc392bffcd547157b50b32a3a2a7b67f897d552032cbd555",
+        "config.json": "cf9961637da8d358213556cb5ecace512d9ee3ff1c371cb4c7d2fc3ae25de215",
+        "environment.json": "4c94d4c1da6048b98c508d45058ef87ce910d0092570b5689e5c62b8f13c7377",
+        "dataset_manifest.json": "6ddd664a7dfc02fcc3f850c853b826cb23f65eb85c18fec3591561df5a0da213"
+      }
+    },
+    {
+      "key": "standard-H",
+      "at": 1797402921.709902,
+      "run": "run_20261216_062751_79206277b5_H",
+      "jobs": 162,
+      "status": {
+        "completed": 162
+      },
+      "scores": {
+        "setup": 118,
+        "exact": 23,
+        "wrong": 21
+      },
+      "calls": 181,
+      "mean_sec": 2.7507410543211908,
+      "source": "56e566e6173ad21851b33255077ea74bdac0a2d17aa7a3e12287b9dcded55d8f",
+      "model": "5571076f3d70050487b26b341705799e0ab29b808164f90d20d4cf84f699d251",
+      "dataset": "standard_819693a099c7a8fd",
+      "idle_memory": false,
+      "limit": 2,
+      "encoder": "hashing",
+      "namespace": "79206277b5",
+      "checksums": {
+        "responses.jsonl": "fe108dd1b1301f75d157e804dbd8abbed4f5fa8f748117303cb503451fe0930e",
+        "worker.jsonl": "7d8b937175d2219423da552fe6238ae0fc8432d6d7927e48f5767837a4d1a45f",
+        "memory.jsonl": "c2c9fb558d9069161e63c2d28a6229e93fffa299753e5c5aa1c9523d9ef48c98",
+        "evaluation.sqlite3": "f0b8b761e1290fe042a5010dd4a55e6e3d278e540c801ceb4fa15e57b37a79d2",
+        "judgments.jsonl": "243692b6fb6f80116985c421f58daa648b4a851a072678fe5d911edb7f749ab3",
+        "config.json": "e00b04d647f533a678ff495e2a7395d3ce55a746eb0a5d277424d3182860a645",
+        "environment.json": "970d90f60f2792d8884bdbde3ba04525d801174e526eb4e10b57813bc0ceffc4",
+        "dataset_manifest.json": "6ddd664a7dfc02fcc3f850c853b826cb23f65eb85c18fec3591561df5a0da213"
+      }
+    },
+    {
+      "key": "standard-I",
+      "at": 1797403349.7212317,
+      "run": "run_20261216_063522_0b5c5b0aa8_I",
+      "jobs": 162,
+      "status": {
+        "completed": 161,
+        "failed": 1
+      },
+      "scores": {
+        "setup": 118,
+        "exact": 23,
+        "wrong": 21
+      },
+      "calls": 173,
+      "mean_sec": 2.6058217580245167,
+      "source": "56e566e6173ad21851b33255077ea74bdac0a2d17aa7a3e12287b9dcded55d8f",
+      "model": "5571076f3d70050487b26b341705799e0ab29b808164f90d20d4cf84f699d251",
+      "dataset": "standard_819693a099c7a8fd",
+      "idle_memory": false,
+      "limit": 2,
+      "encoder": "qwen",
+      "namespace": "0b5c5b0aa8",
+      "checksums": {
+        "responses.jsonl": "77332d02ee182194216780aed9d10cd807c53c130f7a0c173321bb86c7fdc4f5",
+        "worker.jsonl": "760fba924e3fe5c1d60778436fbf4c9955791663b8750df096821c83e69b2390",
+        "memory.jsonl": "e0fe550b6992646a2d91a9eaa305f633451211c5642c48d0b79210e8228b1cfd",
+        "evaluation.sqlite3": "08fb9f8b010a0e86e629d1fb2ebba899d2091ec165d090509ca43fe7b2eff7df",
+        "judgments.jsonl": "0e252bc28badae41bbd3fb585037ec73ec18f7d7cb74b14a99c0543c17580174",
+        "config.json": "191eb340afd09c96ec25cbce03a1f7e65c999f72fa9bb02b34528524f8713630",
+        "environment.json": "95fc2c227630a08305efe4775f7aadc273b47a9ab53b12da753e3d9d1d242586",
+        "dataset_manifest.json": "6ddd664a7dfc02fcc3f850c853b826cb23f65eb85c18fec3591561df5a0da213"
+      }
+    },
+    {
+      "key": "full-G",
+      "at": 1797406140.8485532,
+      "run": "run_20261216_064230_707584d5ca_G",
+      "jobs": 1788,
+      "status": {
+        "completed": 1788
+      },
+      "scores": {
+        "setup": 1349,
+        "wrong": 383,
+        "exact": 56
+      },
+      "calls": 2074,
+      "mean_sec": 1.5563158823824534,
+      "source": "56e566e6173ad21851b33255077ea74bdac0a2d17aa7a3e12287b9dcded55d8f",
+      "model": "5571076f3d70050487b26b341705799e0ab29b808164f90d20d4cf84f699d251",
+      "dataset": "standard_819693a099c7a8fd",
+      "idle_memory": false,
+      "limit": null,
+      "encoder": null,
+      "namespace": "707584d5ca",
+      "checksums": {
+        "responses.jsonl": "704dc15dfef823d7ebfd625ecb305bf31f0282a7a15cd49d5c49b701f0063b47",
+        "worker.jsonl": "2c93fd58ee11f1c977a025d46f9a3ba7cf8c8fa384695e4d3b53ec7c5a61ace2",
+        "memory.jsonl": "8fd89d5ffc4b53ac646d016607be008b33f6365f10ee48c7e0b5e95a334b98b1",
+        "judgments.jsonl": "b72391ed0ee10f76867be1bd9f251011581ff83a1915140f821b5f78d67e0c2e",
+        "config.json": "efe07dd2d0b21e40d9df081bb832119a90d0c649a44569ac5489518939d9bfcf",
+        "environment.json": "78de91adb3900a7e4d7026b5fc8f927250227f655050e4dcdd387e2884d18995",
+        "dataset_manifest.json": "6ddd664a7dfc02fcc3f850c853b826cb23f65eb85c18fec3591561df5a0da213"
+      }
+    },
+    {
+      "key": "full-H",
+      "at": 1797409695.52793,
+      "run": "run_20261216_072901_e5ad256bc8_H",
+      "jobs": 1788,
+      "status": {
+        "completed": 1782,
+        "failed": 6
+      },
+      "scores": {
+        "setup": 1349,
+        "wrong": 217,
+        "exact": 222
+      },
+      "calls": 1961,
+      "mean_sec": 1.9825489569349388,
+      "source": "56e566e6173ad21851b33255077ea74bdac0a2d17aa7a3e12287b9dcded55d8f",
+      "model": "5571076f3d70050487b26b341705799e0ab29b808164f90d20d4cf84f699d251",
+      "dataset": "standard_819693a099c7a8fd",
+      "idle_memory": false,
+      "limit": null,
+      "encoder": "hashing",
+      "namespace": "e5ad256bc8",
+      "checksums": {
+        "responses.jsonl": "e364b8e6340c16359855ee14acbc779a0db022da572b6c071652d169dd3c2b3d",
+        "worker.jsonl": "5899aebdd1abf4683fe9e1a4ae87fbb1d58b3be91d58a4a5744e7b1dd67ff40b",
+        "memory.jsonl": "9a9f1435ec607f9af068961748f648d34098eb5609ace9f0ee2f9277eb1cf3bb",
+        "evaluation.sqlite3": "db76bf011852ecf9bac4ee8c15bd533e51e300a1721f89882efbac87e808853a",
+        "judgments.jsonl": "cea94243d538b16ccf18b2275bcb97663fa2cacc5e8c6c0bb05f201cdcff60ae",
+        "config.json": "0118ffcf112e138208d8154b422d7b3d9720758e6c31a0ef8e4eae1af30af273",
+        "environment.json": "96a6ff0b9fec6eebf3e21147f307a08660ae709d060990c9d16d5a1987afabc6",
+        "dataset_manifest.json": "6ddd664a7dfc02fcc3f850c853b826cb23f65eb85c18fec3591561df5a0da213"
+      }
+    },
+    {
+      "key": "full-I",
+      "at": 1797414005.5859413,
+      "run": "run_20261216_082816_2ad8969bfe_I",
+      "jobs": 1788,
+      "status": {
+        "completed": 1776,
+        "failed": 12
+      },
+      "scores": {
+        "setup": 1349,
+        "wrong": 215,
+        "exact": 224
+      },
+      "calls": 1971,
+      "mean_sec": 2.405132964206026,
+      "source": "56e566e6173ad21851b33255077ea74bdac0a2d17aa7a3e12287b9dcded55d8f",
+      "model": "5571076f3d70050487b26b341705799e0ab29b808164f90d20d4cf84f699d251",
+      "dataset": "standard_819693a099c7a8fd",
+      "idle_memory": false,
+      "limit": null,
+      "encoder": "qwen",
+      "namespace": "2ad8969bfe",
+      "checksums": {
+        "responses.jsonl": "fbfd33ce983036d9161cd113ab35dd0e3fad9898b76195e2d936a49d04b1edb7",
+        "worker.jsonl": "bd122c3d7a65f2d5ae05158efc0684c147bdedf3a76a2a91198761f92bf26099",
+        "memory.jsonl": "3ac6f46fc829e6e1f42821276e26945dec0d4d10f1e6e6fccb6e5eba5cf3d66f",
+        "evaluation.sqlite3": "27061e67b334b4883afbecd3a30661c63baa92ac38906842a26aefdf75f0415c",
+        "judgments.jsonl": "1a01187aea7e89aacda812659ff9c2ce9ff4db2383a56b9076684fac87be8135",
+        "config.json": "7df501d5388d311b7aee9399ca056abef0013226b00dcea94f47287ca1bc277c",
+        "environment.json": "b6cdb0bde84ba9ffe071f43f5cde5150ed996f8e66765e8e5cd884bb5a5781f2",
+        "dataset_manifest.json": "6ddd664a7dfc02fcc3f850c853b826cb23f65eb85c18fec3591561df5a0da213"
+      }
+    }
+  ]
+}

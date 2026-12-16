@@ -26,11 +26,14 @@ Copy-Item .env.example .env -NoClobber
 | `USER_ANSWER_TIMEOUT` | 채팅 도구 `ask_user`의 질문당 답변 기한(초). 기본 300 |
 | `CHAT_INPUT_LIMIT`, `CHAT_INPUT_CHARS` | 한 채팅 Job의 최초·후속 메시지 수와 누적 본문 길이. 기본 256건·32,000자 |
 | `CHAT_IDLE_SECONDS` | 사용자 에이전트가 마지막으로 활동한 뒤 유휴 정리 대상이 될 때까지의 시간. 기본 1,800초 |
-| `CHAT_MEMORY_PATH` | 유휴 정리 때 추출한 사건 요약을 저장할 SQLite 파일. 로컬 기본값은 `data/agent-memory.sqlite3`, Docker 기본값은 `/var/lib/fintris/agent-memory.sqlite3`이다. 빈 값으로 지정하면 기억 저장과 검색을 끈다. |
+| `CHAT_MEMORY_PATH` | 유휴 사건 요약용 SQLite 파일. 로컬 기본값은 `data/agent-memory.sqlite3`, Docker 기본값은 `/var/lib/fintris/agent-memory.sqlite3`이다. 빈 값으로 지정하면 유휴 사건 저장과 검색을 끈다. |
+| `GENERAL_MEMORY_ENABLED` | `true`로 설정하면 Job이 완료될 때 사용자별 프로필·주제·사실·계획을 확정한다. 기본값은 `false`다. [실행 및 관리 방법](docs/memory/general.md) |
 
 실제 연동에는 같은 리전의 서로 다른 Standard 큐, AWS 기본 자격증명 체인 및 v1 Worker가 필요합니다. 큐 URL을 모두 비우면 규칙·사전·반복지출 분석을 사용할 수 있습니다. room/chat, messages/generate 및 나눌 돈 배분 제안 접수에는 LLM 요청 큐와 결과 큐가 필요합니다. 웹 도구를 사용하려면 Web Worker를 준비하고 검색 요청 큐를 추가합니다. 큐와 보관 한도, 타임아웃 기본값은 [.env.example](.env.example)에 있습니다.
 
 ## 실행 범위
+
+[GeneralMemory](docs/memory/general.md)를 켜면 채팅 중 확정한 기억과 요청 처리 기록이 SQLite 또는 MySQL에 남습니다. 완료 직후 같은 사용자의 다른 방에서 조회할 수 있습니다. [RDS 배포 가이드](docs/memory/rds.md)를 참고하세요.
 
 서버 인스턴스와 Uvicorn 프로세스는 각각 하나입니다. 한 결과 큐를 두 서버가 동시에 소비하면 다른 서버가 기다리는 응답을 지울 수 있습니다. 재시작하면 Job, 멱등 키, 계획, 최근 대화와 진행 중인 모델 요청은 초기화됩니다.
 

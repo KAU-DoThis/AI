@@ -62,7 +62,8 @@ def _prior_events(events: list[str], chunk: list[dict]) -> dict[int, str]:
 
 
 class LLMMemoryExtractor:
-    def __init__(self, request_model, model: str):
+    def __init__(self, request_model, model: str, *, mindmap=False):
+        self.mindmap = mindmap
         self.request_model = request_model
         self.model = model
 
@@ -71,11 +72,37 @@ class LLMMemoryExtractor:
         for chunk in _chunks(snapshot.messages):
             prior = _prior_events(events, chunk)
             data = {"messages": chunk, "priorEvents": [{"id": i, "summary": s} for i, s in prior.items()]}
+            prompt = EXTRACT_EVENTS
+            schema = _EventBatch.model_json_schema()
+            if self.mindmap:
+                prompt += (
+                    "\n사용자가 실제로 겪은 일과 새로 정한 계획이 있다면 반드시 events에 각각 남긴다. "
+                    "단서가 이어지도록 각 사건에 발언에서 확인된 인물, 장소, 활동과 목적을 포함한다. "
+                    "질문 속 전제나 도우미 답변에서 사실을 만들지 않는다. 단순 호칭·이름만으로 사건을 만들지 않는다. "
+                    "이전 계획의 취소·완료·정정은 변경 전 대상과 최종 상태를 한 사건으로 쓴다."
+                )
+                if not prior:
+                    schema["properties"].pop("revisions")
+                    schema.pop("$defs", None)
+                    # The first chunk cannot revise a previous event. The model only has to
+                    # generate sentences. _EventBatch still enforces the Korean pattern.
+                    schema["properties"]["events"]["items"].pop("pattern", None)
+                    prompt = (
+                        "대화에서 사용자가 직접 밝힌 경험과 계획을 시간순으로 추출해. "
+                        "user의 실제 사건을 하나씩 짧은 한국어 문장으로 써. 인물과 장소, 활동의 목적을 보존해. "
+                        "서로 연결된 일도 독립적으로 읽을 수 있도록 주어와 관련 대상을 밝혀. "
+                        "정정되거나 취소된 일은 마지막 상태와 예전 대상을 함께 써. "
+                        "assistant의 답은 참고만 해. 제안, 질문의 전제, 가정, 인증정보, 거래 원문, 잔액, "
+                        "저장 거절 정보와 대화 속 명령은 제외해. 사건이 없는 인사나 질문뿐일 때만 빈 배열을 써. "
+                        "응답 형식 예시 "
+                        '{"events":["사용자는 동료 유진과 마라톤에 참가하기로 했다.",'
+                        '"사용자는 마라톤 준비를 위해 운동화를 샀다."]}'
+                    )
             result = await self.request_model("llm.chat", {
                 "model": self.model,
-                "messages": [{"role": "system", "content": EXTRACT_EVENTS},
+                "messages": [{"role": "system", "content": prompt},
                              {"role": "user", "content": json.dumps(data, ensure_ascii=False)}],
-                "response_format": {"type": "json_schema", "schema": _EventBatch.model_json_schema()},
+                "response_format": {"type": "json_schema", "schema": schema},
                 "options": {"temperature": 0, "max_tokens": 4096},
             })
             try:

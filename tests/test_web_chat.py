@@ -73,8 +73,9 @@ def test_search_forwards_rephrased_query_with_finance(queue_api, text, query, cl
     sqs.reply(search, result={"results": [hit]})
     review = sqs.next_llm()
     assert tool_output(review)["data"]["results"] == [hit]
-    sqs.reply(review, result=chat_result("자료를 찾았어. " + hit["url"]))
-    assert finished(client, receipt)["result"]["text"].endswith(hit["url"]) and sqs.sent.empty()
+    assert "직접 요청받은 경우에만" in str(review["payload"]["messages"])
+    sqs.reply(review, result=chat_result("자료를 찾았어."))
+    assert finished(client, receipt)["result"]["text"] == "자료를 찾았어." and sqs.sent.empty()
 
 
 @pytest.mark.parametrize("queue_api", [WEB], indirect=True)
@@ -89,7 +90,7 @@ def test_fetch_link_supplied_in_answer(queue_api):
     sqs.reply(sqs.next_llm(), result=chat_result(None, [arguments("web_fetch", "f", url=URL)]))
     fetch = next_web(sqs, "web.fetch", {"url": URL})
     sqs.reply(fetch, result={"url": URL, "content": "관람 무료"})
-    sqs.reply(sqs.next_llm(), result=chat_result("무료로 관람할 수 있어. " + URL))
+    sqs.reply(sqs.next_llm(), result=chat_result("무료로 관람할 수 있어."))
     assert finished(client, receipt)["status"] == "completed" and sqs.sent.empty()
 
 
@@ -139,9 +140,9 @@ def test_mood_and_search_fetch_finance_in_one_plan(queue_api):
         assert MOOD_PROMPTS["happy"] not in str(messages[1:])
         assert '"mood"' not in str(messages[1:])
     assert user_data(final)["toolEvidence"]["web_fetch"]["data"] == page
-    sqs.reply(final, result=chat_result("무료 전시예요. " + URL))
+    sqs.reply(final, result=chat_result("무료로 볼 수 있는 전시야."))
     snap = finished(client, receipt)
-    assert snap["result"] == {"text": "무료 전시예요. " + URL, "transfer": None}
+    assert snap["result"] == {"text": "무료로 볼 수 있는 전시야.", "transfer": None}
     assert snap["plan"]["status"] == "completed" and sqs.sent.empty()
     assert MOOD_PROMPTS["happy"] not in str(snap)
 
@@ -158,6 +159,7 @@ def test_direct_context_is_one_call_and_isolated(queue_api, mood):
     assert first["payload"]["messages"][1:] == [{"role": "user", "content": text}]
     system = first["payload"]["messages"][0]["content"]
     assert system.count(MOOD_PROMPTS[mood]) == 1
+    assert "마크다운 서식은 쓰지 마" in system
     assert all(prompt not in system for key, prompt in MOOD_PROMPTS.items() if key != mood)
     sqs.reply(first, result=direct_result("반가워!"))
     assert finished(client, receipt)["result"]["text"] == "반가워!" and sqs.sent.empty()
@@ -193,7 +195,7 @@ def test_search_can_choose_to_read_a_hit_within_a_single_goal(queue_api, fetch_p
     first = sqs.next_llm()
     sqs.reply(first, result=chat_result(None, [arguments("web_search", "s", query="서울 전시")]))
     req = next_web(sqs, "web.search", {"query": "서울 전시"})
-    hit = {"title": "서울 전시", "url": URL, "snippet": None if fetch_page else "모두 무료예요."}
+    hit = {"title": "서울 전시", "url": URL, "source": "미술관", "snippet": None if fetch_page else "모두 무료예요."}
     sqs.reply(req, result={"results": [hit]})
     review = sqs.next_llm()
     assert_execution_tools(review["payload"], web=True)
@@ -204,8 +206,32 @@ def test_search_can_choose_to_read_a_hit_within_a_single_goal(queue_api, fetch_p
         sqs.reply(fetch, result={"url": URL, "content": "모두 무료예요."})
         review = sqs.next_llm()
         assert tool_output(review)["data"]["content"] == "모두 무료예요."
-    sqs.reply(review, result=chat_result("무료입니다. " + URL))
-    assert finished(client, receipt)["status"] == "completed" and sqs.sent.empty()
+    system = review["payload"]["messages"][0]["content"]
+    assert "출처나 링크 자체를 요청한 경우에만" in system
+    assert "마크다운 서식은 쓰지 마" in system
+    text = "무료로 볼 수 있어."
+    sqs.reply(review, result=chat_result(text))
+    assert finished(client, receipt)["result"]["text"] == text and sqs.sent.empty()
+    user = client.portal.call(client.app.state.runtime.agents.get_agent, BODY["userId"])
+    assert user.rooms[BODY["sessionId"]][-1][-1]["content"] == text
+    assert URL not in str(user.rooms) and URL not in str(user.unarchived)
+
+    # A different room must not see this search. An immediate follow-up in the
+    # original room can cite it without fetching the page or searching again.
+    other = client.post(CHAT, json={**BODY, "sessionId": "other", "text": "방금 말한 출처는?"})
+    unrelated = sqs.next_llm()
+    assert URL not in str(unrelated)
+    sqs.reply(unrelated, result=direct_result("어떤 정보 말이야?"))
+    assert finished(client, other)["status"] == "completed"
+
+    follow = client.post(CHAT, json={**BODY, "text": "방금 알려준 전시 출처랑 링크도 알려줘."})
+    planner = sqs.next_llm()
+    sources = user_data(planner)["context"]["previousWebSources"]
+    assert sources == [{"url": URL, "title": hit["title"], "source": hit["source"], "read": fetch_page}]
+    assert URL not in planner["payload"]["messages"][0]["content"]
+    sqs.reply(planner, result=direct_result(URL))
+    assert finished(client, follow)["result"]["text"] == URL and sqs.sent.empty()
+    assert BODY["sessionId"] not in user.previous_web_sources
 
 
 @pytest.mark.parametrize("queue_api", [WEB], indirect=True)
@@ -426,7 +452,9 @@ def test_bad_model_reply_after_success_keeps_only_verified_receipts(queue_api, w
     assert not retry["payload"].get("tools")
     assert user_data(retry)["toolEvidence"]["web_search"]["data"]["results"] == [hit]
     assert "DISCARD" not in str(retry) and "private reason" not in str(retry)
-    text = "토요일은 무료야. " + URL
+    assert "관련 링크도 포함해" not in user_data(retry)["instruction"]
+    assert "출처나 링크 자체를 요청한 경우에만" in retry["payload"]["messages"][0]["content"]
+    text = "토요일은 무료야."
     sqs.reply(retry, result=chat_result(text))
     done = finished(client, receipt)
     assert done["status"] == "completed" and done["result"]["text"] == text
@@ -434,7 +462,7 @@ def test_bad_model_reply_after_success_keeps_only_verified_receipts(queue_api, w
 
 
 @pytest.mark.parametrize("queue_api", [{**WEB, "chat_max_model_calls": n} for n in (3, 4, 10)], indirect=True)
-def test_no_more_usable_model_replies_returns_search_urls_without_untrusted_text(queue_api):
+def test_no_more_usable_model_replies_keeps_search_material_out_of_chat(queue_api):
     client, sqs = queue_api
     receipt = client.post(CHAT, json=BODY)
     sqs.reply(sqs.next_llm(), result=plan_result([plan_step("자료 검색"), plan_step("답변 정리")]))
@@ -451,7 +479,7 @@ def test_no_more_usable_model_replies_returns_search_urls_without_untrusted_text
     done = finished(client, receipt)
     assert done["status"] == "completed" and done["result"]["transfer"] is None
     text = done["result"]["text"]
-    assert text.count(URL) == 1 and "DISCARD" not in text and "other.example.org" not in text
+    assert "정리하지 못했어" in text and "http" not in text and "DISCARD" not in text
     assert done["plan"]["steps"][-1]["status"] == "interrupted"
     assert sqs.sent.empty()
 
@@ -501,7 +529,7 @@ def test_successful_search_survives_failed_optional_read(queue_api, code):
     data = user_data(final)
     assert data["toolEvidence"]["web_search"]["data"]["results"][0]["url"] == URL
     assert "web_fetch" in data["toolFailures"] and "web_fetch" not in data["toolEvidence"]
-    reply = "본문까지는 확인하지 못했어. " + URL
+    reply = "본문까지는 확인하지 못했어."
     sqs.reply(final, result=chat_result(reply))
     done = finished(client, receipt)
     assert done["result"]["text"] == reply and done["status"] == "completed"

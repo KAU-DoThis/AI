@@ -191,7 +191,7 @@ def test_invalid_provider_configuration_names_the_setting(name, value):
 async def test_room_service_uses_native_sdk_schema_and_closes_transport(
     monkeypatch, provider_name
 ):
-    """Cover factory -> service -> adapter -> SDK with only HTTP replaced."""
+    """Run the room service's Worker payload through a local, offline SDK adapter."""
     requests = []
 
     def handle(request):
@@ -253,13 +253,27 @@ async def test_room_service_uses_native_sdk_schema_and_closes_transport(
     provider = create_llm(settings)
     assert provider is not None
     assert requests == [], "Factory initialization must not contact the model"
-    try:
-        service = CoachRoomService(
-            llm=provider,
-            model=settings.model,
-            timeout_seconds=settings.timeout_seconds,
-            provider=settings.provider,
+
+    async def request_model(task, payload):
+        assert task == "llm.chat"
+        assert payload["response_format"]["type"] == "json_schema"
+        schema = payload["response_format"]["schema"]
+        if provider_name == "openai":
+            extra = {"request": {"response_format": {
+                "type": "json_schema",
+                "json_schema": {"name": "coach_room", "strict": True, "schema": schema},
+            }}}
+        else:
+            extra = {"format": schema}
+        response = provider.chat(
+            model=payload["model"],
+            messages=payload["messages"],
+            options=ChatOptions(**payload["options"], extra=extra),
         )
+        return {"structured_output": json.loads(response.content)}
+
+    try:
+        service = CoachRoomService(request_model, settings.model)
         result = await service.generate(
             CoachRoomRequest(
                 userId=42, sessionId="offline-session", blocks=[], waitingFunds=[]

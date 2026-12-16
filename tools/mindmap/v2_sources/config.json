@@ -1,0 +1,33 @@
+{
+  "version": "fintris-recall-ko-v2",
+  "seed": 194621,
+  "targets": {
+    "users": 100,
+    "memories": 3000,
+    "queries": 1200,
+    "independent_bridges": 400,
+    "states": 3500,
+    "validation_bridges": 50,
+    "test_bridges": 50
+  },
+  "materials": {
+    "train": [
+      "train_a.txt",
+      "train_b.txt",
+      "train_c.txt",
+      "train_d.txt"
+    ],
+    "validation": [
+      "validation.txt"
+    ],
+    "test": [
+      "test.txt"
+    ]
+  },
+  "root": "runs/fintris-recall-ko-v2",
+  "split_targets": {
+    "train": 76,
+    "validation": 16,
+    "test": 16
+  }
+}

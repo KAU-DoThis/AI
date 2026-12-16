@@ -1,0 +1,22 @@
+{
+  "width": 128,
+  "learning_rate": 0.001,
+  "weight_decay": 0.001,
+  "batch_size": 64,
+  "epochs": 24,
+  "smoke_epochs": 6,
+  "seeds": [11, 23, 37],
+  "fm_weight": 1.0,
+  "retrieval_weight": 1.0,
+  "stop_weight": 0.8,
+  "stop_reason_weight": 0.5,
+  "temperature": 0.075,
+  "flow_steps": 2,
+  "max_steps": 6,
+  "stop_threshold": 0.5,
+  "stop_threshold_grid": [0.35, 0.45, 0.5, 0.55, 0.65],
+  "initial_threshold": 0.55,
+  "next_threshold": 0.65,
+  "recent_threshold": 0.55,
+  "baseline_threshold_grid": [-1.0, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 1.01]
+}

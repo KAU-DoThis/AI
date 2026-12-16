@@ -5,7 +5,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass, field
 
 from app.core.errors import ServiceError
-from app.modules.agent.tools import Tool, ToolRejected
+from app.modules.agent.tools import Tool, ToolExecution, ToolRejected
 from app.protocols.worker import FetchPayload, SearchPayload
 
 
@@ -16,6 +16,25 @@ class _WebSources:
 
 
 _scope: ContextVar[_WebSources | None] = ContextVar("web_sources", default=None)
+
+
+def reply_sources(receipts: tuple[ToolExecution, ...]) -> list[dict]:
+    """Keep references for a follow-up without carrying page content or fetch permissions."""
+    sources = {}
+    for receipt in reversed(receipts):
+        if not receipt.output.get("ok") or receipt.name not in {"web_fetch", "web_search"}:
+            continue
+        data = receipt.output["data"]
+        pages = [data] if receipt.name == "web_fetch" else data["results"]
+        for page in pages:
+            url = page["url"]
+            item = sources.setdefault(url, {"url": url, "read": False})
+            if receipt.name == "web_fetch":
+                item["read"] = True
+            for field in ("title", "source"):
+                if page.get(field):
+                    item.setdefault(field, page[field][:160])
+    return sorted(sources.values(), key=lambda item: not item["read"])[:5]
 
 
 @contextmanager

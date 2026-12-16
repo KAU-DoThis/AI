@@ -1,0 +1,45 @@
+﻿metric,label,before_n,before_d,after_n,after_d,difference_pp,basis
+json_initial,Planner 최초 JSON 성공,909,947,945,947,+3.8%p,재생성을 제외한 최초 판단. 재계획은 새 판단
+json_retry,JSON 재시도 발생,0,947,2,947,+0.2%p,최초 판단 중 실제 재생성
+json_recovered,JSON 재시도 복구,0,0,1,2,—,다시 생성한 응답 중 JSON 문법 통과
+json_final,Planner 최종 JSON 성공,909,947,946,947,+3.9%p,최초 판단과 대응되는 최종 시도. 스키마 별도
+candidate,기억 후보 생성,250,296,274,296,+8.1%p,ON 저장 대상 중 최종 Planner에 후보가 있는 Job
+invalid_source,출처 검증 실패,99,250,0,274,-39.6%p,후보가 있는 Job 중 잘못된 발화 참조
+validated,후보 검증 통과,151,250,268,274,+37.4%p,후보가 있는 Job 중 형식·대상·출처 1차 검사 통과
+saved,검증 후 DB 저장,141,151,247,268,-1.2%p,검증 통과 중 실제 DB 처리 영수증 확인
+overall,전체 저장,141,296,247,296,+35.8%p,ON 원본 changes 설정 발화 전체
+index,인덱스 존재,210,210,335,335,+0.0%p,최종 DB의 Profile 이외 레코드
+profile_write,Profile 후보 저장,48,53,52,55,+4.0%p,Profile 변경을 제안한 Job
+fact_write,Fact 후보 저장,95,198,131,147,+41.1%p,Fact 변경을 제안한 Job
+plan_write,Plan 후보 저장,0,2,68,79,+86.1%p,Plan 변경을 제안한 Job
+profile_present,Profile 조회,40,40,46,46,+0.0%p,정답 문서 중 Profile이 포함된 질문
+fact_present,Fact 조회,32,56,41,74,-1.7%p,정답 문서 중 Fact가 포함된 질문
+plan_present,Plan 조회,0,0,42,42,—,정답 문서 중 Plan이 포함된 질문
+profile_exact,Profile 답변 정답,39,40,44,46,-1.8%p,정답 문서 중 Profile이 포함된 질문
+fact_exact,Fact 답변 정답,32,56,47,74,+6.4%p,정답 문서 중 Fact가 포함된 질문
+plan_exact,Plan 답변 정답,0,0,36,42,—,정답 문서 중 Plan이 포함된 질문
+stored,정답 기록 존재,92,194,152,194,+30.9%p,근거와 허용 표현이 모두 맞는 ON 질문
+nonprofile,비프로필 검색,32,56,83,116,+14.4%p,저장된 비프로필 문서가 필요한 질문. 보완 검색 포함
+recall1,Recall@1,25,56,65,116,+11.4%p,비프로필 필수 문서가 첫 검색 상위 1개에 모두 존재
+recall3,Recall@3,29,56,79,116,+16.3%p,동일 조건 상위 3개
+recall5,Recall@5,29,56,82,116,+18.9%p,동일 조건 상위 5개
+recall10,Recall@10,29,56,83,116,+19.8%p,동일 조건 상위 10개
+recall,Profile 포함 조회,68,92,119,152,+4.4%p,문서가 있는 질문 중 최종 자동 검색과 Profile로 충족
+context,조회 후 Context 전달,68,68,119,119,+0.0%p,위 조회 성공 중 모델에 필요한 문서가 모두 전달됨
+given_context,올바른 Context에서 정답,67,68,118,128,-6.3%p,정답 문서가 전달된 질문. 별도 직접 투영 포함
+sample_positive,Standard 2명 실제 회상,14,76,34,76,+26.3%p,기억이 필요한 H와 I 질문 합계
+on_positive,ON 기억 필요 질문,69,198,133,198,+32.3%p,ON에서 허용 답안이 있는 채점 질문
+update,상태 최신화,16,91,41,91,+27.5%p,평가기 UPDATES 범주. G 포함
+past,과거 정보 회상,3,18,9,18,+33.3%p,past 질문. G 포함
+current,현재 정보 회상,2,18,11,18,+50.0%p,current 질문. G 포함
+unknown,기억 없음 정답,26,33,30,33,+12.1%p,unknown 질문. G 포함
+abstain,기억 없음과 가정 정답,28,36,33,36,+13.9%p,unknown 및 hypothetical 질문
+unsupported,허위 기억 응답,9,347,6,347,-0.9%p,전체 채점 질문 중 HALLUCINATED_MEMORY
+question_writes,질문 중 DB 반영,1,240,0,240,-0.4%p,ON의 채점된 Chat 질문
+leak,사용자 간 표식 노출,0,18,0,18,+0.0%p,peerMarkers가 있는 질문만 대상
+chat_questions,Chat 질문 정답,121,335,189,335,+20.3%p,Coach Room 제외
+all_questions,전체 질문 정답,129,347,197,347,+19.6%p,Coach Room 포함. partial 제외
+preserved,원문 그대로 전달,874,905,938,943,+2.9%p,완료된 Chat 중 마지막 모델 답변과 HTTP 본문 동일
+lost_after,후처리로 오답 전환,5,133,0,192,-3.8%p,모델 원문이 exact 또는 partial이었던 질문
+failed,Job 실패,39,956,1,956,-4.0%p,전체 HTTP Job 중 failed
+uncompleted,Job 미완료,39,956,1,956,-4.0%p,전체 Job 중 completed 이외 상태

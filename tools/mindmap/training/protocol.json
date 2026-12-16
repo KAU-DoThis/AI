@@ -1,0 +1,16 @@
+{
+  "protocol": "fintris-sequential-retrieval-1",
+  "frozen_v1_hash_manifest_sha256": "11c00986868cd0205b884423e7b2347fe3b023124e668eb21d94df382daf341f",
+  "comparison": ["A", "B", "B_graph", "C", "D"],
+  "flow_steps": [1, 2, 4, 8],
+  "selection_split": "validation",
+  "selection_order": ["strict_success", "gated_success", "stop_f1", "fewer_network_evaluations", "fewer_parameters"],
+  "representative_seed": "highest validation strict_success, then gated_success, then stop_f1, then smaller seed",
+  "latency_sample_queries": 40,
+  "encoder_latency_sample_queries": 12,
+  "latency_repetitions": 3,
+  "latency_cpu_threads": 4,
+  "graph_degree": 4,
+  "evaluation_sampling_salt": "fintris-fixed-latency-v1",
+  "test_policy": "Freeze test data and validation choices before running test metrics. Report every prespecified comparison. Never modify data or tune settings using test performance."
+}

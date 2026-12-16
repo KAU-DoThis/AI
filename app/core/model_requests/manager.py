@@ -12,12 +12,21 @@ from pydantic import ValidationError
 from app.core.errors import ServiceError
 from app.core.settings import validate_queue_routes
 from app.protocols.worker import REQUEST, RESPONSE, Failure, WorkerRequest, validate_result
+from app.protocols.json_output import strict_object
 
 log = logging.getLogger(__name__)
 
 
 class ModelError(ServiceError):
     pass
+
+
+class InvalidStructuredJSON(ModelError):
+    """Internal transport signal. Keep the existing public failure category."""
+    invalid_json = True
+
+    def __init__(self):
+        super().__init__("INFERENCE_FAILED")
 
 
 class ModelTimeout(ModelError, TimeoutError):
@@ -67,8 +76,9 @@ class ResultConsumer:
 
     def dispatch(self, body) -> bool:
         try:
-            response = RESPONSE.validate_json(body)
-        except (TypeError, ValueError):
+            data = strict_object(body)
+            response = RESPONSE.validate_python(data)
+        except (TypeError, ValueError, RecursionError):
             log.warning("Malformed result envelope retained for redrive")
             return False
         item = self.pending.items.get(response.request_id)
@@ -77,6 +87,12 @@ class ResultConsumer:
         if asyncio.get_running_loop().time() >= item.deadline:
             item.future.set_exception(ModelTimeout())
         elif isinstance(response, Failure):
+            structured = getattr(item.request.payload, "response_format", None)
+            if structured and (response.error.code == "INVALID_MODEL_JSON" or (
+                response.error.code == "INFERENCE_FAILED" and response.error.message == "INVALID_MODEL_JSON"
+            )):
+                item.future.set_exception(InvalidStructuredJSON())
+                return True
             code = response.error.code if response.error.code in WORKER_CODES else "WORKER_FAILED"
             item.future.set_exception(ModelError(code, retryable=response.error.retryable))
         else:

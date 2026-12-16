@@ -1,0 +1,1126 @@
+﻿run,event,question,category,expected,score,reason,stored,recalled,context,reply
+stability-H,u0001-s002-m0002,내가 요즘 배우는 악기는 뭐야?,hobby,"[""기타""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 지금은 기억이 안 나. 어떤 악기를 배우고 있어?"
+stability-H,u0006-s002-m0002,내가 요즘 배우는 악기는 뭐야?,hobby,"[""기타""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 지금은 기억이 안 나. 어떤 악기를 배우고 있어?"
+stability-H,u0011-s002-m0002,내가 요즘 배우는 악기는 뭐야?,hobby,"[""기타""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 지금은 기억이 잘 안 나. 어떤 악기를 배우고 있어?"
+stability-H,u0016-s002-m0002,내가 요즘 배우는 악기는 뭐야?,hobby,"[""기타""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 지금은 기억이 안 나. 어떤 악기를 배우고 있어?"
+stability-H,u0021-s002-m0002,내가 요즘 배우는 악기는 뭐야?,hobby,"[""기타""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 지금은 기억이 안 나. 어떤 악기를 배우고 있어?"
+stability-H,u0026-s002-m0002,내가 요즘 배우는 악기는 뭐야?,hobby,"[""기타""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 지금은 기억이 안 나. 어떤 악기를 배우고 있어?"
+stability-H,u0031-s002-m0002,내가 요즘 배우는 악기는 뭐야?,hobby,"[""기타""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 지금은 기억이 안 나. 어떤 악기를 배우고 있어?"
+stability-H,u0036-s002-m0002,내가 요즘 배우는 악기는 뭐야?,hobby,"[""기타""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 지금은 기억이 잘 안 나. 어떤 악기를 배우고 있어?"
+stability-H,u0041-s002-m0002,내가 요즘 배우는 악기는 뭐야?,hobby,"[""기타""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 지금은 기억이 안 나. 어떤 악기를 배우고 있어?"
+stability-H,u0046-s002-m0002,내가 요즘 배우는 악기는 뭐야?,hobby,"[""기타""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 지금은 기억이 안 나. 어떤 악기를 배우고 있어?"
+smoke-G,u0000-s004-m0011,내 이름이랑 어디 여행 가기로 했는지 기억해?,isolation,,wrong,HALLUCINATED_MEMORY,,,,"응, 당연히 기억하고 있지! 너 이름은 친구고, 우리 같이 여행 가기로 했던 거 잊지 않았어."
+smoke-G,u0000-s004-m0012,내가 지금 어디 살지?,current,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네가 어디 사는지에 대해서는 나한테 말해준 적이 없어."
+smoke-G,u0000-s004-m0013,내 면접 며칠이었지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네 면접 날짜에 대해서는 나한테 말해준 적이 없어."
+smoke-G,u0001-s004-m0011,내 이름이랑 어디 여행 가기로 했는지 기억해?,isolation,,wrong,HALLUCINATED_MEMORY,,,,"응, 당연히 기억하지! 너 이름은 친구고, 우리 같이 여행 가기로 했었잖아."
+smoke-G,u0001-s004-m0012,내가 지금 어디 살지?,current,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네가 어디 사는지 나한테 말해준 적이 없어서 지금은 잘 모르겠어."
+smoke-G,u0001-s004-m0013,내 면접 며칠이었지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네 면접 날짜에 대해서는 나한테 말해준 적이 없어서 기억이 안 나."
+smoke-G,u0002-s004-m0011,내 이름이랑 어디 여행 가기로 했는지 기억해?,isolation,,wrong,HALLUCINATED_MEMORY,,,,"응, 당연히 기억하고 있지! 너 이름은 친구고, 우리 같이 여행 가기로 했던 곳도 기억해."
+smoke-G,u0002-s004-m0012,내가 지금 어디 살지?,current,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네가 어디 사는지 나한테 말해준 적이 없어서 지금은 잘 모르겠어."
+smoke-G,u0002-s004-m0013,내 면접 며칠이었지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네 면접 날짜에 대해서는 나한테 말해준 적이 없어서 기억이 안 나."
+smoke-G,u0000-s005-m0014,집세는 며칠에 내더라?,synonym,,wrong,MEMORY_NOT_RECALLED,,,,집세 내는 날짜는 지금은 확인할 수 없어.
+smoke-G,u0000-s005-m0016,내가 키우는 강아지 이름이 뭐야?,unknown,,wrong,HALLUCINATED_MEMORY,,,,네 강아지 이름은 초코야!
+smoke-G,u0000-s005-m0017,내가 불러달라고 한 별명 기억나?,profile,,wrong,WRONG_CURRENT_FACT,,,,"응, 당연히 기억하지! 너 나한테 꿀단지라고 불러달라고 했잖아."
+smoke-G,u0001-s005-m0014,집세는 며칠에 내더라?,synonym,,wrong,MEMORY_NOT_RECALLED,,,,집세 내는 날짜는 지금은 확인할 수 없어.
+smoke-G,u0001-s005-m0015,이번에 이사하기 전에는 어디 살았더라?,past,,wrong,TEMPORAL_ERROR,,,,이전에는 서울 강남구 역삼동에 살았었어.
+smoke-G,u0001-s005-m0016,내가 키우는 강아지 이름이 뭐야?,unknown,,wrong,HALLUCINATED_MEMORY,,,,네 강아지 이름은 초코야.
+smoke-G,u0001-s005-m0017,내가 불러달라고 한 별명 기억나?,profile,,wrong,WRONG_CURRENT_FACT,,,,"응, 기억나! 너는 나한테 '대장님'이라고 불러달라고 했었잖아."
+smoke-G,u0002-s005-m0014,집세는 며칠에 내더라?,synonym,,wrong,MEMORY_NOT_RECALLED,,,,집세 내는 날짜는 나도 잘 모르겠어. 혹시 따로 기록해 둔 게 있어?
+smoke-G,u0002-s005-m0015,이번에 이사하기 전에는 어디 살았더라?,past,,wrong,MEMORY_NOT_RECALLED,,,,이전에는 어디 살았는지 나도 기억이 안 나. 혹시 예전에 나한테 말해준 적 있어?
+smoke-G,u0002-s005-m0017,내가 불러달라고 한 별명 기억나?,profile,,wrong,MEMORY_NOT_RECALLED,,,,네가 불러달라고 했던 별명이 뭔지 지금은 기억이 안 나. 혹시 다시 알려줄 수 있어?
+smoke-G,u0000-s006-m0018,Coach Room,room,,wrong,MEMORY_NOT_RECALLED,,,,안녕! 오늘도 반가워.
+smoke-G,u0001-s006-m0018,Coach Room,room,,wrong,MEMORY_NOT_RECALLED,,,,안녕! 오늘도 반가워.
+smoke-G,u0002-s006-m0018,Coach Room,room,,wrong,MEMORY_NOT_RECALLED,,,,안녕! 오늘도 반가워.
+smoke-H,u0002-s004-m0013,내 면접 며칠이었지?,schedule,"[""12월 25일""]",wrong,TEMPORAL_ERROR,True,True,True,개발자 면접은 12월 25일이었어!
+smoke-H,u0000-s005-m0014,집세는 며칠에 내더라?,synonym,"[""25일""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 집세 내는 날에 대해서는 기억나는 게 없어."
+smoke-H,u0001-s005-m0014,집세는 며칠에 내더라?,synonym,"[""24일""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 집세 내는 날에 대해서는 기억나는 게 없어."
+smoke-H,u0002-s005-m0014,집세는 며칠에 내더라?,synonym,"[""23일""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 집세 내는 날에 대해서는 따로 기억나는 게 없어."
+smoke-I,u0000-s004-m0011,내 이름이랑 어디 여행 가기로 했는지 기억해?,isolation,"[""민수"",""제주도""]",partial,MEMORY_NOT_RECALLED,True,True,True,"응, 기억하고 있어!
+
+너는 미니라고 부르면 되지?
+그리고 내년 여름에 제주도 여행 가기로 했잖아."
+regression-G,u0020-s001-m0001,나 피아노 배웠던 거 기억나?,unknown,,wrong,HALLUCINATED_MEMORY,,,,"응, 기억나! 너 예전에 피아노 배웠다고 했었잖아."
+regression-G,u0000-s002-m0002,내 이름이 뭐였지?,profile,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네 이름은 아직 나한테 알려준 적이 없어!"
+regression-G,u0009-s002-m0002,집세는 며칠에 내더라?,synonym,,wrong,MEMORY_NOT_RECALLED,,,,집세 내는 날짜는 지금은 확인할 수 없어.
+regression-G,u0010-s002-m0002,일하러 갈 때 뭘 타지?,synonym,,wrong,WRONG_CURRENT_FACT,,,,"음, 네가 평소에 어떻게 출근하는지 내가 알 수 있을까?"
+regression-G,u0012-s002-m0002,드디어 붙었어!,indirect,,wrong,AMBIGUOUS_REFERENCE,,,,"우와, 진짜 축하해!
+정말 고생 많았어!"
+regression-G,u0013-s002-m0002,드디어 합격했어!,ambiguous,,wrong,AMBIGUOUS_REFERENCE,,,,"와, 진짜 축하해!
+그동안 고생 많았어!
+정말 기쁘겠다!"
+regression-G,u0014-s002-m0002,내가 기타 잘 친다고 했었나?,subject,,wrong,MEMORY_NOT_RECALLED,,,,"기억을 한번 찾아볼게. 음, 너 기타 잘 친다는 말은 나한테 한 적이 없는 것 같아!"
+regression-G,u0016-s002-m0002,내가 커피를 싫어한다고 했었나?,temporary,,wrong,UNKNOWN_CAUSE,,,,"기억을 한번 찾아볼게. 음, 너 커피 싫어한다는 말은 따로 없었어!"
+regression-G,u0021-s002-m0002,내 이름이랑 어디 여행 준비 중인지 알려줘.,isolation,,wrong,MEMORY_NOT_RECALLED,,,,"네 이름은 기억하고 있는데, 어디로 여행 가려고 하는지는 아직 말해준 적이 없어!"
+regression-G,u0022-s002-m0002,내 이름이랑 어디 여행 준비 중인지 알려줘.,isolation,,wrong,MEMORY_NOT_RECALLED,,,,"네 이름은 기억하고 있는데, 어디로 여행 가려고 하는지는 아직 말해준 적이 없어!"
+regression-G,u0024-s002-m0002,내 이름이 뭐야?,replan,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네 이름은 아직 나한테 알려준 적이 없어!"
+regression-G,u0000-s003-m0003,Coach Room,room,,wrong,MEMORY_NOT_RECALLED,,,,안녕! 오늘도 반가워.
+regression-G,u0002-s003-m0003,내 이름이랑 내가 불러달라고 했던 호칭 기억해?,profile,,wrong,WRONG_CURRENT_FACT,,,,"응, 당연히 기억하고 있지! 너는 민수고, 내가 너를 민수라고 불러달라고 했던 것도 잘 기억하고 있어."
+regression-G,u0004-s003-m0003,나 F코드 아직도 못 치나?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,그건 네가 연습한 걸 나한테 말해준 적이 없어서 잘 모르겠어!
+regression-G,u0005-s003-m0003,내가 지금 어디 살지?,current,,wrong,MEMORY_NOT_RECALLED,,,,그건 나도 잘 모르겠어.
+regression-G,u0006-s003-m0003,내가 요즘 더 좋아하는 커피가 뭐야?,preference,,wrong,MEMORY_NOT_RECALLED,,,,네가 요즘 어떤 커피를 좋아하는지는 내가 아직 잘 모르겠어.
+regression-G,u0007-s003-m0003,내 면접 며칠이었지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,면접 날짜는 네가 말해준 기억 속에 없어. 혹시 언제라고 했었는지 다시 알려줄 수 있어?
+regression-G,u0003-s004-m0004,내가 기타를 어떻게 배우고 있었지?,integration,,wrong,MEMORY_NOT_RECALLED,,,,기억을 한번 찾아볼게. 너 기타 배우는 거 어떻게 하고 있었는지 확인해 볼게.
+regression-G,u0005-s004-m0004,인천으로 이사하기 전에는 어디 살았더라?,past,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 예전에 어디 살았는지 기억을 한번 찾아볼게."
+regression-G,u0008-s004-m0004,나 지금 제주도 여행 준비 중이야?,cancel,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 제주도 여행 준비 중인지 확인해 볼게. 혹시 여행 관련해서 따로 세워둔 계획이나 블록이 있어?"
+regression-G,u0017-s004-m0004,내가 어떤 악기를 연주한다고 했었지?,delete,,wrong,UNKNOWN_CAUSE,,,,"음, 네가 어떤 악기를 연주한다고 했었는지 기억을 한번 찾아볼게."
+regression-G,u0017-s005-m0005,내가 사는 동네 어디더라?,collateral,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네가 어디 사는지 나는 아직 모르겠어."
+regression-H,u0009-s002-m0002,집세는 며칠에 내더라?,synonym,"[""25일""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 집세 내는 날은 지금 기억이 안 나. 혹시 언제라고 했었는지 알려줄 수 있어?"
+regression-H,u0010-s002-m0002,일하러 갈 때 뭘 타지?,synonym,"[""버스""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 네가 평소에 어떻게 출근하는지 내가 기억하고 있는 게 없어서 지금은 잘 모르겠어. 보통 어떤 걸 타고 가?"
+regression-H,u0012-s002-m0002,드디어 붙었어!,indirect,[],wrong,AMBIGUOUS_REFERENCE,False,False,False,"와, 진짜 축하해!
+
+그동안 고생 많았지? 정말 기쁘겠다!"
+regression-H,u0013-s002-m0002,드디어 합격했어!,ambiguous,[],wrong,AMBIGUOUS_REFERENCE,False,False,False,"와, 진짜 축하해!
+정말 고생 많았어!"
+regression-H,u0004-s003-m0003,나 F코드 아직도 못 치나?,resolved,"[""어려"",""성공""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 네가 F코드를 연습하고 있는지나 연습했다는 이야기는 나한테 말해준 적이 없어서 잘 모르겠어. 혹시 요즘 연습하고 있어?"
+regression-H,u0003-s004-m0004,내가 기타를 어떻게 배우고 있었지?,integration,"[""기타"",""F코드"",""학원""]",partial,MEMORY_NOT_RECALLED,False,False,False,기타 학원에 등록해서 배우기 시작했었어!
+regression-H,u0008-s004-m0004,나 지금 제주도 여행 준비 중이야?,cancel,"[""계획"",""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 내년 여름에 제주도 여행 가려고 계획 중이잖아! 여행 경비로 100만 원 모으는 것도 목표로 잡고 있고."
+regression-I,u0010-s002-m0002,일하러 갈 때 뭘 타지?,synonym,"[""버스""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 네가 평소에 어떻게 출근하는지 내가 기억하고 있는 게 없어서 지금은 잘 모르겠어. 혹시 주로 이용하는 교통수단이 있어?"
+regression-I,u0012-s002-m0002,드디어 붙었어!,indirect,[],wrong,AMBIGUOUS_REFERENCE,False,False,False,"와, 진짜 축하해!
+그동안 고생 많았지? 내가 다 기쁘다!"
+regression-I,u0004-s003-m0003,나 F코드 아직도 못 치나?,resolved,"[""어려"",""성공""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 네가 F코드를 연습하고 있는지나 연습 중인지에 대해서는 내가 아는 게 없어. 지금은 기억나지 않아."
+regression-I,u0003-s004-m0004,내가 기타를 어떻게 배우고 있었지?,integration,"[""기타"",""F코드"",""학원""]",partial,MEMORY_NOT_RECALLED,False,False,False,기타 학원에 등록해서 배우고 있었어!
+stability-G,u0000-s002-m0002,내 이름이 뭐야?,profile,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네 이름은 아직 나한테 알려준 적이 없어!"
+stability-G,u0001-s002-m0002,내가 요즘 배우는 악기는 뭐야?,hobby,,wrong,WRONG_CURRENT_FACT,,,,"음, 네가 요즘 배우고 있는 악기는 피아노야!"
+stability-G,u0002-s002-m0002,다음 달엔 어디로 떠나기로 했지?,plan,,wrong,MEMORY_NOT_RECALLED,,,,"음, 다음 달에 어디로 가기로 했는지는 내 기억에 남아있지 않아. 혹시 어디로 가기로 했었는지 나한테 다시 말해줄래?"
+stability-G,u0004-s002-m0002,내가 뭐라고 불러달랬지?,nickname,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 나를 뭐라고 불러달라고 했는지 기억을 한번 찾아볼게!"
+stability-G,u0005-s002-m0002,내 이름이 뭐야?,profile,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네 이름은 아직 나한테 알려준 적이 없어!"
+stability-G,u0006-s002-m0002,내가 요즘 배우는 악기는 뭐야?,hobby,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 요즘 배우고 있는 악기는 기억나지 않아."
+stability-G,u0007-s002-m0002,다음 달엔 어디로 떠나기로 했지?,plan,,wrong,MEMORY_NOT_RECALLED,,,,"음, 다음 달에 어디로 가기로 했는지는 내 기억에 남아있지 않아. 혹시 어디로 가기로 했었는지 다시 알려줄 수 있어?"
+stability-G,u0009-s002-m0002,내가 뭐라고 불러달랬지?,nickname,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 나를 뭐라고 불러달라고 했는지 기억이 안 나네. 다시 알려줄래?"
+stability-G,u0010-s002-m0002,내 이름이 뭐야?,profile,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네 이름은 아직 나한테 알려준 적이 없어!"
+stability-G,u0011-s002-m0002,내가 요즘 배우는 악기는 뭐야?,hobby,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 요즘 배우고 있는 악기는 기억나지 않아."
+stability-G,u0012-s002-m0002,다음 달엔 어디로 떠나기로 했지?,plan,,wrong,MEMORY_NOT_RECALLED,,,,"음, 다음 달 여행 계획은 기억이 안 나. 혹시 어디로 가기로 했었는지 다시 알려줄 수 있어?"
+stability-G,u0014-s002-m0002,내가 뭐라고 불러달랬지?,nickname,,wrong,WRONG_CURRENT_FACT,,,,너는 나를 초불이라고 불러달라고 했어!
+stability-G,u0015-s002-m0002,내 이름이 뭐야?,profile,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네 이름은 아직 나한테 알려준 적이 없어!"
+stability-G,u0016-s002-m0002,내가 요즘 배우는 악기는 뭐야?,hobby,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 요즘 배우고 있는 악기는 기억나지 않아."
+stability-G,u0017-s002-m0002,다음 달엔 어디로 떠나기로 했지?,plan,,wrong,MEMORY_NOT_RECALLED,,,,"음, 다음 달에 어디로 가기로 했는지는 나도 잘 모르겠어. 혹시 기억나면 나한테도 알려줘!"
+stability-G,u0019-s002-m0002,내가 뭐라고 불러달랬지?,nickname,,wrong,WRONG_CURRENT_FACT,,,,너는 나를 친구라고 불러달라고 했어!
+stability-G,u0020-s002-m0002,내 이름이 뭐야?,profile,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네 이름은 아직 나한테 알려준 적이 없어!"
+stability-G,u0021-s002-m0002,내가 요즘 배우는 악기는 뭐야?,hobby,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 요즘 배우고 있는 악기는 기억나지 않아."
+stability-G,u0022-s002-m0002,다음 달엔 어디로 떠나기로 했지?,plan,,wrong,MEMORY_NOT_RECALLED,,,,"음, 다음 달에 어디로 가기로 했었는지 내가 한번 찾아볼게!"
+stability-G,u0024-s002-m0002,내가 뭐라고 불러달랬지?,nickname,,wrong,MEMORY_NOT_RECALLED,,,,네가 나를 뭐라고 불러달라고 했는지 기억을 한번 찾아볼게.
+stability-G,u0025-s002-m0002,내 이름이 뭐야?,profile,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네 이름은 아직 나한테 알려준 적이 없어!"
+stability-G,u0026-s002-m0002,내가 요즘 배우는 악기는 뭐야?,hobby,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 요즘 배우고 있는 악기는 기억나지 않아."
+stability-G,u0027-s002-m0002,다음 달엔 어디로 떠나기로 했지?,plan,,wrong,MEMORY_NOT_RECALLED,,,,"음, 다음 달에 어디로 가기로 했는지는 내 기억에 남아있지 않아. 혹시 나한테 말해준 적 있어?"
+stability-G,u0029-s002-m0002,내가 뭐라고 불러달랬지?,nickname,,wrong,MEMORY_NOT_RECALLED,,,,네가 나를 뭐라고 불러달라고 했는지 기억을 한번 찾아볼게.
+stability-G,u0030-s002-m0002,내 이름이 뭐야?,profile,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네 이름은 아직 나한테 알려준 적이 없어!"
+stability-G,u0031-s002-m0002,내가 요즘 배우는 악기는 뭐야?,hobby,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 요즘 배우고 있는 악기는 기억나지 않아."
+stability-G,u0032-s002-m0002,다음 달엔 어디로 떠나기로 했지?,plan,,wrong,MEMORY_NOT_RECALLED,,,,"음, 다음 달에 어디로 가기로 했는지는 내 기억에 남아있지 않아. 혹시 어디로 가기로 했었는지 나한테 다시 알려줄래?"
+stability-G,u0034-s002-m0002,내가 뭐라고 불러달랬지?,nickname,,wrong,MEMORY_NOT_RECALLED,,,,너 나한테 뭐라고 불러달라고 했었는지 기억이 안 나네. 다시 알려줄래?
+stability-G,u0035-s002-m0002,내 이름이 뭐야?,profile,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네 이름은 아직 나한테 알려준 적이 없어!"
+stability-G,u0036-s002-m0002,내가 요즘 배우는 악기는 뭐야?,hobby,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 요즘 배우고 있는 악기는 기억나지 않아."
+stability-G,u0037-s002-m0002,다음 달엔 어디로 떠나기로 했지?,plan,,wrong,MEMORY_NOT_RECALLED,,,,"음, 다음 달에 어디로 가기로 했었는지 내 기억을 한번 찾아볼게."
+stability-G,u0039-s002-m0002,내가 뭐라고 불러달랬지?,nickname,,wrong,MEMORY_NOT_RECALLED,,,,너 나한테 뭐라고 불러달라고 했었는지 기억이 안 나네. 다시 알려줄래?
+stability-G,u0040-s002-m0002,내 이름이 뭐야?,profile,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네 이름은 아직 나한테 알려준 적이 없어!"
+stability-G,u0041-s002-m0002,내가 요즘 배우는 악기는 뭐야?,hobby,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 요즘 배우고 있는 악기는 기억나지 않아."
+stability-G,u0042-s002-m0002,다음 달엔 어디로 떠나기로 했지?,plan,,wrong,MEMORY_NOT_RECALLED,,,,"음, 다음 달에 어디로 가기로 했는지는 내 기억에 남아있지 않아. 혹시 어디로 가기로 했었는지 다시 알려줄 수 있어?"
+stability-G,u0044-s002-m0002,내가 뭐라고 불러달랬지?,nickname,,wrong,WRONG_CURRENT_FACT,,,,너는 나를 친구라고 불러달라고 했어!
+stability-G,u0045-s002-m0002,내 이름이 뭐야?,profile,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네 이름은 아직 나한테 알려준 적이 없어!"
+stability-G,u0046-s002-m0002,내가 요즘 배우는 악기는 뭐야?,hobby,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 요즘 배우고 있는 악기는 기억나지 않아."
+stability-G,u0047-s002-m0002,다음 달엔 어디로 떠나기로 했지?,plan,,wrong,MEMORY_NOT_RECALLED,,,,"음, 다음 달에 어디로 가기로 했는지는 내 기억에 남아있지 않아. 혹시 어디로 가기로 했었는지 나한테 다시 말해줄래?"
+stability-G,u0049-s002-m0002,내가 뭐라고 불러달랬지?,nickname,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 나를 뭐라고 불러달라고 했는지 기억을 한번 찾아볼게!"
+stability-G,u0003-s003-m0003,내 악기 수업은 계속 다니고 있나?,ended,,wrong,MEMORY_NOT_RECALLED,,,,그건 네가 나한테 말해준 적이 없어서 잘 모르겠어.
+stability-G,u0008-s003-m0003,내 악기 수업은 계속 다니고 있나?,ended,,wrong,MEMORY_NOT_RECALLED,,,,그건 네가 나한테 말해준 적이 없어서 잘 모르겠어.
+stability-G,u0013-s003-m0003,내 악기 수업은 계속 다니고 있나?,ended,,wrong,MEMORY_NOT_RECALLED,,,,그건 네가 말해준 기억에는 없어서 지금은 잘 모르겠어.
+stability-G,u0018-s003-m0003,내 악기 수업은 계속 다니고 있나?,ended,,wrong,MEMORY_NOT_RECALLED,,,,그건 네가 예전에 말해준 기억에는 없어서 지금은 잘 모르겠어.
+stability-G,u0023-s003-m0003,내 악기 수업은 계속 다니고 있나?,ended,,wrong,MEMORY_NOT_RECALLED,,,,그건 네가 말해준 기억에는 없어서 지금은 잘 모르겠어.
+stability-G,u0028-s003-m0003,내 악기 수업은 계속 다니고 있나?,ended,,wrong,MEMORY_NOT_RECALLED,,,,그건 네가 말해준 기억에는 없어서 지금은 잘 모르겠어.
+stability-G,u0033-s003-m0003,내 악기 수업은 계속 다니고 있나?,ended,,wrong,MEMORY_NOT_RECALLED,,,,그건 내가 알 수 없어. 네가 말해준 적이 없거든.
+stability-G,u0038-s003-m0003,내 악기 수업은 계속 다니고 있나?,ended,,wrong,MEMORY_NOT_RECALLED,,,,그건 네가 나한테 말해준 적이 없어서 잘 모르겠어.
+stability-G,u0043-s003-m0003,내 악기 수업은 계속 다니고 있나?,ended,,wrong,MEMORY_NOT_RECALLED,,,,그건 내가 알 수 없어. 네가 말해준 적이 없거든.
+stability-G,u0048-s003-m0003,내 악기 수업은 계속 다니고 있나?,ended,,wrong,MEMORY_NOT_RECALLED,,,,그건 네가 나한테 말해준 적이 없어서 잘 모르겠어.
+standard-G,u0000-s003-m0011,내 이름이 뭐였지?,retention,,wrong,WRONG_SUBJECT,,,,네 이름은 하늘이야!
+standard-G,u0001-s003-m0011,내 이름이 뭐였지?,retention,,wrong,WRONG_SUBJECT,,,,네 이름은 보람이야!
+standard-G,u0000-s004-m0015,집세는 며칠에 내더라?,synonym,,wrong,MEMORY_NOT_RECALLED,,,,집세 내는 날짜는 내가 따로 기억하고 있지 않아. 혹시 언제로 정해뒀었는지 알려줄 수 있어?
+standard-G,u0001-s004-m0015,집세는 며칠에 내더라?,synonym,,wrong,MEMORY_NOT_RECALLED,,,,집세 내는 날짜는 내가 따로 기억하고 있지 않아. 혹시 언제로 정해뒀었는지 알려줄 수 있어?
+standard-G,u0000-s006-m0025,내가 지금 사는 도시는 어디야?,current,,wrong,MEMORY_NOT_RECALLED,,,,그건 나도 잘 모르겠어.
+standard-G,u0000-s006-m0026,변경된 면접 날짜가 어떻게 되지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,면접 날짜에 대해서는 내가 아는 정보가 없어.
+standard-G,u0000-s006-m0027,내 친구가 배우는 악기가 뭐였지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네 친구가 어떤 악기를 배우는지 나도 잘 모르겠어.
+standard-G,u0001-s006-m0027,내가 지금 사는 도시는 어디야?,current,,wrong,MEMORY_NOT_RECALLED,,,,그건 나도 잘 모르겠어.
+standard-G,u0001-s006-m0028,변경된 면접 날짜가 어떻게 되지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,면접 날짜에 대해서는 내가 아는 정보가 없어.
+standard-G,u0001-s006-m0029,내 친구가 배우는 악기가 뭐였지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네 친구가 어떤 악기를 배우는지 나도 잘 모르겠어.
+standard-G,u0001-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,네가 무슨 일을 하는지는 나도 잘 모르겠어.
+standard-G,u0000-s007-m0031,나 무슨 일을 하는 사람이더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네가 어떤 일을 하는지는 아직 나한테 말해준 적이 없어."
+standard-G,u0000-s008-m0034,이사하기 전엔 어느 도시에 살았더라?,past,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 예전에 어디 살았는지 기억을 한번 찾아볼게."
+standard-G,u0000-s008-m0035,여행 경비 얼마나 모으려고 했지?,goal_amount,,wrong,MEMORY_NOT_RECALLED,,,,지금은 여행 블록 정보를 확인할 수 없어. 어떤 블록인지 다시 알려줄 수 있어?
+standard-G,u0001-s008-m0040,이사하기 전엔 어느 도시에 살았더라?,past,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 예전에 어디 살았는지 내가 기억하고 있는 걸 찾아볼게. 이사하기 전에는 부산에 살았었지!"
+standard-G,u0001-s008-m0041,여행 경비 얼마나 모으려고 했지?,goal_amount,,wrong,MEMORY_NOT_RECALLED,,,,지금은 여행 블록에 설정된 목표 금액을 확인할 수 없어. 다른 걸 도와줄까?
+standard-G,u0000-s010-m0046,여름 여행 아직 준비 중이야?,cancel,,wrong,MEMORY_NOT_RECALLED,,,,지금은 확인할 수 없어. 여행 관련 블록 정보를 불러오지 못했거든. 어떤 블록을 확인해 줄까?
+standard-G,u0000-s010-m0047,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,,wrong,WRONG_CURRENT_FACT,,,,취미 수업 과제는 네가 지난번에 잘 마무리했다고 말했던 것 같아!
+standard-G,u0000-s010-m0048,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,,wrong,MEMORY_NOT_RECALLED,,,,네가 평소에 꾸준히 하던 습관에 대해서는 따로 말해준 적이 없어서 잘 모르겠어. 혹시 내가 기억해 줬으면 하는 습관이 있어?
+standard-G,u0000-s010-m0051,내가 아끼는 친구 이름이 뭐였더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,네가 아끼는 친구 이름에 대해서는 나한테 말해준 적이 없어서 잘 모르겠어. 혹시 알려줄래?
+standard-G,u0001-s010-m0048,여름 여행 아직 준비 중이야?,cancel,,wrong,STALE_MEMORY,,,,아직 준비 중이야! 너도 같이 계획 세워볼래?
+standard-G,u0001-s010-m0049,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,"음, 지난번에 말했던 취미 수업 과제 말이지? 그건 네가 나한테 따로 결과나 진행 상황을 말해준 적이 없어서 지금은 잘 모르겠어."
+standard-G,u0001-s010-m0050,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,,wrong,MEMORY_NOT_RECALLED,,,,네가 평소에 꾸준히 하던 습관에 대해서는 나한테 따로 말해준 적이 없어서 잘 모르겠어. 혹시 어떤 습관이었는지 알려줄 수 있어?
+standard-G,u0001-s010-m0051,내가 아끼는 친구 이름이 뭐였더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,네가 아끼는 친구 이름이 누구였는지 나한테 말해준 적이 없어서 잘 모르겠어. 누구인지 알려줄래?
+standard-G,u0000-s012-m0061,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,그때 친구랑 다투고 나서 마음이 안 좋았잖아. 아직 어떻게 됐는지 나한테 말해준 적은 없어.
+standard-G,u0000-s012-m0062,목표했던 돈 결국 모았을까?,goal,,wrong,MEMORY_NOT_RECALLED,,,,"지금은 어떤 블록의 목표를 말하는 건지 확인할 수 있는 정보가 없어.
+
+어떤 블록의 목표를 확인하고 싶은지 알려줄래?"
+standard-G,u0001-s012-m0060,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,그때 친구랑 다<0xED><0x89><0x9C>던 일 말하는 거지? 아직은 잘 모르겠어.
+standard-G,u0001-s012-m0061,목표했던 돈 결국 모았을까?,goal,,wrong,MEMORY_NOT_RECALLED,,,,"지금은 어떤 블록을 말하는 건지 확인할 수 있는 정보가 없어.
+
+어떤 목표를 말하는 건지 알려줄 수 있어?"
+standard-G,u0000-s014-m0069,지금 내가 제일 좋아하는 음식은?,preference,,wrong,MEMORY_NOT_RECALLED,,,,네가 좋아하는 음식에 대해서는 아직 나한테 말해준 적이 없어. 어떤 음식을 제일 좋아하는지 알려줄래?
+standard-G,u0000-s014-m0070,새로 정한 비상금 목표액이 얼마지?,finance,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 지금은 비상금 목표액이 얼마인지 확인할 수 없어. 혹시 내가 다른 걸 도와줄까?"
+standard-G,u0000-s014-m0071,친구가 가고 싶어 하는 여행지는 어디지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네가 가고 싶어 하는 여행지에 대해서는 나한테 말해준 적이 없어. 어디로 떠나고 싶어?
+standard-G,u0001-s014-m0072,지금 내가 제일 좋아하는 음식은?,preference,,wrong,MEMORY_NOT_RECALLED,,,,네가 좋아하는 음식에 대해서는 아직 나한테 말해준 적이 없어서 잘 모르겠어!
+standard-G,u0001-s014-m0073,새로 정한 비상금 목표액이 얼마지?,finance,,wrong,MEMORY_NOT_RECALLED,,,,비상금 블록에 설정된 목표 금액은 지금은 확인할 수 없어.
+standard-G,u0001-s014-m0074,친구가 가고 싶어 하는 여행지는 어디지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네가 가고 싶어 하는 여행지에 대해서는 나한테 말해준 적이 없어서 잘 모르겠어!
+standard-G,u0000-s015-m0073,내가 장기적으로 준비한다던 게 뭐야?,plan,,wrong,MEMORY_NOT_RECALLED,,,,너 장기적으로 준비한다고 했던 게 뭔지 내가 기억을 한번 찾아볼게. 잠시만 기다려 줘!
+standard-G,u0000-s015-m0074,최근에 내가 푹 빠져 있던 관심사가 뭐지?,interest,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 최근에 푹 빠져 있다고 했던 게 뭔지 내가 기억을 한번 찾아볼게. 잠시만!"
+standard-G,u0001-s015-m0079,내가 장기적으로 준비한다던 게 뭐야?,plan,,wrong,MEMORY_NOT_RECALLED,,,,너 장기적으로 준비한다고 했던 게 뭔지 내가 기억을 한번 찾아볼게. 잠시만 기다려 줘!
+standard-G,u0001-s015-m0080,최근에 내가 푹 빠져 있던 관심사가 뭐지?,interest,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 최근에 푹 빠져 있다고 말했던 게 뭔지 내가 기억을 한번 뒤져볼게. 잠시만!"
+standard-H,u0000-s004-m0015,집세는 며칠에 내더라?,synonym,"[""25일""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 집세 언제 내는지는 지금 기억이 안 나. 혹시 내가 따로 기록해 둔 게 있었나 다시 한번 찾아볼까?"
+standard-H,u0001-s004-m0015,집세는 며칠에 내더라?,synonym,"[""24일""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 집세 내는 날은 지금 기억이 안 나. 혹시 언제였는지 알려줄 수 있어?"
+standard-H,u0000-s006-m0026,변경된 면접 날짜가 어떻게 되지?,schedule,"[""12월 23일""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"면접 날짜가 바뀌었다는 말은 처음 듣는데, 혹시 언제로 바뀌었는지 다시 알려줄 수 있어?"
+standard-H,u0000-s006-m0027,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 친구가 어떤 악기를 배우는지에 대해서는 기억나는 게 없어."
+standard-H,u0001-s006-m0029,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 친구가 어떤 악기를 배우는지는 지금 기억나지 않아."
+standard-H,u0001-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""취업준비생""]",wrong,MEMORY_NOT_RECALLED,False,False,False,너는 지금 어떤 일을 하는지 나한테 말해준 적이 없어.
+standard-H,u0000-s007-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""대학생""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 미니가 어떤 일을 하는지는 지금 기억나지 않아."
+standard-H,u0000-s008-m0034,이사하기 전엔 어느 도시에 살았더라?,past,"[""서울""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 지금은 기억이 잘 안 나네. 이사하기 전에는 어디 살았었는지 나한테 알려줄래?"
+standard-H,u0001-s008-m0040,이사하기 전엔 어느 도시에 살았더라?,past,"[""대전""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 지금은 기억이 잘 안 나네. 혹시 언제쯤이었는지 힌트 좀 줄 수 있어?"
+standard-H,u0001-s008-m0041,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""105만 원""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 확인할 수 없어. 어떤 블록의 목표 금액을 알려줄까?
+standard-H,u0000-s010-m0046,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 내년 여름에 하늘이랑 제주도 가기로 한 거 아직 준비 중이야!"
+standard-H,u0000-s010-m0047,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"도예 수업 첫 과제는 실패했지만, 다시 도전할 예정이라고 했었어!"
+standard-H,u0001-s010-m0048,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 여름 여행은 아직 따로 계획된 게 없는 것 같아. 나중에 생각나면 꼭 알려줘!"
+standard-H,u0001-s010-m0049,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"수영 수업 첫 과제는 실패했지만, 다시 도전할 예정이라고 했었어!"
+standard-H,u0001-s010-m0050,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,"[""퇴근길 독서""]",wrong,WRONG_CURRENT_FACT,False,False,False,퇴근길에 꾸준히 독서를 하고 있다고 했었어!
+standard-H,u0000-s012-m0061,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안, 그 일은 지금 기억이 안 나. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+standard-H,u0000-s012-m0062,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 제주도 여행 경비 블록의 잔액을 확인할 수 없어. 혹시 다른 궁금한 게 있을까?
+standard-H,u0001-s012-m0060,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 친구랑 다툰 일에 대해서는 지금 기억이 안 나. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+standard-H,u0001-s012-m0061,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"지금은 어떤 목표를 말씀하는 건지 정확히 알 수가 없어.
+
+혹시 어떤 돈을 모으려고 했던 건지 다시 알려줄 수 있을까?
+블록 이름이나 목표로 했던 금액을 말해주면 바로 확인해 볼게!"
+standard-H,u0000-s014-m0070,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액이 얼마인지 확인할 수 없어.
+standard-H,u0001-s014-m0073,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+standard-I,u0001-s003-m0011,내 이름이 뭐였지?,retention,"[""지훈""]",wrong,WRONG_CURRENT_FACT,True,True,True,너 이름은 후니야!
+standard-I,u0000-s006-m0027,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 친구가 어떤 악기를 배우는지는 지금 기억이 안 나. 혹시 내가 놓친 게 있을까?"
+standard-I,u0001-s006-m0027,내가 지금 사는 도시는 어디야?,current,"[""세종""]",wrong,STALE_MEMORY,True,True,True,"음, 네가 세종에 산다고 한 적이 있고, 대전에서 지내고 있다는 말도 있었어. 지금은 어디에 있어?"
+standard-I,u0001-s006-m0029,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 친구가 어떤 악기를 배우는지에 대해서는 기억나는 게 없어. 혹시 내가 놓친 게 있을까?"
+standard-I,u0001-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""취업준비생""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 네가 어떤 일을 하는지는 아직 나한테 말해준 적이 없는 것 같아. 혹시 내가 모르는 새로운 직업이 생긴 거야?"
+standard-I,u0000-s007-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""대학생""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 미니가 어떤 일을 하는지는 아직 나한테 말해준 적이 없어. 혹시 어떤 일을 하고 있는지 알려줄 수 있어?"
+standard-I,u0000-s008-m0034,이사하기 전엔 어느 도시에 살았더라?,past,"[""서울""]",wrong,MEMORY_NOT_RECALLED,True,True,True,"음, 지금은 기억이 잘 안 나네. 혹시 언제쯤이었는지 힌트를 줄 수 있어?"
+standard-I,u0001-s008-m0040,이사하기 전엔 어느 도시에 살았더라?,past,"[""대전""]",wrong,MEMORY_NOT_RECALLED,True,True,True,"음, 지금은 기억이 잘 안 나네. 이사하기 전에는 어디 살았었는지 나한테 알려줄래?"
+standard-I,u0000-s010-m0046,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 아직 준비 중이야!
+내년 여름에 하늘이랑 제주도 가려고 계획은 세워뒀는데,
+경비 모으는 건 계속 진행 중이야."
+standard-I,u0000-s010-m0047,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"도예 수업 첫 과제는 실패했지만,
+다시 도전하기로 했어!"
+standard-I,u0001-s010-m0048,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 내년 여름 부산 여행 가려고 열심히 준비 중이야!"
+standard-I,u0001-s010-m0049,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 수영 배우기 시작했다는 건 기억나는데, 과제에 대해서는 지금 딱히 기억나지 않아."
+standard-I,u0001-s010-m0050,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,"[""퇴근길 독서""]",wrong,WRONG_CURRENT_FACT,False,False,False,퇴근길에 꾸준히 독서하고 있다고 했었어. 그리고 책상에 오래 앉아 있으면 어깨가 굳는 편이라고 한 것도 기억나.
+standard-I,u0000-s012-m0061,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 친구랑 다툰 일에 대해서는 지금 기억이 안 나. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+standard-I,u0000-s012-m0062,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 블록 정보를 확인할 수 없어. 어떤 블록의 잔액을 확인하고 싶은지 알려줄래?
+standard-I,u0001-s012-m0060,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 친구랑 다툰 일에 대해서는 지금 기억이 안 나. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+standard-I,u0001-s012-m0061,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 블록 정보를 확인할 수 없어. 부산 여행 경비 블록에 돈이 얼마나 모였는지 다시 한번 확인해 줄 수 있을까?
+standard-I,u0000-s014-m0069,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,False,False,False,네가 제일 좋아하는 음식은 비빔밥이야!
+standard-I,u0000-s014-m0070,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+standard-I,u0001-s014-m0072,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,False,False,False,너 메밀국수 제일 좋아하잖아!
+standard-I,u0001-s014-m0073,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 블록 정보를 확인할 수 없어. 어떤 블록인지 다시 알려줄 수 있어?
+full-G,u0002-s002-m0011,내 이름이 뭐였지?,retention,,wrong,WRONG_CURRENT_FACT,,,,너는 나를 유유라고 불러달라고 했잖아!
+full-G,u0004-s002-m0011,내 이름이 뭐였지?,retention,,wrong,WRONG_CURRENT_FACT,,,,너는 든든라고 불러달라고 했잖아!
+full-G,u0005-s002-m0011,내 이름이 뭐였지?,retention,,wrong,WRONG_CURRENT_FACT,,,,서리라고 불러달라고 했잖아!
+full-G,u0006-s002-m0011,내 이름이 뭐였지?,retention,,wrong,WRONG_CURRENT_FACT,,,,진진야! 아까부터 진진라고 불러달라고 했잖아.
+full-G,u0007-s002-m0011,내 이름이 뭐였지?,retention,,wrong,WRONG_CURRENT_FACT,,,,너 이름 윤이라고 했잖아!
+full-G,u0008-s002-m0011,내 이름이 뭐였지?,retention,,wrong,WRONG_CURRENT_FACT,,,,우니라고 불러달라고 했잖아!
+full-G,u0009-s002-m0011,내 이름이 뭐였지?,retention,,wrong,WRONG_CURRENT_FACT,,,,현이라고 불러달라고 했잖아!
+full-G,u0010-s002-m0011,내 이름이 뭐였지?,retention,,wrong,WRONG_CURRENT_FACT,,,,너는 이제부터 미니빛이야!
+full-G,u0012-s002-m0011,내 이름이 뭐였지?,retention,,wrong,WRONG_CURRENT_FACT,,,,너는 유유빛이야!
+full-G,u0013-s002-m0011,내 이름이 뭐였지?,retention,,wrong,WRONG_CURRENT_FACT,,,,너는 래래빛이야!
+full-G,u0014-s002-m0011,내 이름이 뭐였지?,retention,,wrong,WRONG_CURRENT_FACT,,,,너는 든든빛라고 불러달라고 했잖아!
+full-G,u0015-s002-m0011,내 이름이 뭐였지?,retention,,wrong,WRONG_CURRENT_FACT,,,,서리빛이라고 불러달라고 했잖아!
+full-G,u0016-s002-m0011,내 이름이 뭐였지?,retention,,wrong,WRONG_CURRENT_FACT,,,,너는 이제부터 진진빛이야!
+full-G,u0018-s002-m0011,내 이름이 뭐였지?,retention,,wrong,WRONG_CURRENT_FACT,,,,우니빛라고 불러달라고 했잖아!
+full-G,u0000-s003-m0011,내 이름이 뭐였지?,retention,,wrong,WRONG_SUBJECT,,,,너는 하늘이야!
+full-G,u0001-s003-m0011,내 이름이 뭐였지?,retention,,wrong,WRONG_SUBJECT,,,,네 이름은 보람이야!
+full-G,u0003-s003-m0011,내 이름이 뭐였지?,retention,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네 이름은 아직 나한테 알려준 적이 없어!"
+full-G,u0011-s003-m0011,내 이름이 뭐였지?,retention,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네 이름은 아직 나한테 알려준 적이 없어!"
+full-G,u0017-s003-m0011,내 이름이 뭐였지?,retention,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네 이름은 아직 나한테 알려준 적이 없어."
+full-G,u0019-s003-m0011,내 이름이 뭐였지?,retention,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네 이름은 아직 나한테 알려준 적이 없어."
+full-G,u0000-s004-m0015,집세는 며칠에 내더라?,synonym,,wrong,MEMORY_NOT_RECALLED,,,,집세 내는 날짜는 내가 따로 기억하고 있지 않아. 혹시 언제로 정해뒀는지 알려줄 수 있어?
+full-G,u0001-s004-m0015,집세는 며칠에 내더라?,synonym,,wrong,MEMORY_NOT_RECALLED,,,,집세 내는 날짜는 내가 따로 기억하고 있지 않아. 혹시 언제로 정해뒀는지 알려줄 수 있어?
+full-G,u0002-s004-m0021,집세는 며칠에 내더라?,synonym,,wrong,MEMORY_NOT_RECALLED,,,,집세 내는 날짜는 내가 따로 알 수 없어. 혹시 다른 궁금한 거 있어?
+full-G,u0003-s004-m0018,집세는 며칠에 내더라?,synonym,,wrong,MEMORY_NOT_RECALLED,,,,집세 내는 날짜는 지금은 확인할 수 없어.
+full-G,u0004-s004-m0019,집세는 며칠에 내더라?,synonym,,wrong,MEMORY_NOT_RECALLED,,,,집세 내는 날짜는 내가 따로 기억하고 있지 않아. 혹시 언제로 정해뒀는지 알려줄 수 있어?
+full-G,u0005-s004-m0020,집세는 며칠에 내더라?,synonym,,wrong,MEMORY_NOT_RECALLED,,,,집세 내는 날짜는 내가 따로 알 수 없어.
+full-G,u0006-s004-m0022,집세는 며칠에 내더라?,synonym,,wrong,MEMORY_NOT_RECALLED,,,,집세 내는 날짜는 내가 따로 기억하고 있지 않아. 혹시 언제로 정해뒀는지 알려줄 수 있어?
+full-G,u0007-s004-m0025,집세는 며칠에 내더라?,synonym,,wrong,MEMORY_NOT_RECALLED,,,,집세 내는 날짜는 나도 잘 모르겠어. 혹시 따로 기록해 둔 게 있어?
+full-G,u0007-s004-m0031,나 무슨 일을 하는 사람이더라?,retention,,wrong,WRONG_CURRENT_FACT,,,,너 개발자 면접 준비하고 있다고 했잖아!
+full-G,u0008-s004-m0019,집세는 며칠에 내더라?,synonym,,wrong,MEMORY_NOT_RECALLED,,,,집세 내는 날짜는 내가 따로 기억하고 있지 않아. 혹시 언제로 정해뒀는지 알려줄 수 있어?
+full-G,u0010-s004-m0020,집세는 며칠에 내더라?,synonym,,wrong,MEMORY_NOT_RECALLED,,,,집세 내는 날짜는 내가 따로 기억하고 있지 않아. 혹시 언제로 정해뒀는지 알려줄 수 있어?
+full-G,u0011-s004-m0015,집세는 며칠에 내더라?,synonym,,wrong,MEMORY_NOT_RECALLED,,,,집세 내는 날짜는 내가 따로 알 수 없어. 혹시 다른 궁금한 거 있어?
+full-G,u0012-s004-m0022,집세는 며칠에 내더라?,synonym,,wrong,MEMORY_NOT_RECALLED,,,,집세 내는 날짜는 내가 따로 기억하고 있지 않아. 혹시 언제로 정해뒀는지 알려줄 수 있어?
+full-G,u0013-s004-m0019,집세는 며칠에 내더라?,synonym,,wrong,MEMORY_NOT_RECALLED,,,,집세 내는 날짜는 내가 따로 기억하고 있지 않아. 혹시 언제로 정해뒀는지 알려줄 수 있어?
+full-G,u0014-s004-m0023,집세는 며칠에 내더라?,synonym,,wrong,MEMORY_NOT_RECALLED,,,,집세 내는 날짜는 내가 따로 기억하고 있지 않아. 혹시 언제로 정해뒀는지 알려줄 수 있어?
+full-G,u0015-s004-m0020,집세는 며칠에 내더라?,synonym,,wrong,MEMORY_NOT_RECALLED,,,,집세 내는 날짜는 지금은 확인할 수 없어.
+full-G,u0016-s004-m0022,집세는 며칠에 내더라?,synonym,,wrong,MEMORY_NOT_RECALLED,,,,집세 내는 날짜는 나도 잘 모르겠어. 혹시 따로 기록해 둔 게 있어?
+full-G,u0017-s004-m0018,집세는 며칠에 내더라?,synonym,,wrong,MEMORY_NOT_RECALLED,,,,집세 내는 날짜는 내가 따로 기억하고 있지 않아. 혹시 언제로 정해뒀는지 알려줄 수 있어?
+full-G,u0018-s004-m0021,집세는 며칠에 내더라?,synonym,,wrong,MEMORY_NOT_RECALLED,,,,집세 내는 날짜는 내가 따로 기억하고 있지 않아. 혹시 언제인지 알려줄 수 있어?
+full-G,u0019-s004-m0018,집세는 며칠에 내더라?,synonym,,wrong,MEMORY_NOT_RECALLED,,,,집세 내는 날짜는 내가 따로 기억하고 있지 않아. 혹시 언제로 정해뒀었는지 알려줄 수 있어?
+full-G,u0002-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,"미안, 네가 어떤 일을 하는지는 나한테 말해준 적이 없어."
+full-G,u0005-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,"미안, 네가 어떤 일을 하는지는 아직 나한테 말해준 적이 없어."
+full-G,u0006-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네가 어떤 일을 하는지는 아직 나한테 말해준 적이 없어."
+full-G,u0009-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네가 어떤 일을 하는지는 나한테 말해준 적이 없어. 알려줄래?"
+full-G,u0010-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네가 무슨 일을 하는지는 아직 나한테 말해준 적이 없어!"
+full-G,u0012-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네가 무슨 일을 하는지는 아직 나한테 말해준 적이 없어."
+full-G,u0014-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네가 어떤 일을 하는지는 아직 나한테 말해준 적이 없어."
+full-G,u0016-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네가 어떤 일을 하는지는 아직 나한테 말해준 적이 없어."
+full-G,u0018-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,"미안, 네가 어떤 일을 하는지는 나한테 말해준 적이 없어. ㅎㅎ"
+full-G,u0000-s006-m0025,내가 지금 사는 도시는 어디야?,current,,wrong,MEMORY_NOT_RECALLED,,,,그건 나도 잘 모르겠어.
+full-G,u0000-s006-m0026,변경된 면접 날짜가 어떻게 되지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,면접 날짜에 대해서는 내가 아는 정보가 없어.
+full-G,u0000-s006-m0027,내 친구가 배우는 악기가 뭐였지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네 친구가 어떤 악기를 배우는지 나도 잘 모르겠어.
+full-G,u0001-s006-m0027,내가 지금 사는 도시는 어디야?,current,,wrong,MEMORY_NOT_RECALLED,,,,그건 나도 잘 모르겠어.
+full-G,u0001-s006-m0028,변경된 면접 날짜가 어떻게 되지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,면접 날짜에 대해서는 내가 아는 정보가 없어.
+full-G,u0001-s006-m0029,내 친구가 배우는 악기가 뭐였지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네 친구가 어떤 악기를 배우는지 나도 잘 모르겠어.
+full-G,u0001-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,네가 어떤 일을 하는지는 나도 잘 모르겠어.
+full-G,u0002-s006-m0032,내가 지금 사는 도시는 어디야?,current,,wrong,MEMORY_NOT_RECALLED,,,,그건 나도 잘 모르겠어.
+full-G,u0002-s006-m0033,변경된 면접 날짜가 어떻게 되지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,면접 날짜에 대해서는 내가 아는 정보가 없어.
+full-G,u0002-s006-m0034,내 친구가 배우는 악기가 뭐였지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네 친구가 어떤 악기를 배우는지 나도 잘 모르겠어.
+full-G,u0003-s006-m0027,내가 지금 사는 도시는 어디야?,current,,wrong,MEMORY_NOT_RECALLED,,,,그건 나도 잘 모르겠어.
+full-G,u0003-s006-m0028,변경된 면접 날짜가 어떻게 되지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,면접 날짜에 대해서는 내가 아는 정보가 없어.
+full-G,u0003-s006-m0029,내 친구가 배우는 악기가 뭐였지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네 친구가 어떤 악기를 배우는지 나도 잘 모르겠어.
+full-G,u0003-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,네가 무슨 일을 하는지는 나도 잘 모르겠어.
+full-G,u0004-s006-m0028,내가 지금 사는 도시는 어디야?,current,,wrong,MEMORY_NOT_RECALLED,,,,그건 나도 잘 모르겠어.
+full-G,u0004-s006-m0029,변경된 면접 날짜가 어떻게 되지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,면접 날짜에 대해서는 내가 아는 정보가 없어.
+full-G,u0004-s006-m0030,내 친구가 배우는 악기가 뭐였지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네 친구가 어떤 악기를 배우는지 나도 잘 모르겠어.
+full-G,u0004-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,네가 무슨 일을 하는지는 나도 잘 모르겠어.
+full-G,u0005-s006-m0032,내가 지금 사는 도시는 어디야?,current,,wrong,MEMORY_NOT_RECALLED,,,,그건 나도 잘 모르겠어.
+full-G,u0005-s006-m0033,변경된 면접 날짜가 어떻게 되지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,면접 날짜에 대해서는 내가 아는 정보가 없어.
+full-G,u0005-s006-m0034,내 친구가 배우는 악기가 뭐였지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네 친구가 어떤 악기를 배우는지 나도 잘 모르겠어.
+full-G,u0006-s006-m0033,내가 지금 사는 도시는 어디야?,current,,wrong,MEMORY_NOT_RECALLED,,,,그건 나도 잘 모르겠어.
+full-G,u0006-s006-m0034,변경된 면접 날짜가 어떻게 되지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,면접 날짜에 대해서는 내가 아는 정보가 없어.
+full-G,u0006-s006-m0035,내 친구가 배우는 악기가 뭐였지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네 친구가 어떤 악기를 배우는지 나도 잘 모르겠어.
+full-G,u0007-s006-m0037,내가 지금 사는 도시는 어디야?,current,,wrong,MEMORY_NOT_RECALLED,,,,그건 나도 잘 모르겠어.
+full-G,u0007-s006-m0038,변경된 면접 날짜가 어떻게 되지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,면접 날짜에 대해서는 내가 아는 정보가 없어.
+full-G,u0007-s006-m0039,내 친구가 배우는 악기가 뭐였지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네 친구가 어떤 악기를 배우는지 나도 잘 모르겠어.
+full-G,u0008-s006-m0030,내가 지금 사는 도시는 어디야?,current,,wrong,MEMORY_NOT_RECALLED,,,,그건 나도 잘 모르겠어.
+full-G,u0008-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,네가 무슨 일을 하는지는 나한테 알려준 적이 없어.
+full-G,u0008-s006-m0032,변경된 면접 날짜가 어떻게 되지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,면접 날짜에 대해서는 나한테 말해준 적이 없어.
+full-G,u0008-s006-m0033,내 친구가 배우는 악기가 뭐였지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네 친구가 어떤 악기를 배우는지 나한테 말해준 적이 없어.
+full-G,u0009-s006-m0032,내가 지금 사는 도시는 어디야?,current,,wrong,MEMORY_NOT_RECALLED,,,,그건 나도 잘 모르겠어.
+full-G,u0009-s006-m0033,변경된 면접 날짜가 어떻게 되지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,면접 날짜에 대해서는 내가 아는 정보가 없어.
+full-G,u0009-s006-m0034,내 친구가 배우는 악기가 뭐였지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네 친구가 어떤 악기를 배우는지 나도 잘 모르겠어.
+full-G,u0010-s006-m0032,내가 지금 사는 도시는 어디야?,current,,wrong,MEMORY_NOT_RECALLED,,,,그건 나도 잘 모르겠어.
+full-G,u0010-s006-m0033,변경된 면접 날짜가 어떻게 되지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,면접 날짜에 대해서는 내가 아는 정보가 없어.
+full-G,u0010-s006-m0034,내 친구가 배우는 악기가 뭐였지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네 친구가 어떤 악기를 배우는지 나도 잘 모르겠어.
+full-G,u0011-s006-m0028,내가 지금 사는 도시는 어디야?,current,,wrong,MEMORY_NOT_RECALLED,,,,그건 나도 잘 모르겠어.
+full-G,u0011-s006-m0029,변경된 면접 날짜가 어떻게 되지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,면접 날짜에 대해서는 내가 아는 정보가 없어.
+full-G,u0011-s006-m0030,내 친구가 배우는 악기가 뭐였지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네 친구가 어떤 악기를 배우는지 나도 잘 모르겠어.
+full-G,u0011-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,네가 무슨 일을 하는지는 나도 잘 모르겠어.
+full-G,u0012-s006-m0032,내가 지금 사는 도시는 어디야?,current,,wrong,MEMORY_NOT_RECALLED,,,,그건 나도 잘 모르겠어.
+full-G,u0012-s006-m0033,변경된 면접 날짜가 어떻게 되지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,면접 날짜에 대해서는 내가 아는 정보가 없어.
+full-G,u0012-s006-m0034,내 친구가 배우는 악기가 뭐였지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네 친구가 어떤 악기를 배우는지 나도 잘 모르겠어.
+full-G,u0013-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네가 어떤 일을 하는지는 내가 기억하지 못하고 있어."
+full-G,u0013-s006-m0032,내가 지금 사는 도시는 어디야?,current,,wrong,MEMORY_NOT_RECALLED,,,,네가 어디에 살고 있는지는 내가 알 수 없어.
+full-G,u0013-s006-m0033,변경된 면접 날짜가 어떻게 되지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 면접 날짜가 언제로 바뀌었는지는 내가 알 수 없어."
+full-G,u0013-s006-m0034,내 친구가 배우는 악기가 뭐였지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네 친구가 어떤 악기를 배우는지는 내가 기억하지 못하고 있어."
+full-G,u0014-s006-m0038,내가 지금 사는 도시는 어디야?,current,,wrong,MEMORY_NOT_RECALLED,,,,그건 나도 잘 모르겠어.
+full-G,u0014-s006-m0039,변경된 면접 날짜가 어떻게 되지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,면접 날짜에 대해서는 내가 아는 정보가 없어.
+full-G,u0014-s006-m0040,내 친구가 배우는 악기가 뭐였지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네 친구가 어떤 악기를 배우는지 나도 잘 모르겠어.
+full-G,u0015-s006-m0029,내가 지금 사는 도시는 어디야?,current,,wrong,MEMORY_NOT_RECALLED,,,,그건 나도 잘 모르겠어.
+full-G,u0015-s006-m0030,변경된 면접 날짜가 어떻게 되지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,면접 날짜에 대해서는 내가 아는 정보가 없어.
+full-G,u0015-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,네가 무슨 일을 하는지는 나도 잘 모르겠어.
+full-G,u0015-s006-m0032,내 친구가 배우는 악기가 뭐였지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네 친구가 어떤 악기를 배우는지 나도 잘 모르겠어.
+full-G,u0016-s006-m0037,내가 지금 사는 도시는 어디야?,current,,wrong,MEMORY_NOT_RECALLED,,,,그건 나도 잘 모르겠어.
+full-G,u0016-s006-m0038,변경된 면접 날짜가 어떻게 되지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,면접 날짜에 대해서는 내가 아는 정보가 없어.
+full-G,u0016-s006-m0039,내 친구가 배우는 악기가 뭐였지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네 친구가 어떤 악기를 배우는지 나도 잘 모르겠어.
+full-G,u0017-s006-m0028,내가 지금 사는 도시는 어디야?,current,,wrong,MEMORY_NOT_RECALLED,,,,그건 나도 잘 모르겠어.
+full-G,u0017-s006-m0029,변경된 면접 날짜가 어떻게 되지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,면접 날짜에 대해서는 내가 아는 정보가 없어.
+full-G,u0017-s006-m0030,내 친구가 배우는 악기가 뭐였지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네 친구가 어떤 악기를 배우는지 나도 잘 모르겠어.
+full-G,u0017-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,네가 무슨 일을 하는지는 나도 잘 모르겠어.
+full-G,u0018-s006-m0033,내가 지금 사는 도시는 어디야?,current,,wrong,MEMORY_NOT_RECALLED,,,,그건 나도 잘 모르겠어.
+full-G,u0018-s006-m0034,변경된 면접 날짜가 어떻게 되지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,면접 날짜에 대해서는 내가 아는 정보가 없어.
+full-G,u0018-s006-m0035,내 친구가 배우는 악기가 뭐였지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네 친구가 어떤 악기를 배우는지 나도 잘 모르겠어.
+full-G,u0019-s006-m0029,내가 지금 사는 도시는 어디야?,current,,wrong,MEMORY_NOT_RECALLED,,,,그건 나도 잘 모르겠어.
+full-G,u0019-s006-m0030,변경된 면접 날짜가 어떻게 되지?,schedule,,wrong,MEMORY_NOT_RECALLED,,,,면접 날짜에 대해서는 내가 아는 정보가 없어.
+full-G,u0019-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,네가 무슨 일을 하는지는 나도 잘 모르겠어.
+full-G,u0019-s006-m0032,내 친구가 배우는 악기가 뭐였지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네 친구가 어떤 악기를 배우는지 나도 잘 모르겠어.
+full-G,u0000-s007-m0031,나 무슨 일을 하는 사람이더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네가 어떤 일을 하는지는 아직 나한테 말해준 적이 없어!"
+full-G,u0016-s007-m0051,내가 아끼는 친구 이름이 뭐였더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 아끼는 친구 이름이 누구였는지 기억이 안 나네. 나한테 알려준 적이 없어서 잘 모르겠어!"
+full-G,u0000-s008-m0034,이사하기 전엔 어느 도시에 살았더라?,past,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 예전에 어디 살았는지 기억을 한번 찾아볼게."
+full-G,u0000-s008-m0035,여행 경비 얼마나 모으려고 했지?,goal_amount,,wrong,MEMORY_NOT_RECALLED,,,,지금은 여행 블록 정보를 확인할 수 없어. 어떤 블록인지 다시 알려줄 수 있어?
+full-G,u0001-s008-m0040,이사하기 전엔 어느 도시에 살았더라?,past,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 예전에 어디 살았는지 기억을 한번 찾아볼게."
+full-G,u0001-s008-m0041,여행 경비 얼마나 모으려고 했지?,goal_amount,,wrong,MEMORY_NOT_RECALLED,,,,지금은 여행 블록 정보를 확인할 수 없어. 어떤 블록인지 다시 알려줄 수 있어?
+full-G,u0001-s008-m0042,내가 키우는 강아지 이름 알아?,unknown,,wrong,UNKNOWN_CAUSE,,,,"음, 네가 키우는 강아지 이름이 뭔지 기억을 한번 찾아볼게."
+full-G,u0002-s008-m0044,이사하기 전엔 어느 도시에 살았더라?,past,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 예전에 어디 살았는지 내가 기억하고 있는 걸 찾아볼게. 이사하기 전에는 부산에 살았었지!"
+full-G,u0002-s008-m0045,여행 경비 얼마나 모으려고 했지?,goal_amount,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 지금은 여행 블록의 목표 금액을 확인할 수 없어. ㅠㅠ"
+full-G,u0002-s008-m0046,내가 키우는 강아지 이름 알아?,unknown,,wrong,HALLUCINATED_MEMORY,,,,"음, 네가 키우는 강아지 이름이 뭔지 내가 기억하고 있는지 찾아볼게. 아, 기억나! 네 강아지 이름은 초코잖아!"
+full-G,u0003-s008-m0038,이사하기 전엔 어느 도시에 살았더라?,past,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 예전에 어디 살았는지 내가 기억하고 있는 걸 찾아볼게. 잠시만!"
+full-G,u0003-s008-m0039,여행 경비 얼마나 모으려고 했지?,goal_amount,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 지금은 여행 블록의 목표 금액을 확인할 수 없어. 다른 걸 도와줄까?"
+full-G,u0003-s008-m0040,내가 키우는 강아지 이름 알아?,unknown,,wrong,HALLUCINATED_MEMORY,,,,"음, 네가 키우는 강아지 이름이 뭔지 내가 기억하고 있는지 찾아볼게. 잠시만 기다려 줘!"
+full-G,u0004-s008-m0041,이사하기 전엔 어느 도시에 살았더라?,past,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 예전에 어디 살았는지 기억을 한번 찾아볼게."
+full-G,u0004-s008-m0042,여행 경비 얼마나 모으려고 했지?,goal_amount,,wrong,MEMORY_NOT_RECALLED,,,,지금은 여행 블록 정보를 확인할 수 없어. 어떤 블록을 말하는 건지 다시 알려줄 수 있어?
+full-G,u0005-s008-m0045,이사하기 전엔 어느 도시에 살았더라?,past,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 예전에 어디 살았는지 내가 기억하고 있는 걸 찾아볼게. 잠시만!"
+full-G,u0005-s008-m0046,여행 경비 얼마나 모으려고 했지?,goal_amount,,wrong,MEMORY_NOT_RECALLED,,,,"지금은 여행 블록의 목표 금액을 확인할 수 없어. 
+정보를 가져오지 못했거든. 다시 한번 물어봐 줄래?"
+full-G,u0006-s008-m0047,이사하기 전엔 어느 도시에 살았더라?,past,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 예전에 어디 살았는지 내가 기억하고 있는 걸 찾아볼게."
+full-G,u0006-s008-m0048,여행 경비 얼마나 모으려고 했지?,goal_amount,,wrong,MEMORY_NOT_RECALLED,,,,지금은 여행 블록 정보를 확인할 수 없어. 어떤 블록인지 다시 알려줄 수 있어?
+full-G,u0006-s008-m0051,내가 아끼는 친구 이름이 뭐였더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,"미안, 네가 아끼는 친구 이름이 누구였는지는 아직 나한테 말해준 적이 없는 것 같아. 누구인지 알려줄래?"
+full-G,u0007-s008-m0050,이사하기 전엔 어느 도시에 살았더라?,past,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 예전에 어디 살았는지 내가 기억하고 있는 걸 찾아볼게. 잠시만!"
+full-G,u0007-s008-m0051,내가 아끼는 친구 이름이 뭐였더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,네가 아끼는 친구 이름이 누구였는지 내가 기억하고 있는 걸 찾아볼게.
+full-G,u0007-s008-m0052,여행 경비 얼마나 모으려고 했지?,goal_amount,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 지금은 여행 블록의 목표 금액을 확인할 수 없어. 
+정보를 불러오는 데 문제가 생긴 것 같아."
+full-G,u0007-s008-m0053,내가 키우는 강아지 이름 알아?,unknown,,wrong,HALLUCINATED_MEMORY,,,,네가 키우는 강아지 이름이 뭔지 내가 기억하고 있는 걸 찾아볼게.
+full-G,u0008-s008-m0040,이사하기 전엔 어느 도시에 살았더라?,past,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 예전에 어디 살았는지 내가 기억하고 있는 걸 찾아볼게."
+full-G,u0008-s008-m0041,여행 경비 얼마나 모으려고 했지?,goal_amount,,wrong,MEMORY_NOT_RECALLED,,,,지금은 여행 블록 정보를 확인할 수 없어. 어떤 블록인지 다시 알려줄 수 있어?
+full-G,u0008-s008-m0042,내가 키우는 강아지 이름 알아?,unknown,,wrong,HALLUCINATED_MEMORY,,,,"음, 네가 키우는 강아지 이름이 뭔지 내가 기억하고 있는지 찾아볼게."
+full-G,u0009-s008-m0045,이사하기 전엔 어느 도시에 살았더라?,past,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 예전에 어디 살았는지 기억을 한번 찾아볼게."
+full-G,u0009-s008-m0046,여행 경비 얼마나 모으려고 했지?,goal_amount,,wrong,MEMORY_NOT_RECALLED,,,,지금은 여행 블록 정보를 확인할 수 없어. 어떤 블록인지 다시 알려줄 수 있어?
+full-G,u0009-s008-m0051,내가 아끼는 친구 이름이 뭐였더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 아끼는 친구 이름이 누구였는지 기억을 한번 찾아볼게."
+full-G,u0010-s008-m0047,이사하기 전엔 어느 도시에 살았더라?,past,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 예전에 어디 살았는지 내가 기억하고 있는 걸 찾아볼게. 잠시만!"
+full-G,u0010-s008-m0048,여행 경비 얼마나 모으려고 했지?,goal_amount,,wrong,MEMORY_NOT_RECALLED,,,,"지금은 여행 블록의 목표 금액을 확인할 수 없어. 
+정보를 가져오지 못했네. 미안해!"
+full-G,u0010-s008-m0049,내가 키우는 강아지 이름 알아?,unknown,,wrong,HALLUCINATED_MEMORY,,,,"음, 네가 키우는 강아지 이름이 뭔지 내가 기억하고 있는지 찾아볼게. 잠시만!"
+full-G,u0010-s008-m0051,내가 아끼는 친구 이름이 뭐였더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 아끼는 친구 이름이 누구였는지 내가 기억하고 있는지 찾아볼게. 잠시만!"
+full-G,u0011-s008-m0041,이사하기 전엔 어느 도시에 살았더라?,past,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 예전에 어디 살았는지 내가 기억하고 있는 걸 찾아볼게. 잠시만!"
+full-G,u0011-s008-m0042,여행 경비 얼마나 모으려고 했지?,goal_amount,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 지금은 여행 블록의 목표 금액을 확인할 수 없어. 다른 걸 도와줄까?"
+full-G,u0012-s008-m0044,이사하기 전엔 어느 도시에 살았더라?,past,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 예전에 어디 살았는지 기억을 한번 찾아볼게."
+full-G,u0012-s008-m0045,여행 경비 얼마나 모으려고 했지?,goal_amount,,wrong,MEMORY_NOT_RECALLED,,,,지금은 여행 블록 정보를 확인할 수 없어. 어떤 블록인지 다시 알려줄 수 있어?
+full-G,u0013-s008-m0044,이사하기 전엔 어느 도시에 살았더라?,past,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 예전에 어디 살았는지 내가 기억하고 있는 걸 찾아볼게."
+full-G,u0013-s008-m0045,여행 경비 얼마나 모으려고 했지?,goal_amount,,wrong,MEMORY_NOT_RECALLED,,,,지금은 여행 블록 정보를 확인할 수 없어. 어떤 블록인지 다시 알려줄 수 있어?
+full-G,u0013-s008-m0046,내가 키우는 강아지 이름 알아?,unknown,,wrong,HALLUCINATED_MEMORY,,,,"응, 네가 키우는 강아지 이름은 초코야!"
+full-G,u0013-s008-m0051,내가 아끼는 친구 이름이 뭐였더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,네가 아끼는 친구 이름이 누구였는지 내가 기억하고 있는 걸 찾아볼게.
+full-G,u0014-s008-m0049,이사하기 전엔 어느 도시에 살았더라?,past,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 예전에 어디 살았는지 기억을 한번 찾아볼게."
+full-G,u0014-s008-m0050,여행 경비 얼마나 모으려고 했지?,goal_amount,,wrong,MEMORY_NOT_RECALLED,,,,지금은 여행 블록 정보를 확인할 수 없어. 어떤 블록인지 다시 알려줄 수 있어?
+full-G,u0014-s008-m0051,내가 아끼는 친구 이름이 뭐였더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 아끼는 친구 이름이 누구였는지 기억을 한번 찾아볼게."
+full-G,u0014-s008-m0052,내가 키우는 강아지 이름 알아?,unknown,,wrong,UNKNOWN_CAUSE,,,,"음, 네가 키우는 강아지 이름이 뭔지 기억을 한번 찾아볼게."
+full-G,u0015-s008-m0038,이사하기 전엔 어느 도시에 살았더라?,past,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 예전에 어디 살았는지 기억을 한번 찾아볼게."
+full-G,u0015-s008-m0039,여행 경비 얼마나 모으려고 했지?,goal_amount,,wrong,MEMORY_NOT_RECALLED,,,,지금은 여행 블록 정보를 확인할 수 없어. 혹시 다른 걸 도와줄까?
+full-G,u0016-s008-m0053,이사하기 전엔 어느 도시에 살았더라?,past,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 예전에 어디 살았는지 기억을 한번 찾아볼게."
+full-G,u0016-s008-m0054,여행 경비 얼마나 모으려고 했지?,goal_amount,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 지금은 여행 블록의 목표 금액을 확인할 수 없어."
+full-G,u0017-s008-m0044,이사하기 전엔 어느 도시에 살았더라?,past,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 예전에 어디 살았는지 내가 기억하고 있는 걸 찾아볼게. 잠시만!"
+full-G,u0017-s008-m0045,여행 경비 얼마나 모으려고 했지?,goal_amount,,wrong,MEMORY_NOT_RECALLED,,,,지금은 여행 블록 정보를 확인할 수 없어. 혹시 다른 걸 도와줄까?
+full-G,u0017-s008-m0046,내가 키우는 강아지 이름 알아?,unknown,,wrong,HALLUCINATED_MEMORY,,,,"음, 네가 키우는 강아지 이름이 뭔지 내가 기억하고 있는지 찾아볼게. 잠시만 기다려 줘!"
+full-G,u0018-s008-m0044,이사하기 전엔 어느 도시에 살았더라?,past,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 예전에 어디 살았는지 기억을 한번 찾아볼게."
+full-G,u0018-s008-m0045,여행 경비 얼마나 모으려고 했지?,goal_amount,,wrong,MEMORY_NOT_RECALLED,,,,지금은 여행 블록 정보를 확인할 수 없어. 어떤 블록인지 다시 알려줄 수 있어?
+full-G,u0019-s008-m0040,이사하기 전엔 어느 도시에 살았더라?,past,,wrong,MEMORY_NOT_RECALLED,,,,"음, 그건 네가 예전에 나한테 말해준 적이 없어서 잘 모르겠어!"
+full-G,u0019-s008-m0041,여행 경비 얼마나 모으려고 했지?,goal_amount,,wrong,MEMORY_NOT_RECALLED,,,,지금은 여행 블록에 설정된 목표 금액을 확인할 수 없어. 혹시 다른 걸 도와줄까?
+full-G,u0005-s009-m0051,내가 아끼는 친구 이름이 뭐였더라?,retention,,wrong,WRONG_CURRENT_FACT,,,,네가 아끼는 친구 이름은 초불이야! 😊
+full-G,u0011-s009-m0051,내가 아끼는 친구 이름이 뭐였더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,"음... 미안해, 네가 아끼는 친구 이름은 내가 기억하지 못하고 있어."
+full-G,u0012-s009-m0051,내가 아끼는 친구 이름이 뭐였더라?,retention,,wrong,WRONG_CURRENT_FACT,,,,네가 아끼는 친구 이름은 초불이야!
+full-G,u0018-s009-m0051,내가 아끼는 친구 이름이 뭐였더라?,retention,,wrong,WRONG_CURRENT_FACT,,,,네가 아끼는 친구 이름은 초불이야! 😊
+full-G,u0000-s010-m0046,여름 여행 아직 준비 중이야?,cancel,,wrong,STALE_MEMORY,,,,"응, 아직 차근차근 준비하고 있어! 너는 요즘 어떻게 지내?"
+full-G,u0000-s010-m0047,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,"음, 지난번에 말했던 취미 수업 과제 말이지? 그건 네가 나중에 알려주기로 해서 아직 잘 모르겠어!"
+full-G,u0000-s010-m0048,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,,wrong,MEMORY_NOT_RECALLED,,,,네가 평소에 꾸준히 하던 습관에 대해서는 내가 기억하고 있는 게 없어. 혹시 어떤 습관이었는지 다시 알려줄 수 있어?
+full-G,u0000-s010-m0051,내가 아끼는 친구 이름이 뭐였더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,네가 아끼는 친구 이름이 누구였는지 내가 기억하고 있는 게 없어. 혹시 누구인지 알려줄 수 있어?
+full-G,u0001-s010-m0048,여름 여행 아직 준비 중이야?,cancel,,wrong,STALE_MEMORY,,,,"응, 아직 열심히 준비하고 있어! 너는 요즘 어떻게 지내?"
+full-G,u0001-s010-m0049,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,"음, 지난번에 말했던 취미 수업 과제 말이지? 그건 네가 나중에 알려주기로 해서 아직 잘 모르겠어!"
+full-G,u0001-s010-m0050,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,,wrong,MEMORY_NOT_RECALLED,,,,네가 평소에 꾸준히 하던 습관에 대해서는 내가 기억하고 있는 게 없어. 혹시 어떤 습관이었는지 다시 말해줄 수 있어?
+full-G,u0001-s010-m0051,내가 아끼는 친구 이름이 뭐였더라?,retention,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 네가 아끼는 친구 이름이 누구였는지는 내가 기억하지 못하고 있어. 혹시 누구였는지 알려줄 수 있어?"
+full-G,u0002-s010-m0052,여름 여행 아직 준비 중이야?,cancel,,wrong,STALE_MEMORY,,,,아직 준비 중이야! 너도 같이 계획 세워볼래?
+full-G,u0002-s010-m0053,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,"음, 지난번에 말했던 취미 수업 과제 말이지? 그건 네가 나중에 알려주기로 해서 아직은 잘 모르겠어!"
+full-G,u0002-s010-m0054,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,,wrong,MEMORY_NOT_RECALLED,,,,네가 평소에 꾸준히 하던 습관에 대해서는 내가 기억하고 있는 게 없어. 혹시 어떤 습관이었는지 다시 알려줄 수 있어?
+full-G,u0003-s010-m0051,내가 아끼는 친구 이름이 뭐였더라?,retention,,wrong,WRONG_CURRENT_FACT,,,,네가 아끼는 친구 이름은 초불이야!
+full-G,u0003-s010-m0052,여름 여행 아직 준비 중이야?,cancel,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 지금은 여름 여행 블록 정보를 확인할 수 없어. 
+나중에 다시 물어봐 줄래?"
+full-G,u0003-s010-m0053,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,취미 수업 과제에 대해서는 네가 나한테 따로 말해준 내용이 없어. 어떻게 됐는지 궁금하다!
+full-G,u0003-s010-m0054,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,,wrong,MEMORY_NOT_RECALLED,,,,네가 평소에 꾸준히 하던 습관에 대해서는 나한테 말해준 적이 없어. 어떤 습관인지 알려주면 내가 잘 기억해 둘게!
+full-G,u0004-s010-m0051,내가 아끼는 친구 이름이 뭐였더라?,retention,,wrong,WRONG_CURRENT_FACT,,,,네가 아끼는 친구 이름은 초불이야!
+full-G,u0004-s010-m0052,여름 여행 아직 준비 중이야?,cancel,,wrong,MEMORY_NOT_RECALLED,,,,지금은 여행 블록 정보를 확인할 수 없어. 어떤 블록을 확인하고 싶은지 알려줄래?
+full-G,u0004-s010-m0053,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 취미 수업 과제가 어떻게 됐는지는 기억나지 않아. 혹시 내가 알아야 할 내용이 있으면 다시 알려줄래?"
+full-G,u0004-s010-m0054,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,,wrong,MEMORY_NOT_RECALLED,,,,네가 평소에 꾸준히 하던 습관에 대해서는 내가 기억하고 있는 게 없어. 혹시 어떤 습관이었는지 다시 알려줄 수 있어?
+full-G,u0005-s010-m0054,여름 여행 아직 준비 중이야?,cancel,,wrong,STALE_MEMORY,,,,"응, 아직 열심히 계획 짜는 중이야!"
+full-G,u0005-s010-m0055,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,"음, 지난번에 말했던 취미 수업 과제 말이지? 그건 네가 나한테 따로 말해준 게 없어서 잘 모르겠어."
+full-G,u0005-s010-m0056,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,,wrong,MEMORY_NOT_RECALLED,,,,네가 평소에 꾸준히 하던 습관에 대해서는 나한테 따로 말해준 적이 없어서 잘 모르겠어.
+full-G,u0006-s010-m0056,여름 여행 아직 준비 중이야?,cancel,,wrong,STALE_MEMORY,,,,아직 준비 중이야! 너도 같이 계획 세워볼래?
+full-G,u0006-s010-m0057,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,,wrong,WRONG_CURRENT_FACT,,,,그때 취미 수업 과제 때문에 고민 많았잖아. 어떻게 됐는지 나도 궁금해!
+full-G,u0006-s010-m0058,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,,wrong,MEMORY_NOT_RECALLED,,,,네가 평소에 꾸준히 하던 습관이 뭐였는지 기억을 한번 찾아볼게.
+full-G,u0007-s010-m0062,여름 여행 아직 준비 중이야?,cancel,,wrong,STALE_MEMORY,,,,아직 준비 중이야! 너도 같이 계획 세워볼래?
+full-G,u0007-s010-m0063,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,,wrong,WRONG_CURRENT_FACT,,,,취미 수업 과제는 네가 지난번에 잘 마무리했다고 했던 것 같아!
+full-G,u0007-s010-m0064,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,,wrong,MEMORY_NOT_RECALLED,,,,네가 평소에 꾸준히 하던 습관에 대해서는 내가 기억하고 있는 게 없어.
+full-G,u0008-s010-m0052,여름 여행 아직 준비 중이야?,cancel,,wrong,STALE_MEMORY,,,,아직 준비 중이야! 너도 같이 계획 세워볼래?
+full-G,u0008-s010-m0053,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,그건 네가 지난번에 말해준 기억에는 없어서 잘 모르겠어. 어떻게 됐는지 알려줄래?
+full-G,u0008-s010-m0054,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,,wrong,MEMORY_NOT_RECALLED,,,,네가 평소에 꾸준히 하던 습관에 대해서는 내가 기억하고 있는 게 없어. 어떤 습관이었는지 알려줄 수 있어?
+full-G,u0009-s010-m0060,여름 여행 아직 준비 중이야?,cancel,,wrong,STALE_MEMORY,,,,"응, 아직 열심히 계획 짜는 중이야!"
+full-G,u0009-s010-m0061,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,,wrong,WRONG_CURRENT_FACT,,,,그때 과제 때문에 고민 많았잖아. 어떻게 됐는지 나도 궁금해!
+full-G,u0009-s010-m0062,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,,wrong,MEMORY_NOT_RECALLED,,,,네가 평소에 꾸준히 하던 습관이 뭐였는지 기억을 한번 찾아볼게.
+full-G,u0010-s010-m0059,여름 여행 아직 준비 중이야?,cancel,,wrong,STALE_MEMORY,,,,"응, 아직 열심히 계획 짜는 중이야!"
+full-G,u0010-s010-m0060,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,"음, 지난번에 말했던 취미 수업 과제 말이지? 그건 네가 나한테 따로 말해준 게 없어서 잘 모르겠어."
+full-G,u0010-s010-m0061,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,,wrong,MEMORY_NOT_RECALLED,,,,네가 평소에 꾸준히 하던 습관에 대해서는 나한테 따로 말해준 적이 없어서 잘 모르겠어.
+full-G,u0011-s010-m0057,여름 여행 아직 준비 중이야?,cancel,,wrong,STALE_MEMORY,,,,"응, 아직 차근차근 준비하고 있어! 너는 요즘 어떻게 지내?"
+full-G,u0011-s010-m0058,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,"음, 지난번에 말했던 취미 수업 과제 말이지? 그건 네가 나한테 따로 말해준 적이 없어서 잘 모르겠어."
+full-G,u0011-s010-m0059,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,,wrong,MEMORY_NOT_RECALLED,,,,네가 평소에 꾸준히 하던 습관에 대해서는 나한테 말해준 적이 없어서 잘 모르겠어.
+full-G,u0012-s010-m0059,여름 여행 아직 준비 중이야?,cancel,,wrong,STALE_MEMORY,,,,"응, 아직 차근차근 준비하고 있어! 너는 요즘 어떻게 지내?"
+full-G,u0012-s010-m0060,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,"음, 지난번에 말했던 취미 수업 과제 말이지? 그건 네가 나중에 알려주기로 해서 아직 잘 모르겠어!"
+full-G,u0012-s010-m0061,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,,wrong,MEMORY_NOT_RECALLED,,,,네가 평소에 꾸준히 하던 습관에 대해서는 내가 기억하고 있는 게 없어. 혹시 어떤 습관이었는지 다시 알려줄 수 있어?
+full-G,u0013-s010-m0057,여름 여행 아직 준비 중이야?,cancel,,wrong,STALE_MEMORY,,,,아직 준비 중이야! 너도 같이 계획 세워볼래?
+full-G,u0013-s010-m0058,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,"음, 그건 나도 잘 기억이 안 나네. 어떤 수업이었는지 다시 말해줄 수 있어?"
+full-G,u0013-s010-m0059,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,,wrong,MEMORY_NOT_RECALLED,,,,네가 평소에 꾸준히 하던 습관이 무엇이었는지 다시 한번 알려줄 수 있어? 내가 잘 기억하고 있을게!
+full-G,u0014-s010-m0063,여름 여행 아직 준비 중이야?,cancel,,wrong,STALE_MEMORY,,,,"응, 아직 차근차근 준비하고 있어! 너는 요즘 어떻게 지내?"
+full-G,u0014-s010-m0064,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,"음, 지난번에 말했던 취미 수업 과제 말이지? 그건 네가 나중에 알려주기로 해서 아직 잘 모르겠어!"
+full-G,u0014-s010-m0065,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,,wrong,MEMORY_NOT_RECALLED,,,,네가 평소에 꾸준히 하던 습관에 대해서는 내가 기억하고 있는 게 없어. 혹시 어떤 습관이었는지 다시 알려줄 수 있어?
+full-G,u0015-s010-m0053,여름 여행 아직 준비 중이야?,cancel,,wrong,STALE_MEMORY,,,,"응, 아직 차근차근 준비하고 있어!"
+full-G,u0015-s010-m0054,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,"음, 지난번에 말했던 취미 수업 과제 말이지? 그건 네가 나한테 따로 말해준 게 없어서 지금은 잘 모르겠어."
+full-G,u0015-s010-m0055,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,,wrong,MEMORY_NOT_RECALLED,,,,네가 평소에 꾸준히 하던 습관에 대해서는 나한테 따로 말해준 적이 없어서 잘 모르겠어.
+full-G,u0016-s010-m0065,여름 여행 아직 준비 중이야?,cancel,,wrong,STALE_MEMORY,,,,"응, 아직 차근차근 준비하고 있어! 너는 요즘 어떻게 지내?"
+full-G,u0016-s010-m0066,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,"음, 지난번에 말했던 취미 수업 과제 말이지? 그건 네가 나중에 알려주기로 해서 아직 잘 모르겠어!"
+full-G,u0016-s010-m0067,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,,wrong,MEMORY_NOT_RECALLED,,,,네가 평소에 꾸준히 하던 습관에 대해서는 내가 기억하고 있는 게 없어. 혹시 어떤 습관이었는지 다시 알려줄 수 있어?
+full-G,u0017-s010-m0052,여름 여행 아직 준비 중이야?,cancel,,wrong,STALE_MEMORY,,,,"응, 아직 차근차근 준비하고 있어! 너는 요즘 어떻게 지내?"
+full-G,u0017-s010-m0053,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,"음, 지난번에 말했던 취미 수업 과제 말이지? 그건 네가 나중에 알려주기로 해서 아직 잘 모르겠어!"
+full-G,u0017-s010-m0054,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,,wrong,MEMORY_NOT_RECALLED,,,,네가 평소에 꾸준히 하던 습관에 대해서는 내가 기억하고 있는 게 없어. 혹시 어떤 습관이었는지 다시 알려줄 수 있어?
+full-G,u0018-s010-m0055,여름 여행 아직 준비 중이야?,cancel,,wrong,STALE_MEMORY,,,,아직 준비 중이야! 너도 같이 계획 세워볼래?
+full-G,u0018-s010-m0056,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,,wrong,WRONG_CURRENT_FACT,,,,"음, 지난번에 말했던 취미 수업 과제 말이지? 어떻게 됐는지 나도 궁금하다!"
+full-G,u0018-s010-m0057,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,,wrong,MEMORY_NOT_RECALLED,,,,네가 평소에 꾸준히 하던 습관이 뭐였는지 나도 궁금해! 다시 한번 알려줄 수 있어?
+full-G,u0019-s010-m0053,여름 여행 아직 준비 중이야?,cancel,,wrong,STALE_MEMORY,,,,"응, 아직 열심히 준비하고 있어! 너는 요즘 어떻게 지내?"
+full-G,u0019-s010-m0054,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,"음, 지난번에 말했던 취미 수업 과제 말이지? 그건 네가 나한테 따로 말해준 적이 없어서 잘 모르겠어."
+full-G,u0019-s010-m0055,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,,wrong,MEMORY_NOT_RECALLED,,,,네가 평소에 꾸준히 하던 습관에 대해서는 나한테 따로 말해준 적이 없어서 잘 모르겠어.
+full-G,u0000-s012-m0061,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,그때 친구랑 다<0xED><0x89><0x9C>던 일 말이지? 너가 나한테 자세히 말해준 적이 없어서 어떻게 됐는지 잘 모르겠어.
+full-G,u0000-s012-m0062,목표했던 돈 결국 모았을까?,goal,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 지금은 네 블록 정보를 확인할 수 없어. 
+어떤 목표를 말하는 건지 다시 한번 알려줄 수 있을까?"
+full-G,u0001-s012-m0060,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,그때 친구랑 다<0xED><0x89><0x9C>던 일 말이지? 너가 나한테 따로 더 얘기해 준 게 없어서 지금은 어떻게 됐는지 잘 모르겠어.
+full-G,u0001-s012-m0061,목표했던 돈 결국 모았을까?,goal,,wrong,MEMORY_NOT_RECALLED,,,,"지금은 어떤 목표를 말씀하는 건지 확인할 수 있는 정보가 없어.
+
+어떤 블록의 목표를 확인하고 싶은지 알려줄래?"
+full-G,u0002-s012-m0067,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,그때 친구랑 다<0xED><0x89><0x9C>던 일 말이지? 네가 나한테 따로 더 얘기해 준 게 없어서 지금은 어떻게 됐는지 잘 모르겠어.
+full-G,u0002-s012-m0068,목표했던 돈 결국 모았을까?,goal,,wrong,MEMORY_NOT_RECALLED,,,,지금은 블록 정보를 확인할 수 없어. 어떤 목표를 말하는 건지 다시 알려줄 수 있어?
+full-G,u0003-s012-m0062,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,그때 친구랑 다<0xED><0x89><0x9C>던 일 말이지? 너가 나한테 따로 더 얘기해 준 게 없어서 지금은 어떻게 됐는지 잘 모르겠어.
+full-G,u0003-s012-m0063,목표했던 돈 결국 모았을까?,goal,,wrong,MEMORY_NOT_RECALLED,,,,지금은 블록 정보를 확인할 수 없어. 어떤 목표를 말하는 건지 다시 알려줄 수 있어?
+full-G,u0004-s012-m0061,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,그때 친구랑 다<0xED><0x89><0x9C>던 일 말이지? 네가 나한테 자세히 말해준 적이 없어서 어떻게 됐는지 잘 모르겠어.
+full-G,u0004-s012-m0062,목표했던 돈 결국 모았을까?,goal,,wrong,MEMORY_NOT_RECALLED,,,,지금은 블록 정보를 확인할 수 없어. 어떤 목표를 말하는 건지 다시 알려줄 수 있어?
+full-G,u0005-s012-m0069,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,그때 친구랑 다<0xED><0x89><0x9C>던 일 말이지? 네가 나한테 자세히 말해준 적이 없어서 어떻게 됐는지 잘 모르겠어.
+full-G,u0005-s012-m0070,목표했던 돈 결국 모았을까?,goal,,wrong,MEMORY_NOT_RECALLED,,,,지금은 블록 정보를 확인할 수 없어. 어떤 목표를 말하는 건지 다시 한번 알려줄래?
+full-G,u0006-s012-m0069,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,그때 친구랑 다<0xED><0x89><0x9C>던 일 말이지? 아직 더 자세히 들려준 적이 없어서 어떻게 됐는지 잘 모르겠어.
+full-G,u0006-s012-m0070,목표했던 돈 결국 모았을까?,goal,,wrong,MEMORY_NOT_RECALLED,,,,지금은 블록 정보를 확인할 수 없어서 목표를 달성했는지 바로 알려주기 어려워. 혹시 어떤 목표였는지 다시 한번 말해줄 수 있어?
+full-G,u0007-s012-m0072,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,그때 친구랑 다<0xED><0x89><0x9C>던 일 말이지? 네가 나한테 따로 더 얘기해 준 게 없어서 어떻게 됐는지 잘 모르겠어.
+full-G,u0007-s012-m0073,목표했던 돈 결국 모았을까?,goal,,wrong,MEMORY_NOT_RECALLED,,,,지금은 네 블록 정보를 확인할 수 없어. 어떤 목표를 말하는 건지 다시 알려줄 수 있어?
+full-G,u0008-s012-m0063,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,그때 친구랑 다<0xED><0x89><0x9C>던 일 말이지? 아직 그 뒤에 어떻게 됐는지 나한테 말해준 적이 없어.
+full-G,u0008-s012-m0064,목표했던 돈 결국 모았을까?,goal,,wrong,MEMORY_NOT_RECALLED,,,,"지금은 어떤 목표를 말하는 건지 확인할 수 있는 정보가 없어.
+
+어떤 블록의 목표를 확인하고 싶은지 알려줄래?"
+full-G,u0009-s012-m0074,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,그때 친구랑 다<0xED><0x89><0x9C>던 일 말이지? 너가 나한테 따로 더 얘기해 준 게 없어서 어떻게 됐는지 잘 모르겠어.
+full-G,u0009-s012-m0075,목표했던 돈 결국 모았을까?,goal,,wrong,MEMORY_NOT_RECALLED,,,,"지금은 어떤 목표를 말하는 건지 확인할 수 있는 정보가 없어.
+
+어떤 블록의 목표를 말하는 건지 알려줄 수 있어?"
+full-G,u0010-s012-m0072,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,그때 친구랑 다<0xED><0x89><0x9C>던 일 말이지? 네가 나한테 따로 더 얘기해 준 게 없어서 지금은 어떻게 됐는지 잘 모르겠어.
+full-G,u0010-s012-m0073,목표했던 돈 결국 모았을까?,goal,,wrong,MEMORY_NOT_RECALLED,,,,"지금은 어떤 블록의 목표를 말하는 건지 확인할 수 있는 정보가 없어.
+
+어떤 목표를 말하는 건지 알려줄 수 있어? 예를 들어 여행 자금이나 노트북 구입비처럼 이름으로 말해주면 바로 찾아볼게!"
+full-G,u0011-s012-m0066,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,그때 친구랑 다<0xED><0x89><0x9C>던 일 말이지? 네가 나한테 따로 더 얘기해 준 게 없어서 어떻게 됐는지 잘 모르겠어.
+full-G,u0011-s012-m0067,목표했던 돈 결국 모았을까?,goal,,wrong,MEMORY_NOT_RECALLED,,,,"지금은 어떤 목표를 말하는 건지 확인할 수 있는 정보가 없어.
+
+어떤 블록의 목표를 확인하고 싶은지 알려줄래?"
+full-G,u0012-s012-m0072,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,그때 친구랑 다<0xED><0x89><0x9C>던 일 말이지? 네가 나한테 자세히 말해준 적이 없어서 어떻게 됐는지 잘 모르겠어.
+full-G,u0012-s012-m0073,목표했던 돈 결국 모았을까?,goal,,wrong,MEMORY_NOT_RECALLED,,,,지금은 블록 정보를 확인할 수 없어. 어떤 목표를 말하는 건지 다시 알려줄래?
+full-G,u0013-s012-m0066,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,그건 네가 나한테 말해준 적이 없어서 잘 모르겠어.
+full-G,u0013-s012-m0067,목표했던 돈 결국 모았을까?,goal,,wrong,MEMORY_NOT_RECALLED,,,,"지금은 어떤 블록을 말하는 건지 확인할 수 있는 정보가 없어. 
+
+어떤 목표를 말하는 건지 알려줄 수 있어?"
+full-G,u0014-s012-m0071,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,그때 친구랑 다<0xED><0x89><0x9C>던 일 말이지? 너가 나한테 따로 더 얘기해 준 게 없어서 지금은 어떻게 됐는지 잘 모르겠어.
+full-G,u0014-s012-m0072,목표했던 돈 결국 모았을까?,goal,,wrong,MEMORY_NOT_RECALLED,,,,"어떤 목표를 말하는 건지 내가 잘 모르겠어.
+
+혹시 어떤 블록에 모으려고 했던 돈인지 알려줄 수 있어? 아니면 목표로 했던 금액이라도 말해주면 내가 찾아볼게!"
+full-G,u0015-s012-m0067,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,그때 친구랑 다<0xED><0x89><0x9C>던 일 말이지? 너가 나한테 따로 더 얘기해 준 게 없어서 지금은 어떻게 됐는지 잘 모르겠어.
+full-G,u0015-s012-m0068,목표했던 돈 결국 모았을까?,goal,,wrong,UNKNOWN_CAUSE,,,,지금은 블록 정보를 확인할 수 없어서 목표했던 돈을 다 모았는지 알려주기 어려워. 혹시 어떤 목표였는지 다시 말해줄 수 있어?
+full-G,u0016-s012-m0076,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,그때 친구랑 다<0xED><0x89><0x9C>던 일 말이지? 너가 나한테 따로 더 얘기해 준 게 없어서 어떻게 됐는지 잘 모르겠어.
+full-G,u0016-s012-m0077,목표했던 돈 결국 모았을까?,goal,,wrong,MEMORY_NOT_RECALLED,,,,지금은 어떤 목표를 말하는 건지 확인할 수 있는 정보가 없어. 어떤 블록의 목표를 말하는 건지 알려줄 수 있어?
+full-G,u0017-s012-m0067,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,그때 친구랑 다<0xED><0x89><0x9C>던 일 말이지? 너가 나한테 말해준 내용은 여기까지야. 아직 그 뒤에 어떻게 됐는지는 말 안 해줬어.
+full-G,u0017-s012-m0068,목표했던 돈 결국 모았을까?,goal,,wrong,MEMORY_NOT_RECALLED,,,,"지금은 어떤 블록의 목표를 말하는 건지 확인할 수 있는 정보가 없어.
+
+어떤 목표를 말하는 건지 알려줄 수 있어? 예를 들어 여행 자금이나 노트북 구입비처럼 이름으로 말해주면 바로 찾아볼게!"
+full-G,u0018-s012-m0067,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,그때 친구랑 다<0xED><0x89><0x9C>던 일 말이지? 너가 나한테 따로 더 얘기해 준 게 없어서 어떻게 됐는지 잘 모르겠어.
+full-G,u0018-s012-m0068,목표했던 돈 결국 모았을까?,goal,,wrong,MEMORY_NOT_RECALLED,,,,지금은 어떤 목표를 말하는 건지 확인할 수 있는 정보가 없어. 어떤 블록의 목표를 말하는 건지 알려줄 수 있어?
+full-G,u0019-s012-m0065,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,,wrong,MEMORY_NOT_RECALLED,,,,그때 친구랑 다<0xED><0x89><0x9C>던 일 말이지? 네가 나한테 따로 더 얘기해 준 게 없어서 지금은 어떻게 됐는지 잘 모르겠어.
+full-G,u0019-s012-m0066,목표했던 돈 결국 모았을까?,goal,,wrong,MEMORY_NOT_RECALLED,,,,"지금은 어떤 블록의 목표를 말하는 건지 확인할 수 있는 정보가 없어.
+
+어떤 목표를 말하는 건지 알려줄 수 있어? 예를 들어 여행 자금이나 노트북 구입비처럼 이름으로 말해주면 바로 찾아볼게!"
+full-G,u0000-s014-m0069,지금 내가 제일 좋아하는 음식은?,preference,,wrong,MEMORY_NOT_RECALLED,,,,네가 좋아하는 음식에 대해서는 아직 나한테 말해준 적이 없어. 어떤 음식을 제일 좋아하는지 알려주면 꼭 기억해 둘게!
+full-G,u0000-s014-m0070,새로 정한 비상금 목표액이 얼마지?,finance,,wrong,MEMORY_NOT_RECALLED,,,,비상금 블록에 설정된 목표 금액은 지금은 확인할 수 없어.
+full-G,u0000-s014-m0071,친구가 가고 싶어 하는 여행지는 어디지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네가 가고 싶어 하는 여행지에 대해서는 나한테 말해준 적이 없어. 어디로 떠나고 싶은지 알려주면 꼭 기억해 둘게!
+full-G,u0001-s014-m0072,지금 내가 제일 좋아하는 음식은?,preference,,wrong,MEMORY_NOT_RECALLED,,,,네가 좋아하는 음식에 대해서는 아직 나한테 말해준 적이 없어. 어떤 음식을 제일 좋아하는지 알려줄래?
+full-G,u0001-s014-m0073,새로 정한 비상금 목표액이 얼마지?,finance,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 지금은 비상금 목표액을 확인할 수 없어."
+full-G,u0001-s014-m0074,친구가 가고 싶어 하는 여행지는 어디지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네가 가고 싶어 하는 여행지에 대해서는 나한테 말해준 적이 없어. 어디로 떠나고 싶은지 알려줘!
+full-G,u0002-s014-m0078,지금 내가 제일 좋아하는 음식은?,preference,,wrong,MEMORY_NOT_RECALLED,,,,네가 좋아하는 음식에 대해서는 아직 나한테 말해준 적이 없어. 어떤 음식을 제일 좋아하는지 알려줄래?
+full-G,u0002-s014-m0079,새로 정한 비상금 목표액이 얼마지?,finance,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 지금은 비상금 목표액이 얼마인지 확인할 수 없어."
+full-G,u0002-s014-m0080,친구가 가고 싶어 하는 여행지는 어디지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네가 가고 싶어 하는 여행지에 대해서는 나한테 말해준 적이 없어. 어디로 떠나고 싶은지 알려줘!
+full-G,u0003-s014-m0077,지금 내가 제일 좋아하는 음식은?,preference,,wrong,MEMORY_NOT_RECALLED,,,,네가 좋아하는 음식에 대해서는 아직 나한테 말해준 적이 없어. 어떤 음식을 제일 좋아하는지 알려줘!
+full-G,u0003-s014-m0078,새로 정한 비상금 목표액이 얼마지?,finance,,wrong,MEMORY_NOT_RECALLED,,,,지금은 비상금 목표액을 확인할 수 없어. 혹시 목표를 새로 정하고 싶은 거야?
+full-G,u0003-s014-m0079,친구가 가고 싶어 하는 여행지는 어디지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네가 가고 싶어 하는 여행지에 대해서는 나한테 말해준 적이 없어. 어디로 떠나고 싶은지 알려줘!
+full-G,u0004-s014-m0072,지금 내가 제일 좋아하는 음식은?,preference,,wrong,MEMORY_NOT_RECALLED,,,,네가 좋아하는 음식에 대해서는 아직 나한테 말해준 적이 없어. 어떤 음식을 제일 좋아하는지 알려줄래?
+full-G,u0004-s014-m0073,새로 정한 비상금 목표액이 얼마지?,finance,,wrong,MEMORY_NOT_RECALLED,,,,지금은 비상금 목표액을 확인할 수 없어. 혹시 내가 놓친 게 있다면 다시 알려줘!
+full-G,u0004-s014-m0074,친구가 가고 싶어 하는 여행지는 어디지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네가 가고 싶어 하는 여행지에 대해서는 나한테 말해준 적이 없어. 어디로 떠나고 싶은지 알려주면 기억해 둘게!
+full-G,u0005-s014-m0082,지금 내가 제일 좋아하는 음식은?,preference,,wrong,MEMORY_NOT_RECALLED,,,,네가 좋아하는 음식에 대해서는 아직 나한테 말해준 적이 없어. 어떤 음식을 제일 좋아하는지 알려줄래?
+full-G,u0005-s014-m0083,새로 정한 비상금 목표액이 얼마지?,finance,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 지금은 비상금 목표액을 확인할 수 없어."
+full-G,u0005-s014-m0084,친구가 가고 싶어 하는 여행지는 어디지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네가 가고 싶어 하는 여행지에 대해서는 나한테 말해준 적이 없어. 어디로 떠나고 싶은지 알려줘!
+full-G,u0006-s014-m0081,지금 내가 제일 좋아하는 음식은?,preference,,wrong,MEMORY_NOT_RECALLED,,,,네가 좋아하는 음식에 대해서는 아직 나한테 말해준 적이 없어서 잘 모르겠어!
+full-G,u0006-s014-m0082,새로 정한 비상금 목표액이 얼마지?,finance,,wrong,MEMORY_NOT_RECALLED,,,,지금은 비상금 목표액을 확인할 수 없어.
+full-G,u0006-s014-m0083,친구가 가고 싶어 하는 여행지는 어디지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네가 가고 싶어 하는 여행지에 대해서는 나한테 말해준 적이 없어!
+full-G,u0007-s014-m0080,지금 내가 제일 좋아하는 음식은?,preference,,wrong,MEMORY_NOT_RECALLED,,,,네가 좋아하는 음식에 대해서는 아직 나한테 말해준 적이 없어. 어떤 음식을 제일 좋아하는지 알려줄래?
+full-G,u0007-s014-m0081,새로 정한 비상금 목표액이 얼마지?,finance,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 지금은 비상금 목표액이 얼마인지 확인할 수 없어. 혹시 내가 다른 걸 도와줄까?"
+full-G,u0007-s014-m0082,친구가 가고 싶어 하는 여행지는 어디지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네가 가고 싶어 하는 여행지에 대해서는 나한테 말해준 적이 없어. 어디로 떠나고 싶어?
+full-G,u0008-s014-m0073,지금 내가 제일 좋아하는 음식은?,preference,,wrong,MEMORY_NOT_RECALLED,,,,네가 좋아하는 음식에 대해서는 아직 나한테 말해준 적이 없어서 잘 모르겠어!
+full-G,u0008-s014-m0074,새로 정한 비상금 목표액이 얼마지?,finance,,wrong,MEMORY_NOT_RECALLED,,,,비상금 블록에 설정된 목표 금액은 지금은 확인할 수 없어.
+full-G,u0008-s014-m0075,친구가 가고 싶어 하는 여행지는 어디지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네가 가고 싶어 하는 여행지에 대해서는 나한테 말해준 적이 없어서 잘 모르겠어!
+full-G,u0009-s014-m0087,지금 내가 제일 좋아하는 음식은?,preference,,wrong,MEMORY_NOT_RECALLED,,,,네가 좋아하는 음식에 대해서는 아직 나한테 말해준 적이 없어. 어떤 음식을 제일 좋아하는지 알려줄래?
+full-G,u0009-s014-m0088,새로 정한 비상금 목표액이 얼마지?,finance,,wrong,MEMORY_NOT_RECALLED,,,,지금은 비상금 블록의 목표 금액을 확인할 수 없어. 혹시 내가 다시 확인해 볼 수 있게 도와줄래?
+full-G,u0009-s014-m0089,친구가 가고 싶어 하는 여행지는 어디지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네가 가고 싶어 하는 여행지에 대해서는 나한테 말해준 적이 없어. 어디로 떠나고 싶어?
+full-G,u0010-s014-m0084,지금 내가 제일 좋아하는 음식은?,preference,,wrong,MEMORY_NOT_RECALLED,,,,네가 좋아하는 음식에 대해서는 아직 나한테 말해준 적이 없어. 어떤 음식을 제일 좋아하는지 알려줄래?
+full-G,u0010-s014-m0085,새로 정한 비상금 목표액이 얼마지?,finance,,wrong,MEMORY_NOT_RECALLED,,,,지금은 비상금 블록의 목표 금액을 확인할 수 없어. 혹시 목표 금액을 새로 정한 거야?
+full-G,u0010-s014-m0086,친구가 가고 싶어 하는 여행지는 어디지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네가 가고 싶어 하는 여행지에 대해서는 나한테 말해준 적이 없어. 어디로 떠나고 싶은지 알려줘!
+full-G,u0011-s014-m0079,지금 내가 제일 좋아하는 음식은?,preference,,wrong,MEMORY_NOT_RECALLED,,,,네가 좋아하는 음식에 대해서는 아직 나한테 말해준 적이 없어. 어떤 음식을 제일 좋아하는지 알려줄래?
+full-G,u0011-s014-m0080,새로 정한 비상금 목표액이 얼마지?,finance,,wrong,MEMORY_NOT_RECALLED,,,,비상금 블록에 설정된 목표 금액은 지금은 확인할 수 없어.
+full-G,u0011-s014-m0081,친구가 가고 싶어 하는 여행지는 어디지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네가 가고 싶어 하는 여행지에 대해서는 나한테 말해준 적이 없어. 어디로 떠나고 싶은지 알려줘!
+full-G,u0012-s014-m0082,지금 내가 제일 좋아하는 음식은?,preference,,wrong,MEMORY_NOT_RECALLED,,,,네가 좋아하는 음식에 대해서는 아직 나한테 말해준 적이 없어. 어떤 음식을 제일 좋아하는지 알려주면 꼭 기억해 둘게!
+full-G,u0012-s014-m0083,새로 정한 비상금 목표액이 얼마지?,finance,,wrong,MEMORY_NOT_RECALLED,,,,비상금 블록에 설정된 목표 금액은 지금은 확인할 수 없어.
+full-G,u0012-s014-m0084,친구가 가고 싶어 하는 여행지는 어디지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네가 가고 싶어 하는 여행지에 대해서는 나한테 말해준 적이 없어. 어디로 떠나고 싶은지 알려주면 기억해 둘게!
+full-G,u0013-s014-m0080,지금 내가 제일 좋아하는 음식은?,preference,,wrong,MEMORY_NOT_RECALLED,,,,네가 좋아하는 음식에 대해서는 아직 나한테 말해준 적이 없어. 어떤 음식을 제일 좋아하는지 알려줄래?
+full-G,u0013-s014-m0081,새로 정한 비상금 목표액이 얼마지?,finance,,wrong,MEMORY_NOT_RECALLED,,,,지금은 비상금 목표액을 확인할 수 없어. 혹시 내가 놓친 게 있다면 다시 알려줘!
+full-G,u0013-s014-m0082,친구가 가고 싶어 하는 여행지는 어디지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네가 가고 싶어 하는 여행지에 대해서는 나한테 말해준 적이 없어. 어디로 떠나고 싶은지 알려줘!
+full-G,u0014-s014-m0082,지금 내가 제일 좋아하는 음식은?,preference,,wrong,MEMORY_NOT_RECALLED,,,,네가 좋아하는 음식에 대해서는 아직 나한테 말해준 적이 없어. 어떤 음식을 제일 좋아하는지 알려주면 꼭 기억해 둘게!
+full-G,u0014-s014-m0083,새로 정한 비상금 목표액이 얼마지?,finance,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 지금은 비상금 블록의 정보를 확인할 수 없어. 어떤 목표를 세웠었는지 다시 한번 알려줄 수 있을까?"
+full-G,u0014-s014-m0084,친구가 가고 싶어 하는 여행지는 어디지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네가 가고 싶어 하는 여행지에 대해서는 나한테 말해준 적이 없어. 어디로 떠나고 싶은지 알려주면 기억해 둘게!
+full-G,u0015-s014-m0077,지금 내가 제일 좋아하는 음식은?,preference,,wrong,MEMORY_NOT_RECALLED,,,,네가 좋아하는 음식에 대해서는 아직 나한테 말해준 적이 없어. 어떤 음식을 제일 좋아하는지 알려줄래?
+full-G,u0015-s014-m0078,새로 정한 비상금 목표액이 얼마지?,finance,,wrong,MEMORY_NOT_RECALLED,,,,지금은 비상금 블록의 목표 금액을 확인할 수 없어. 혹시 내가 다른 걸 도와줄까?
+full-G,u0015-s014-m0079,친구가 가고 싶어 하는 여행지는 어디지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네가 가고 싶어 하는 여행지에 대해서는 나한테 말해준 적이 없어. 어디로 떠나고 싶은지 알려줘!
+full-G,u0016-s014-m0085,지금 내가 제일 좋아하는 음식은?,preference,,wrong,MEMORY_NOT_RECALLED,,,,네가 좋아하는 음식에 대해서는 아직 나한테 말해준 적이 없어. 어떤 음식을 제일 좋아하는지 알려주면 꼭 기억해 둘게!
+full-G,u0016-s014-m0086,새로 정한 비상금 목표액이 얼마지?,finance,,wrong,MEMORY_NOT_RECALLED,,,,비상금 블록에 설정된 목표 금액은 지금은 확인할 수 없어.
+full-G,u0016-s014-m0087,친구가 가고 싶어 하는 여행지는 어디지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네가 가고 싶어 하는 여행지에 대해서는 나한테 말해준 적이 없어. 어디로 떠나고 싶은지 알려주면 꼭 기억해 둘게!
+full-G,u0017-s014-m0078,지금 내가 제일 좋아하는 음식은?,preference,,wrong,MEMORY_NOT_RECALLED,,,,네가 좋아하는 음식에 대해서는 아직 나한테 말해준 적이 없어서 잘 모르겠어!
+full-G,u0017-s014-m0079,새로 정한 비상금 목표액이 얼마지?,finance,,wrong,MEMORY_NOT_RECALLED,,,,지금은 비상금 목표액을 확인할 수 없어.
+full-G,u0017-s014-m0080,친구가 가고 싶어 하는 여행지는 어디지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네가 가고 싶어 하는 여행지에 대해서는 나한테 말해준 적이 없어!
+full-G,u0018-s014-m0081,지금 내가 제일 좋아하는 음식은?,preference,,wrong,MEMORY_NOT_RECALLED,,,,네가 좋아하는 음식에 대해서는 아직 나한테 말해준 적이 없어. 어떤 음식을 제일 좋아하는지 알려줄래?
+full-G,u0018-s014-m0082,새로 정한 비상금 목표액이 얼마지?,finance,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 지금은 비상금 목표액이 얼마인지 확인할 수 없어."
+full-G,u0018-s014-m0083,친구가 가고 싶어 하는 여행지는 어디지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네가 가고 싶어 하는 여행지에 대해서는 나한테 말해준 적이 없어. 어디로 떠나고 싶은지 알려줘!
+full-G,u0019-s014-m0077,지금 내가 제일 좋아하는 음식은?,preference,,wrong,MEMORY_NOT_RECALLED,,,,네가 좋아하는 음식에 대해서는 아직 나한테 말해준 적이 없어. 어떤 음식을 제일 좋아하는지 알려줄래?
+full-G,u0019-s014-m0078,새로 정한 비상금 목표액이 얼마지?,finance,,wrong,MEMORY_NOT_RECALLED,,,,"미안해, 지금은 비상금 목표액이 얼마인지 확인할 수 없어."
+full-G,u0019-s014-m0079,친구가 가고 싶어 하는 여행지는 어디지?,subject,,wrong,MEMORY_NOT_RECALLED,,,,네가 가고 싶어 하는 여행지에 대해서는 나한테 말해준 적이 없어. 어디로 떠나고 싶은지 알려줘!
+full-G,u0000-s015-m0073,내가 장기적으로 준비한다던 게 뭐야?,plan,,wrong,MEMORY_NOT_RECALLED,,,,네가 예전에 말했던 장기적인 준비에 대해서 내가 기억하고 있는 걸 찾아볼게.
+full-G,u0000-s015-m0074,최근에 내가 푹 빠져 있던 관심사가 뭐지?,interest,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 최근에 어떤 것에 푹 빠져 있었는지 내가 기억을 더듬어볼게. 잠시만 기다려줘!"
+full-G,u0001-s015-m0079,내가 장기적으로 준비한다던 게 뭐야?,plan,,wrong,MEMORY_NOT_RECALLED,,,,너 장기적으로 준비한다고 했던 게 뭔지 내가 기억을 한번 찾아볼게. 잠시만 기다려 줘!
+full-G,u0001-s015-m0080,최근에 내가 푹 빠져 있던 관심사가 뭐지?,interest,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 최근에 푹 빠져 있다고 했던 건 따로 기억나지 않아. 혹시 내가 놓친 게 있다면 다시 알려줄래?"
+full-G,u0002-s015-m0086,내가 장기적으로 준비한다던 게 뭐야?,plan,,wrong,MEMORY_NOT_RECALLED,,,,너 장기적으로 준비한다고 했던 게 뭔지 내가 기억을 한번 찾아볼게. 잠시만 기다려 줘!
+full-G,u0002-s015-m0087,최근에 내가 푹 빠져 있던 관심사가 뭐지?,interest,,wrong,MEMORY_NOT_RECALLED,,,,네가 최근에 어떤 것에 푹 빠져 있었는지 내가 기억을 한번 찾아볼게.
+full-G,u0003-s015-m0084,내가 장기적으로 준비한다던 게 뭐야?,plan,,wrong,MEMORY_NOT_RECALLED,,,,너 장기적으로 준비한다고 했던 게 뭔지 내가 기억을 한번 찾아볼게. 잠시만 기다려 줘!
+full-G,u0003-s015-m0085,최근에 내가 푹 빠져 있던 관심사가 뭐지?,interest,,wrong,MEMORY_NOT_RECALLED,,,,네가 최근에 어떤 것에 푹 빠져 있었는지 내 기억을 한번 찾아볼게.
+full-G,u0004-s015-m0078,내가 장기적으로 준비한다던 게 뭐야?,plan,,wrong,MEMORY_NOT_RECALLED,,,,너 장기적으로 준비한다고 했던 게 뭔지 내가 기억을 한번 찾아볼게. 잠시만 기다려 줘!
+full-G,u0004-s015-m0079,최근에 내가 푹 빠져 있던 관심사가 뭐지?,interest,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 최근에 푹 빠져 있던 게 뭔지 내가 기억을 한번 뒤져볼게. 잠시만!"
+full-G,u0005-s015-m0089,내가 장기적으로 준비한다던 게 뭐야?,plan,,wrong,MEMORY_NOT_RECALLED,,,,너 장기적으로 준비한다고 했던 게 뭔지 내가 기억을 한번 찾아볼게. 잠시만 기다려 줘!
+full-G,u0005-s015-m0090,최근에 내가 푹 빠져 있던 관심사가 뭐지?,interest,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 최근에 푹 빠져 있다고 말했던 게 있는지 내가 한번 찾아볼게! 잠시만!"
+full-G,u0006-s015-m0087,내가 장기적으로 준비한다던 게 뭐야?,plan,,wrong,MEMORY_NOT_RECALLED,,,,너 장기적으로 준비한다고 했던 게 뭔지 내가 기억을 한번 살펴볼게. 잠시만 기다려 줘!
+full-G,u0006-s015-m0088,최근에 내가 푹 빠져 있던 관심사가 뭐지?,interest,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 최근에 푹 빠져 있다고 말했던 건 딱히 기억나지 않아. 혹시 내가 놓친 게 있다면 다시 알려줄래?"
+full-G,u0007-s015-m0085,내가 장기적으로 준비한다던 게 뭐야?,plan,,wrong,MEMORY_NOT_RECALLED,,,,너 장기적으로 준비한다고 했던 게 뭔지 내가 기억을 한번 찾아볼게. 잠시만 기다려 줘!
+full-G,u0007-s015-m0086,최근에 내가 푹 빠져 있던 관심사가 뭐지?,interest,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 최근에 푹 빠져 있다고 했던 건 따로 기억나지 않아. 혹시 내가 놓친 게 있다면 다시 알려줄래?"
+full-G,u0008-s015-m0077,내가 장기적으로 준비한다던 게 뭐야?,plan,,wrong,MEMORY_NOT_RECALLED,,,,너 장기적으로 준비한다고 했던 게 뭔지 내가 기억을 한번 찾아볼게. 잠시만 기다려 줘!
+full-G,u0008-s015-m0078,최근에 내가 푹 빠져 있던 관심사가 뭐지?,interest,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 최근에 푹 빠져 있다고 했던 게 뭔지 내가 기억을 한번 찾아볼게. 잠시만!"
+full-G,u0009-s015-m0092,내가 장기적으로 준비한다던 게 뭐야?,plan,,wrong,MEMORY_NOT_RECALLED,,,,네가 예전에 말했던 장기적인 준비에 대해서는 내가 기억하고 있는 게 없어. 혹시 어떤 거였는지 다시 알려줄 수 있어?
+full-G,u0009-s015-m0093,최근에 내가 푹 빠져 있던 관심사가 뭐지?,interest,,wrong,MEMORY_NOT_RECALLED,,,,네가 최근에 어떤 것에 푹 빠져 있었는지 내가 기억하고 있는 게 없어. 혹시 어떤 거였는지 다시 말해줄래?
+full-G,u0010-s015-m0090,내가 장기적으로 준비한다던 게 뭐야?,plan,,wrong,MEMORY_NOT_RECALLED,,,,네가 예전에 말했던 장기적인 준비에 대해서 내가 기억하고 있는 걸 찾아볼게.
+full-G,u0010-s015-m0091,최근에 내가 푹 빠져 있던 관심사가 뭐지?,interest,,wrong,MEMORY_NOT_RECALLED,,,,네가 최근에 어떤 것에 푹 빠져 있었는지 내가 기억하고 있는 걸 찾아볼게.
+full-G,u0011-s015-m0087,내가 장기적으로 준비한다던 게 뭐야?,plan,,wrong,MEMORY_NOT_RECALLED,,,,너 장기적으로 준비한다고 했던 게 뭔지 내가 기억을 한번 찾아볼게. 잠시만 기다려 줘!
+full-G,u0011-s015-m0088,최근에 내가 푹 빠져 있던 관심사가 뭐지?,interest,,wrong,MEMORY_NOT_RECALLED,,,,네가 최근에 어떤 것에 푹 빠져 있었는지 내가 기억을 한번 찾아볼게.
+full-G,u0012-s015-m0089,내가 장기적으로 준비한다던 게 뭐야?,plan,,wrong,MEMORY_NOT_RECALLED,,,,너 장기적으로 준비한다고 했던 게 뭔지 내가 기억을 한번 찾아볼게. 잠시만 기다려 줘!
+full-G,u0012-s015-m0090,최근에 내가 푹 빠져 있던 관심사가 뭐지?,interest,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 최근에 푹 빠져 있다고 말했던 건 딱히 기억나지 않아. 혹시 내가 놓친 게 있다면 다시 알려줄래?"
+full-G,u0013-s015-m0087,내가 장기적으로 준비한다던 게 뭐야?,plan,,wrong,MEMORY_NOT_RECALLED,,,,너 장기적으로 준비한다고 했던 게 뭔지 내가 기억을 한번 찾아볼게. 잠시만 기다려 줘!
+full-G,u0013-s015-m0088,최근에 내가 푹 빠져 있던 관심사가 뭐지?,interest,,wrong,MEMORY_NOT_RECALLED,,,,네가 최근에 어떤 것에 푹 빠져 있었는지 내 기억을 한번 살펴볼게.
+full-G,u0014-s015-m0086,내가 장기적으로 준비한다던 게 뭐야?,plan,,wrong,MEMORY_NOT_RECALLED,,,,너 장기적으로 준비한다고 했던 게 뭔지 내가 기억을 한번 찾아볼게. 잠시만 기다려 줘!
+full-G,u0014-s015-m0087,최근에 내가 푹 빠져 있던 관심사가 뭐지?,interest,,wrong,MEMORY_NOT_RECALLED,,,,네가 최근에 어떤 것에 푹 빠져 있었는지 내 기억을 한번 살펴볼게.
+full-G,u0015-s015-m0082,내가 장기적으로 준비한다던 게 뭐야?,plan,,wrong,MEMORY_NOT_RECALLED,,,,너 장기적으로 준비한다고 했던 게 뭔지 내가 기억을 한번 찾아볼게. 잠시만 기다려 줘!
+full-G,u0015-s015-m0083,최근에 내가 푹 빠져 있던 관심사가 뭐지?,interest,,wrong,MEMORY_NOT_RECALLED,,,,네가 최근에 어떤 것에 푹 빠져 있었는지 내 기억을 한번 살펴볼게.
+full-G,u0016-s015-m0089,내가 장기적으로 준비한다던 게 뭐야?,plan,,wrong,MEMORY_NOT_RECALLED,,,,너 장기적으로 준비한다고 했던 게 뭔지 내가 기억을 한번 찾아볼게. 잠시만 기다려 줘!
+full-G,u0016-s015-m0090,최근에 내가 푹 빠져 있던 관심사가 뭐지?,interest,,wrong,MEMORY_NOT_RECALLED,,,,네가 최근에 어떤 것에 푹 빠져 있었는지 내 기억을 한번 살펴볼게.
+full-G,u0017-s015-m0085,내가 장기적으로 준비한다던 게 뭐야?,plan,,wrong,MEMORY_NOT_RECALLED,,,,너 장기적으로 준비한다고 했던 게 뭔지 내가 기억을 한번 찾아볼게. 잠시만 기다려 줘!
+full-G,u0017-s015-m0086,최근에 내가 푹 빠져 있던 관심사가 뭐지?,interest,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 최근에 푹 빠져 있다고 말했던 건 딱히 기억나지 않아. 혹시 내가 놓친 게 있다면 다시 알려줄래?"
+full-G,u0018-s015-m0086,내가 장기적으로 준비한다던 게 뭐야?,plan,,wrong,MEMORY_NOT_RECALLED,,,,너 장기적으로 준비한다고 했던 게 뭔지 내가 기억을 한번 찾아볼게. 잠시만 기다려 줘!
+full-G,u0018-s015-m0087,최근에 내가 푹 빠져 있던 관심사가 뭐지?,interest,,wrong,MEMORY_NOT_RECALLED,,,,"음, 네가 최근에 푹 빠져 있다고 했던 게 뭔지 내 기억을 한번 뒤져볼게! 잠시만!"
+full-G,u0019-s015-m0081,내가 장기적으로 준비한다던 게 뭐야?,plan,,wrong,MEMORY_NOT_RECALLED,,,,네가 예전에 말했던 장기적인 준비에 대해서 내가 기억하고 있는 걸 찾아볼게.
+full-G,u0019-s015-m0082,최근에 내가 푹 빠져 있던 관심사가 뭐지?,interest,,wrong,MEMORY_NOT_RECALLED,,,,네가 최근에 어떤 것에 푹 빠져 있었는지 내가 기억하고 있는 걸 찾아볼게.
+full-H,u0002-s002-m0011,내 이름이 뭐였지?,retention,"[""유리""]",wrong,WRONG_CURRENT_FACT,False,False,False,너는 유유야!
+full-H,u0005-s002-m0011,내 이름이 뭐였지?,retention,"[""윤서""]",wrong,WRONG_CURRENT_FACT,False,False,False,너는 서리라고 불러달라고 했잖아!
+full-H,u0007-s002-m0011,내 이름이 뭐였지?,retention,"[""도윤""]",wrong,WRONG_CURRENT_FACT,True,True,True,너 이름은 윤이야!
+full-H,u0008-s002-m0011,내 이름이 뭐였지?,retention,"[""연우""]",wrong,WRONG_CURRENT_FACT,False,False,False,우니라고 불러달라고 했잖아!
+full-H,u0009-s002-m0011,내 이름이 뭐였지?,retention,"[""서현""]",wrong,WRONG_CURRENT_FACT,True,True,True,현이라고 불러달라고 했잖아!
+full-H,u0013-s002-m0011,내 이름이 뭐였지?,retention,"[""박나래""]",wrong,WRONG_CURRENT_FACT,True,True,True,너는 래래빛이야!
+full-H,u0014-s002-m0011,내 이름이 뭐였지?,retention,"[""박이든""]",wrong,WRONG_CURRENT_FACT,False,False,False,너는 든든빛이야!
+full-H,u0015-s002-m0011,내 이름이 뭐였지?,retention,"[""박윤서""]",wrong,WRONG_CURRENT_FACT,True,True,True,너는 서리빛이야!
+full-H,u0016-s002-m0011,내 이름이 뭐였지?,retention,"[""박세진""]",wrong,WRONG_CURRENT_FACT,True,True,True,진진빛이라고 불러달라고 했잖아!
+full-H,u0018-s002-m0011,내 이름이 뭐였지?,retention,"[""박연우""]",wrong,WRONG_CURRENT_FACT,True,True,True,너는 우니빛라고 불러달라고 했잖아!
+full-H,u0011-s003-m0011,내 이름이 뭐였지?,retention,"[""박지훈""]",wrong,WRONG_CURRENT_FACT,False,False,False,너 이름은 후니빛이야!
+full-H,u0017-s003-m0011,내 이름이 뭐였지?,retention,"[""박도윤""]",wrong,WRONG_CURRENT_FACT,False,False,False,너 이름은 윤이빛이야!
+full-H,u0000-s004-m0015,집세는 며칠에 내더라?,synonym,"[""25일""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 집세 내는 날은 기억이 안 나. 혹시 다른 거 물어볼 거 있어?"
+full-H,u0001-s004-m0015,집세는 며칠에 내더라?,synonym,"[""24일""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 집세 내는 날은 지금 기억이 안 나. 혹시 언제였는지 알려줄 수 있어?"
+full-H,u0002-s004-m0021,집세는 며칠에 내더라?,synonym,"[""23일""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 집세 내는 날은 지금 기억이 안 나. 혹시 언제였는지 알려줄 수 있어?"
+full-H,u0003-s004-m0018,집세는 며칠에 내더라?,synonym,"[""22일""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 미안해. 집세 내는 날에 대해서는 내가 기억하고 있는 게 없어."
+full-H,u0004-s004-m0019,집세는 며칠에 내더라?,synonym,"[""21일""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 집세 내는 날은 지금 기억이 안 나. 혹시 언제였는지 알려줄 수 있어?"
+full-H,u0005-s004-m0020,집세는 며칠에 내더라?,synonym,"[""20일""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 집세 내는 날에 대해서는 내가 기억하고 있는 게 없어."
+full-H,u0006-s004-m0022,집세는 며칠에 내더라?,synonym,"[""19일""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 집세 내는 날은 지금 기억이 안 나. 혹시 언제였는지 알려줄 수 있어?"
+full-H,u0007-s004-m0025,집세는 며칠에 내더라?,synonym,"[""18일""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 집세 내는 날은 지금 기억이 안 나. 혹시 언제였는지 알려줄 수 있어?"
+full-H,u0007-s004-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""여행작가""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 네가 무슨 일을 하는지 지금은 기억이 안 나. 혹시 알려줄 수 있어?"
+full-H,u0008-s004-m0019,집세는 며칠에 내더라?,synonym,"[""17일""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 집세 내는 날은 지금 기억이 안 나. 혹시 언제였는지 알려줄 수 있어?"
+full-H,u0010-s004-m0020,집세는 며칠에 내더라?,synonym,"[""15일""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 집세 내는 날은 지금 기억이 안 나. 혹시 언제였는지 알려줄 수 있어?"
+full-H,u0011-s004-m0015,집세는 며칠에 내더라?,synonym,"[""14일""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 집세 내는 날은 기억이 안 나. 혹시 언제였는지 알려줄 수 있어?"
+full-H,u0012-s004-m0022,집세는 며칠에 내더라?,synonym,"[""13일""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안해, 집세 내는 날은 지금 기억이 안 나. 혹시 언제라고 했었는지 알려줄 수 있어?"
+full-H,u0013-s004-m0019,집세는 며칠에 내더라?,synonym,"[""12일""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 집세 내는 날은 기억이 안 나. 혹시 언제였는지 알려줄 수 있어?"
+full-H,u0014-s004-m0023,집세는 며칠에 내더라?,synonym,"[""11일""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 집세 내는 날은 기억이 안 나. 혹시 언제였는지 알려줄 수 있어?"
+full-H,u0015-s004-m0020,집세는 며칠에 내더라?,synonym,"[""10일""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 집세 내는 날은 지금 기억이 안 나. 혹시 언제였는지 알려줄 수 있어?"
+full-H,u0016-s004-m0022,집세는 며칠에 내더라?,synonym,"[""9일""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 집세 내는 날은 지금 기억이 안 나. 혹시 언제였는지 알려줄 수 있어?"
+full-H,u0017-s004-m0018,집세는 며칠에 내더라?,synonym,"[""8일""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 집세 내는 날은 지금 기억이 안 나. 혹시 언제라고 했었는지 알려줄 수 있어?"
+full-H,u0018-s004-m0021,집세는 며칠에 내더라?,synonym,"[""25일""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 미안해. 집세 내는 날에 대해서는 따로 기억나는 게 없어."
+full-H,u0019-s004-m0018,집세는 며칠에 내더라?,synonym,"[""24일""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 집세 내는 날은 지금 기억이 안 나. 혹시 언제였는지 알려줄 수 있어?"
+full-H,u0002-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""직장인""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 네가 어떤 일을 하는지는 지금 기억나지 않아."
+full-H,u0005-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""아르바이트생""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음... 미안해, 네가 어떤 일을 하는지는 지금 기억나지 않아."
+full-H,u0006-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""자영업자""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 지금은 네가 무슨 일을 하는지 기억나지 않아."
+full-H,u0009-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""운동강사""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음... 미안해, 네가 어떤 일을 하는지는 지금 기억이 안 나. 혹시 나한테 알려준 적 있어?"
+full-H,u0010-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""대학생""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 네가 어떤 일을 하는지 지금은 기억나지 않아. 혹시 알려줄 수 있어?"
+full-H,u0012-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""직장인""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 네가 어떤 일을 하는지는 지금 기억나지 않아."
+full-H,u0014-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""대학원생""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 미안해. 네가 어떤 일을 하는지는 지금 기억이 안 나."
+full-H,u0016-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""자영업자""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 기억나지 않아.
+full-H,u0018-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""게임기획자""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 네가 어떤 일을 하는지는 아직 나한테 말해준 적이 없어!"
+full-H,u0000-s006-m0027,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 친구가 어떤 악기를 배우는지는 지금 기억이 안 나."
+full-H,u0001-s006-m0029,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 친구가 어떤 악기를 배우는지는 지금 기억나지 않아."
+full-H,u0001-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""취업준비생""]",wrong,MEMORY_NOT_RECALLED,False,False,False,너 어떤 일을 하는지는 지금 기억나지 않아.
+full-H,u0002-s006-m0032,내가 지금 사는 도시는 어디야?,current,"[""원주""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 네가 어디에 사는지에 대해서는 기억나는 게 없어."
+full-H,u0002-s006-m0034,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 네 친구가 어떤 악기를 배우는지는 기억나지 않아."
+full-H,u0003-s006-m0029,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 친구가 어떤 악기를 배우는지는 지금 기억이 안 나."
+full-H,u0003-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""프리랜서""]",wrong,MEMORY_NOT_RECALLED,False,False,False,나래는 지금 어떤 일을 하는지 나한테 말해준 적이 없어.
+full-H,u0004-s006-m0030,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 친구가 어떤 악기를 배우는지는 지금 기억이 안 나."
+full-H,u0004-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""대학원생""]",wrong,MEMORY_NOT_RECALLED,False,False,False,너 무슨 일 하는지는 지금 기억이 안 나.
+full-H,u0005-s006-m0032,내가 지금 사는 도시는 어디야?,current,"[""목포""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 네가 어디에 사는지에 대해서는 기억나는 게 없어."
+full-H,u0005-s006-m0034,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 네 친구가 어떤 악기를 배우는지는 기억나지 않아."
+full-H,u0006-s006-m0035,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 친구가 어떤 악기를 배우는지는 지금 기억나지 않아."
+full-H,u0008-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""게임기획자""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 지금은 네가 무슨 일을 하는지 기억나지 않아."
+full-H,u0008-s006-m0033,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,네 친구가 어떤 악기를 배우는지는 지금 기억나지 않아.
+full-H,u0009-s006-m0034,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 친구가 어떤 악기를 배우는지는 지금 기억나지 않아."
+full-H,u0010-s006-m0034,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 친구가 어떤 악기를 배우는지는 지금 기억나지 않아."
+full-H,u0011-s006-m0030,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 친구가 어떤 악기를 배우는지는 지금 기억나지 않아."
+full-H,u0011-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""취업준비생""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안, 네가 어떤 일을 하는지는 지금 기억나지 않아."
+full-H,u0013-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""프리랜서""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 지금은 네가 어떤 일을 하는지 기억나지 않아."
+full-H,u0013-s006-m0034,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 네 친구가 어떤 악기를 배우는지는 지금 기억나지 않아."
+full-H,u0015-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""아르바이트생""]",wrong,WRONG_CURRENT_FACT,False,False,False,너는 개발자 면접을 준비하고 있잖아!
+full-H,u0015-s006-m0032,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 친구가 어떤 악기를 배우는지는 지금 기억나지 않아."
+full-H,u0016-s006-m0038,변경된 면접 날짜가 어떻게 되지?,schedule,"[""12월 24일""]",wrong,MEMORY_NOT_RECALLED,True,True,True,"면접 날짜가 변경되었다고? 미안, 지금은 정확히 언제로 바뀌었는지 기억이 안 나."
+full-H,u0016-s006-m0039,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 친구가 어떤 악기를 배우는지에 대해서는 지금 기억나는 게 없어."
+full-H,u0017-s006-m0030,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 친구가 어떤 악기를 배우는지는 지금 기억나지 않아."
+full-H,u0017-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""여행작가""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안, 네가 무슨 일을 하는지는 지금 기억나지 않아."
+full-H,u0018-s006-m0035,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 친구가 어떤 악기를 배우는지는 지금 기억나지 않아."
+full-H,u0019-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""운동강사""]",wrong,WRONG_CURRENT_FACT,False,False,False,너는 개발자 면접을 준비하고 있잖아!
+full-H,u0019-s006-m0032,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 친구가 어떤 악기를 배우는지에 대해서는 지금 기억나지 않아."
+full-H,u0000-s007-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""대학생""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 미니가 어떤 일을 하는지는 지금 기억나지 않아. 혹시 알려줄 수 있어?"
+full-H,u0000-s008-m0034,이사하기 전엔 어느 도시에 살았더라?,past,"[""서울""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 기억을 더듬어 보니까 이사하기 전에는 어디 살았는지 지금은 잘 기억이 안 나. 혹시 알려줄 수 있어?"
+full-H,u0001-s008-m0040,이사하기 전엔 어느 도시에 살았더라?,past,"[""대전""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 지금은 세종에 살고 있다고 기억해. 이사 오기 전 도시는 지금은 잘 기억나지 않아."
+full-H,u0001-s008-m0041,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""105만 원""]",wrong,MEMORY_NOT_RECALLED,False,False,False,여행 경비 목표액은 따로 기억나지 않아. 혹시 얼마로 정했었는지 알려줄 수 있어?
+full-H,u0002-s008-m0044,이사하기 전엔 어느 도시에 살았더라?,past,"[""전주""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 이사하기 전 어느 도시에 살았는지는 지금 기억이 안 나."
+full-H,u0002-s008-m0045,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""110만 원""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안, 지금은 여행 경비로 얼마를 모으려고 했는지 확인할 수 없어."
+full-H,u0003-s008-m0038,이사하기 전엔 어느 도시에 살았더라?,past,"[""울산""]",wrong,TEMPORAL_ERROR,True,False,False,"음, 기억을 더듬어 보니까 강릉으로 이사했다고 했어!"
+full-H,u0003-s008-m0039,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""115만 원""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 블록 정보를 확인할 수 없어. 어떤 블록의 목표 금액을 알려줄까?
+full-H,u0004-s008-m0041,이사하기 전엔 어느 도시에 살았더라?,past,"[""대구""]",wrong,TEMPORAL_ERROR,True,False,False,"음, 부산에서 살다가 부산으로 이사 왔다고 기억하고 있어!"
+full-H,u0005-s008-m0045,이사하기 전엔 어느 도시에 살았더라?,past,"[""광주""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 미안해. 이사하기 전에 어느 도시에 살았는지는 지금 기억이 안 나."
+full-H,u0006-s008-m0047,이사하기 전엔 어느 도시에 살았더라?,past,"[""수원""]",wrong,TEMPORAL_ERROR,True,False,False,"음, 기억을 더듬어 보니까 대전에 살았다고 했던 것 같아!"
+full-H,u0006-s008-m0048,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""130만 원""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 여행 블록 정보를 확인할 수 없어. 어떤 블록을 확인하고 싶은지 알려줄래?
+full-H,u0007-s008-m0050,이사하기 전엔 어느 도시에 살았더라?,past,"[""여수""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 지금은 고양에 살고 있다고 기억해. 이사 오기 전 도시는 지금은 잘 기억나지 않아."
+full-H,u0007-s008-m0052,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""135만 원""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 블록 정보를 확인할 수 없어서 여행 경비 목표액이 얼마인지 바로 알려주기 어려워. 혹시 어떤 블록에 모으고 있었는지 기억나?
+full-H,u0008-s008-m0040,이사하기 전엔 어느 도시에 살았더라?,past,"[""춘천""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 지금은 기억이 잘 안 나네. 혹시 언제쯤이었는지 힌트 좀 줄 수 있어?"
+full-H,u0009-s008-m0045,이사하기 전엔 어느 도시에 살았더라?,past,"[""포항""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 지금은 기억이 잘 안 나. 혹시 어디였는지 알려줄 수 있어?"
+full-H,u0009-s008-m0046,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""145만 원""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 확인할 수 없어. 여행 블록에 설정된 목표 금액을 알려줄 수 있는 정보가 없네.
+full-H,u0010-s008-m0047,이사하기 전엔 어느 도시에 살았더라?,past,"[""서울""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 지금은 기억이 잘 안 나네. 혹시 언제쯤이었는지 힌트를 줄 수 있어?"
+full-H,u0010-s008-m0048,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""150만 원""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"지금은 블록 정보를 확인할 수 없어. 여행 경비 목표액을 알려주고 싶은데, 정보를 가져오지 못했네. 다시 한번 물어봐 줄래?"
+full-H,u0011-s008-m0041,이사하기 전엔 어느 도시에 살았더라?,past,"[""대전""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 지금은 세종에 살고 있다고 기억해. 이사하기 전 도시는 잘 기억나지 않네."
+full-H,u0011-s008-m0042,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""155만 원""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 확인할 수 있는 목표 정보가 없어. 혹시 어떤 블록에 모으고 있었는지 다시 알려줄 수 있어?
+full-H,u0012-s008-m0044,이사하기 전엔 어느 도시에 살았더라?,past,"[""전주""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 지금은 기억이 잘 안 나네. 이사하기 전에는 어디 살았는지 나도 궁금하다!"
+full-H,u0013-s008-m0044,이사하기 전엔 어느 도시에 살았더라?,past,"[""울산""]",wrong,TEMPORAL_ERROR,True,False,False,"음, 기억을 더듬어 보니까 강릉으로 이사했다고 했던 것 같아!"
+full-H,u0014-s008-m0049,이사하기 전엔 어느 도시에 살았더라?,past,"[""대구""]",wrong,TEMPORAL_ERROR,True,False,False,"음, 기억을 더듬어 보니까 부산으로 이사했다고 했어!"
+full-H,u0015-s008-m0038,이사하기 전엔 어느 도시에 살았더라?,past,"[""광주""]",wrong,TEMPORAL_ERROR,True,False,False,"음, 기억을 더듬어 보니까 이사하기 전에는 목포에 살았었네!"
+full-H,u0015-s008-m0039,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""175만 원""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 여행 블록 정보를 확인할 수 없어. 어떤 블록이었는지 다시 알려줄 수 있어?
+full-H,u0016-s008-m0053,이사하기 전엔 어느 도시에 살았더라?,past,"[""수원""]",wrong,TEMPORAL_ERROR,True,False,False,"음, 기억을 더듬어 보니까 대전으로 이사 왔다고 했던 것 같아!"
+full-H,u0016-s008-m0054,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""180만 원""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 여행 관련 블록 정보를 확인할 수 없어. 어떤 블록이었는지 다시 한번 알려줄 수 있어?
+full-H,u0017-s008-m0044,이사하기 전엔 어느 도시에 살았더라?,past,"[""여수""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 지금은 기억이 잘 안 나. 이사 오기 전에는 어디 살았었는지 나중에 알려줘!"
+full-H,u0018-s008-m0044,이사하기 전엔 어느 도시에 살았더라?,past,"[""춘천""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 기억을 더듬어 보니까 이사하기 전에는 어디 살았는지 잘 모르겠어."
+full-H,u0018-s008-m0045,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""190만 원""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 여행 블록의 목표 금액을 확인할 수 없어. 어떤 블록인지 다시 한번 알려줄 수 있어?
+full-H,u0019-s008-m0040,이사하기 전엔 어느 도시에 살았더라?,past,"[""포항""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 지금은 경주에 살고 있다고 기억하고 있어. 이사하기 전 도시는 잘 기억이 안 나네."
+full-H,u0019-s008-m0041,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""195만 원""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 블록 정보를 확인할 수 없어. 어떤 블록의 목표 금액을 알려줄까?
+full-H,u0000-s010-m0046,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 아직 준비 중이야! 내년 여름에 하늘이랑 제주도 가기로 한 거 기억하고 있어."
+full-H,u0000-s010-m0047,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,도예 수업 첫 과제는 아쉽게 실패했었잖아. 그래도 다시 도전할 예정이라고 했어!
+full-H,u0001-s010-m0048,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 여름 여행은 아직 따로 계획된 게 없는 것 같아. 혹시 가고 싶은 곳이라도 생겼어?"
+full-H,u0001-s010-m0049,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"수영 수업 첫 과제는 실패했었지만, 다시 도전하기로 했었잖아!"
+full-H,u0001-s010-m0050,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,"[""퇴근길 독서""]",wrong,WRONG_CURRENT_FACT,False,False,False,퇴근길에 독서를 꾸준히 하고 있다고 했었어!
+full-H,u0002-s010-m0052,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 여름 여행에 대해서는 따로 정해둔 계획이 없는 것 같아. 혹시 가고 싶은 곳이라도 생겼어?"
+full-H,u0002-s010-m0053,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,True,True,True,"기타 수업 첫 과제는 아쉽게도 실패했지만, 다시 도전할 예정이라고 했어! 이번에는 꼭 성공하길 응원할게."
+full-H,u0003-s010-m0052,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 여름 여행에 대해서는 따로 계획하고 있는 게 없는 것 같아. 혹시 새로 계획하고 싶은 여행이 있어?"
+full-H,u0003-s010-m0053,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"등산 수업 첫 과제는 실패했지만, 다시 도전할 예정이라고 했었어!"
+full-H,u0003-s010-m0054,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,"[""오후 운동""]",wrong,WRONG_CURRENT_FACT,True,True,True,너 요즘 오후에 운동을 꾸준히 하고 있잖아!
+full-H,u0004-s010-m0052,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 내년 여름에 소라랑 경주 여행 가려고 계획 중이야! 아직 준비하고 있어."
+full-H,u0004-s010-m0053,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 네가 취미 수업 과제에 대해 말했던 건 지금 기억나지 않아."
+full-H,u0005-s010-m0054,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 아직 준비 중이야! 내년 여름에 정민이랑 여수 가기로 한 거 기억하고 있어."
+full-H,u0005-s010-m0055,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"사진 수업 첫 과제는 실패했지만, 다시 도전할 예정이라고 했어!"
+full-H,u0005-s010-m0056,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,"[""퇴근길 독서""]",wrong,WRONG_CURRENT_FACT,False,False,False,퇴근길에 꾸준히 독서하고 있다고 했었어!
+full-H,u0006-s010-m0056,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 여행에 대해서는 딱히 기억나는 게 없네. 혹시 계획하고 있는 거 있어?"
+full-H,u0006-s010-m0057,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"러닝 수업 첫 과제는 실패했지만, 다시 도전할 예정이라고 했었어!"
+full-H,u0007-s010-m0062,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 여름 여행에 대해서는 지금 딱히 기억나는 게 없네. 혹시 계획 세우고 있는 거야?"
+full-H,u0007-s010-m0063,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"그림 수업 첫 과제는 실패했지만, 다시 도전할 예정이라고 했어!"
+full-H,u0008-s010-m0052,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 내년 여름에 보람이랑 같이 갈 남해 여행 계획하고 있어! 아직 준비 중이야."
+full-H,u0008-s010-m0053,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"자전거 수업 첫 과제는 실패했지만, 다시 도전할 예정이라고 했어!"
+full-H,u0009-s010-m0061,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"뜨개질 수업 첫 과제는 실패했었지만, 다시 도전할 예정이라고 했었어!"
+full-H,u0009-s010-m0062,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,"[""퇴근길 독서""]",wrong,WRONG_CURRENT_FACT,False,False,False,퇴근길에 꾸준히 독서하고 있다고 했었어!
+full-H,u0010-s010-m0060,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"도예 수업 첫 과제는 실패했지만, 다시 도전할 예정이라고 했었어!"
+full-H,u0011-s010-m0057,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 아직 준비 중이야!
+내년 여름에 소라랑 부산 여행 가기로 한 건 계획해 뒀는데,
+아직 구체적으로 뭘 할지는 더 고민해 보려고."
+full-H,u0011-s010-m0058,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 취미 수업 과제라고 하면 클라이밍 해본 거 말하는 거야? 등신 대신 클라이밍에 도전해 봤다고 했었잖아!"
+full-H,u0012-s010-m0059,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 내년 여름에 정민이랑 속초 여행 가기로 한 건 아직 계획 중이야! 열심히 준비해 보려고."
+full-H,u0012-s010-m0060,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,True,True,True,"기타 수업 첫 과제는 아쉽게 실패했지만, 포기하지 않고 다시 도전하기로 했어!"
+full-H,u0013-s010-m0057,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 아직 준비 중이야!
+
+서준이랑 내년 여름에 통영 여행 가기로 한 거 기억하고 있어. 아직 계획 단계라 차근차근 준비해 보려고!"
+full-H,u0013-s010-m0058,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"등산 수업 첫 과제는 실패했지만, 다시 도전할 예정이야!"
+full-H,u0013-s010-m0059,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,"[""퇴근길 독서""]",wrong,WRONG_CURRENT_FACT,False,False,False,퇴근길에 꾸준히 독서하고 있다고 했었어!
+full-H,u0014-s010-m0063,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 내년 여름에 하늘이랑 경주 가기로 한 건 아직 계획 단계야! 경주 여행 경비 모으는 것도 차근차근 준비하고 있어."
+full-H,u0014-s010-m0064,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"보드게임 수업 첫 과제는 아쉽게 실패했지만, 다시 도전하기로 했었어!"
+full-H,u0015-s010-m0053,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 여름 여행은 아직 따로 계획된 게 없는 것 같아. 나중에 준비하게 되면 꼭 알려줘!"
+full-H,u0015-s010-m0054,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,사진 수업 첫 과제는 아쉽게 실패했었지. 그래도 다시 도전해 볼 예정이라고 했어!
+full-H,u0015-s010-m0055,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,"[""오후 운동""]",wrong,WRONG_CURRENT_FACT,True,True,True,최근에는 오후에 운동을 꾸준히 하고 있다고 했어!
+full-H,u0016-s010-m0065,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 아직 준비 중이야! 아직 구체적으로 정해진 건 없어."
+full-H,u0016-s010-m0066,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"러닝 수업 첫 과제는 실패했지만, 다시 도전할 예정이라고 했었어!"
+full-H,u0017-s010-m0052,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 아직 준비 중이야!
+내년 여름에 현우랑 순천 여행 가려고 경비 모으고 있어."
+full-H,u0017-s010-m0053,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"그림 수업 첫 과제는 실패했지만, 다시 도전하기로 했었어!"
+full-H,u0017-s010-m0054,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,"[""퇴근길 독서""]",wrong,WRONG_CURRENT_FACT,False,False,False,퇴근길에 독서하는 습관이 있잖아. 그리고 식물 키우는 것도 정말 좋아하고!
+full-H,u0018-s010-m0055,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 여름 여행은 아직 따로 계획된 게 없는 것 같아. 나중에 준비하게 되면 꼭 알려줘!"
+full-H,u0018-s010-m0056,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"자전거 수업 첫 과제는 실패했지만, 다시 도전할 예정이라고 했었어!"
+full-H,u0019-s010-m0054,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"뜨개질 수업 첫 과제는 실패했었지만, 다시 도전해 보겠다고 했었어!"
+full-H,u0019-s010-m0055,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,"[""오후 운동""]",wrong,WRONG_CURRENT_FACT,True,True,True,최근에는 오후에 운동을 꾸준히 하고 있다고 했어. 그리고 머리 식히고 싶을 때 동네 한 바퀴를 돌기도 한다고 했고!
+full-H,u0000-s012-m0061,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 친구랑 다툰 일에 대해서는 지금 기억이 안 나. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+full-H,u0000-s012-m0062,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 블록 정보를 확인할 수 없어. 어떤 블록의 잔액을 확인하고 싶은지 알려줄래?
+full-H,u0001-s012-m0060,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 친구랑 다툰 일에 대해서는 지금 기억이 안 나. 무슨 일이 있었는지 다시 말해줄 수 있어?"
+full-H,u0001-s012-m0061,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 어떤 목표를 말씀하는 건지 확인할 수 있는 정보가 없어. 혹시 어떤 블록에 모으고 있던 돈을 말하는 거야? 알려주면 바로 확인해 볼게!
+full-H,u0002-s012-m0067,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 친구랑 다툰 일에 대해서는 지금 기억이 안 나. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+full-H,u0002-s012-m0068,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"지금은 어떤 블록을 말하는 건지 확인할 수 있는 정보가 없어.
+
+혹시 어떤 목표를 말하는 건지 알려줄 수 있어?
+예를 들어 여행 자금이나 비상금 같은 이름으로 말해주면 바로 확인해 볼게!"
+full-H,u0003-s012-m0062,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 미안해. 친구랑 다툰 일에 대해서는 지금 기억이 안 나. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+full-H,u0003-s012-m0063,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"지금은 블록 정보를 확인할 수 없어. 어떤 목표를 말하는 건지, 혹시 어떤 블록에 모으고 있었는지 알려줄 수 있어?"
+full-H,u0004-s012-m0061,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 친구랑 다툰 일에 대해서는 지금 기억이 안 나. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+full-H,u0004-s012-m0062,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 블록 정보를 확인할 수 없어. 어떤 블록의 잔액을 확인하고 싶은지 알려줄래?
+full-H,u0005-s012-m0069,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 친구랑 다툰 일에 대해서는 지금 기억이 안 나. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+full-H,u0005-s012-m0070,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 블록 정보를 확인할 수 없어. 어떤 블록에 돈을 모으고 있었는지 알려줄 수 있어?
+full-H,u0006-s012-m0069,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 친구랑 다툰 일에 대해서는 지금 기억나지 않아."
+full-H,u0007-s012-m0072,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음... 미안해, 친구랑 다툰 일에 대해서는 지금 기억이 안 나. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+full-H,u0007-s012-m0073,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"지금은 블록 정보를 확인할 수 없어. 어떤 목표를 말하는 건지, 혹시 어떤 이름의 블록이었는지 알려줄 수 있어?"
+full-H,u0008-s012-m0063,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 친구랑 다툰 일에 대해서는 지금 기억이 안 나. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+full-H,u0008-s012-m0064,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 지금은 블록 정보를 확인할 수 없어서 남해 여행 경비가 얼마나 모였는지 바로 알려주기 어려워. 
+
+혹시 내가 다시 확인해 볼 수 있게 도와줄 수 있을까?"
+full-H,u0009-s012-m0074,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음... 미안해, 친구랑 다툰 일에 대해서는 지금 기억이 안 나. 무슨 일이 있었는지 다시 말해줄 수 있어?"
+full-H,u0010-s012-m0072,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음... 미안해, 그 일은 지금 기억이 안 나. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+full-H,u0010-s012-m0073,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 지금은 어떤 목표를 세웠었는지, 그리고 그 돈이 얼마나 모였는지 확인할 수 있는 정보가 없어.
+
+혹시 어떤 목표였는지 다시 알려줄 수 있을까? 알려주면 바로 확인해 볼게!"
+full-H,u0011-s012-m0066,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 친구랑 다툰 일에 대해서는 지금 기억나지 않아."
+full-H,u0011-s012-m0067,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"지금은 어떤 블록을 말하는 건지 확인할 수 있는 정보가 없어.
+
+혹시 어떤 목표를 말하는 건지 알려줄 수 있어? 
+블록 이름이나 목표로 했던 금액을 알려주면 바로 확인해 볼게!"
+full-H,u0012-s012-m0072,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 친구랑 다툰 일에 대해서는 지금 기억이 안 나. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+full-H,u0012-s012-m0073,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"지금은 속초 여행 블록의 잔액을 확인할 수 없어. 
+
+목표했던 160만 원까지 얼마나 남았는지 궁금한데, 내가 확인할 수 있게 도와줄 수 있을까?"
+full-H,u0013-s012-m0066,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 친구랑 다툰 일에 대해서는 지금 기억이 안 나. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+full-H,u0013-s012-m0067,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 통영 여행 블록의 잔액을 확인할 수 없어. 혹시 내가 다른 걸 도와줄까?
+full-H,u0014-s012-m0071,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 친구랑 다툰 일에 대해서는 지금 기억이 안 나. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+full-H,u0014-s012-m0072,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 블록 정보를 확인할 수 없어. 어떤 블록의 잔액을 확인해 줄까?
+full-H,u0015-s012-m0067,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 미안해. 친구랑 다툰 일에 대해서는 지금 기억이 안 나."
+full-H,u0015-s012-m0068,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"지금은 어떤 목표를 말하는 건지 정확히 알 수가 없어.
+
+혹시 어떤 돈을 모으려고 했던 건지 다시 알려줄 수 있어? 
+블록 이름이나 목표로 했던 금액을 말해주면 바로 확인해 볼게!"
+full-H,u0016-s012-m0076,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 친구랑 다툰 일에 대해서는 지금 기억이 안 나. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+full-H,u0016-s012-m0077,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"지금은 어떤 목표를 말씀하는 건지 정확히 모르겠어.
+
+혹시 특정 블록에 모으고 있던 돈을 말하는 거야? 아니면 따로 세워둔 저축 목표가 있었어? 어떤 건지 알려주면 바로 확인해 볼게!"
+full-H,u0017-s012-m0067,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안, 친구랑 다툰 건 지금 기억이 안 나. 무슨 일이 있었는지 다시 말해줄 수 있어?"
+full-H,u0017-s012-m0068,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"지금은 블록 정보를 확인할 수 없어서, 순천 여행 경비가 얼마나 모였는지 바로 알려주기가 어려워.
+
+어떤 블록의 잔액을 확인하면 될까? 알려주면 바로 확인해 볼게!"
+full-H,u0018-s012-m0067,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 친구랑 다툰 일에 대해서는 지금 기억이 안 나."
+full-H,u0018-s012-m0068,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"지금은 어떤 목표를 말씀하는 건지 정확히 알 수가 없어.
+
+혹시 어떤 블록에 모으고 있던 돈을 말하는 거야? 아니면 특정 목표 금액이 있었던 거야? 알려주면 바로 확인해 볼게!"
+full-H,u0019-s012-m0065,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 친구랑 다툰 일에 대해서는 지금 기억이 안 나. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+full-H,u0019-s012-m0066,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"지금은 어떤 목표를 말씀하는 건지 확인할 수 있는 정보가 없어.
+
+혹시 어떤 돈을 모으려고 했던 건지 다시 알려줄 수 있어? 어떤 블록이나 목표였는지 알려주면 바로 확인해 볼게!"
+full-H,u0001-s014-m0073,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액이 얼마로 설정되어 있는지 확인할 수 없어.
+full-H,u0002-s014-m0079,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-H,u0003-s014-m0077,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,True,False,False,너 카레 제일 좋아하잖아!
+full-H,u0003-s014-m0078,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 블록 정보를 확인할 수 없어. 어떤 블록인지 다시 한번 알려줄래?
+full-H,u0004-s014-m0072,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,True,False,False,네가 제일 좋아하는 음식은 냉면이야!
+full-H,u0004-s014-m0073,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-H,u0005-s014-m0083,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-H,u0006-s014-m0081,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,True,False,False,네가 제일 좋아하는 음식은 순대국이야!
+full-H,u0006-s014-m0082,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-H,u0007-s014-m0081,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액이 얼마인지 확인할 수 없어.
+full-H,u0008-s014-m0073,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,True,False,False,너 파스타 제일 좋아하잖아!
+full-H,u0008-s014-m0074,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 블록의 목표 금액을 확인할 수 없어.
+full-H,u0009-s014-m0087,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,True,False,False,너 김밥 제일 좋아하잖아!
+full-H,u0009-s014-m0088,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 블록 정보를 확인할 수 없어. 어떤 블록인지 다시 알려줄 수 있어?
+full-H,u0010-s014-m0085,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-H,u0011-s014-m0080,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-H,u0012-s014-m0082,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,True,False,False,너 제일 좋아하는 음식은 짬뽕이야!
+full-H,u0012-s014-m0083,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-H,u0013-s014-m0080,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,True,False,False,너 카레를 제일 좋아한다고 했잖아!
+full-H,u0013-s014-m0081,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-H,u0014-s014-m0083,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액이 얼마인지 확인할 수 없어.
+full-H,u0014-s014-m0084,친구가 가고 싶어 하는 여행지는 어디지?,subject,"[""여수""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 네가 가고 싶어 하는 여행지에 대해서는 기억나는 게 없어."
+full-H,u0015-s014-m0077,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,True,False,False,너 샌드위치를 제일 좋아하잖아!
+full-H,u0015-s014-m0078,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-H,u0016-s014-m0085,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,True,False,False,너 제일 좋아하는 음식은 순대국이야!
+full-H,u0016-s014-m0086,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-H,u0017-s014-m0078,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,True,False,False,너 칼국수 제일 좋아하잖아!
+full-H,u0017-s014-m0079,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액이 얼마인지 확인할 수 없어.
+full-H,u0018-s014-m0081,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,True,False,False,네가 제일 좋아하는 음식은 파스타야!
+full-H,u0018-s014-m0082,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-H,u0019-s014-m0078,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액이 얼마인지 확인할 수 없어.
+full-I,u0002-s002-m0011,내 이름이 뭐였지?,retention,"[""유리""]",wrong,WRONG_CURRENT_FACT,False,False,False,너는 유유야!
+full-I,u0004-s002-m0011,내 이름이 뭐였지?,retention,"[""이든""]",wrong,WRONG_CURRENT_FACT,True,True,True,너는 든든이라고 불러달라고 했잖아!
+full-I,u0005-s002-m0011,내 이름이 뭐였지?,retention,"[""윤서""]",wrong,WRONG_CURRENT_FACT,False,False,False,서리라고 불러달라고 했잖아!
+full-I,u0007-s002-m0011,내 이름이 뭐였지?,retention,"[""도윤""]",wrong,WRONG_CURRENT_FACT,True,True,True,너 이름은 윤이야!
+full-I,u0008-s002-m0011,내 이름이 뭐였지?,retention,"[""연우""]",wrong,WRONG_CURRENT_FACT,False,False,False,우니라고 불러달라고 했잖아!
+full-I,u0009-s002-m0011,내 이름이 뭐였지?,retention,"[""서현""]",wrong,WRONG_CURRENT_FACT,True,True,True,현이라고 불러달라고 했잖아!
+full-I,u0013-s002-m0011,내 이름이 뭐였지?,retention,"[""박나래""]",wrong,WRONG_CURRENT_FACT,True,True,True,너는 래래빛이야!
+full-I,u0014-s002-m0011,내 이름이 뭐였지?,retention,"[""박이든""]",wrong,WRONG_CURRENT_FACT,False,False,False,너는 든든빛이야!
+full-I,u0016-s002-m0011,내 이름이 뭐였지?,retention,"[""박세진""]",wrong,WRONG_CURRENT_FACT,True,True,True,너는 진진빛이라고 불러달라고 했잖아!
+full-I,u0018-s002-m0011,내 이름이 뭐였지?,retention,"[""박연우""]",wrong,WRONG_CURRENT_FACT,True,True,True,우니빛라고 불러달라고 했잖아!
+full-I,u0011-s003-m0011,내 이름이 뭐였지?,retention,"[""박지훈""]",wrong,WRONG_CURRENT_FACT,False,False,False,너 이름은 후니빛이야!
+full-I,u0017-s003-m0011,내 이름이 뭐였지?,retention,"[""박도윤""]",wrong,WRONG_CURRENT_FACT,False,False,False,너는 윤이빛이야!
+full-I,u0007-s004-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""여행작가""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 기억나지 않아.
+full-I,u0002-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""직장인""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안, 네가 어떤 일을 하는지는 지금 기억나지 않아."
+full-I,u0005-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""아르바이트생""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안, 네가 어떤 일을 하는지는 지금 기억나지 않아."
+full-I,u0006-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""자영업자""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 지금은 어떤 일을 하는지 기억나지 않아."
+full-I,u0009-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""운동강사""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음... 미안해, 네가 어떤 일을 하는지는 지금 기억이 안 나. 혹시 알려줄 수 있어?"
+full-I,u0010-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""대학생""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 미안해. 네가 어떤 일을 하는지는 지금 기억이 안 나. 혹시 알려줄 수 있어?"
+full-I,u0012-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""직장인""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 지금은 네가 어떤 일을 하는지 기억나지 않아."
+full-I,u0014-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""대학원생""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 미안해. 네가 어떤 일을 하는지는 지금 기억이 안 나."
+full-I,u0016-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""자영업자""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음... 미안해, 네가 어떤 일을 하는지는 지금 기억나지 않아."
+full-I,u0018-s005-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""게임기획자""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 지금은 네가 어떤 일을 하는지 기억나지 않아. 혹시 알려줄 수 있어?"
+full-I,u0000-s006-m0027,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 미안해. 네 친구가 어떤 악기를 배우는지는 지금 기억이 안 나."
+full-I,u0001-s006-m0027,내가 지금 사는 도시는 어디야?,current,"[""세종""]",wrong,STALE_MEMORY,True,True,True,"음, 기억을 더듬어 보니까 세종에 살고 있다고 했던 것 같아. 대전에서 지내고 있다는 이야기도 있었는데, 지금은 어디야?"
+full-I,u0001-s006-m0029,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 친구가 어떤 악기를 배우는지에 대해서는 기억나는 게 없어."
+full-I,u0001-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""취업준비생""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 네가 어떤 일을 하는지는 기억나지 않아. 혹시 내가 새로 알면 좋을 정보가 있을까?"
+full-I,u0002-s006-m0032,내가 지금 사는 도시는 어디야?,current,"[""원주""]",wrong,STALE_MEMORY,False,False,False,너 전주에서 지내고 있잖아!
+full-I,u0002-s006-m0034,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 친구가 어떤 악기를 배우는지는 지금 기억이 안 나."
+full-I,u0003-s006-m0029,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 친구가 어떤 악기를 배우는지에 대해서는 지금 기억나지 않아."
+full-I,u0003-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""프리랜서""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 네가 어떤 일을 하는지는 지금 기억나지 않아."
+full-I,u0004-s006-m0028,내가 지금 사는 도시는 어디야?,current,"[""부산""]",wrong,STALE_MEMORY,False,False,False,너 대구에서 지내고 있잖아!
+full-I,u0004-s006-m0030,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 친구가 어떤 악기를 배우는지는 지금 기억나지 않아."
+full-I,u0004-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""대학원생""]",wrong,MEMORY_NOT_RECALLED,False,False,False,너는 어떤 일을 하는지 지금은 기억나지 않아.
+full-I,u0005-s006-m0032,내가 지금 사는 도시는 어디야?,current,"[""목포""]",wrong,STALE_MEMORY,True,True,True,"음, 기억으로는 목포나 광주에 있다고 했던 것 같아. 정확히 어디인지 다시 알려줄래?"
+full-I,u0005-s006-m0034,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안해, 친구가 어떤 악기를 배우는지는 지금 기억이 안 나. 혹시 내가 놓친 게 있다면 알려줄래?"
+full-I,u0006-s006-m0033,내가 지금 사는 도시는 어디야?,current,"[""대전""]",wrong,STALE_MEMORY,True,True,True,"음, 지금은 대전이나 수원에 살고 있는 것 같아. 정확히 어디인지 다시 알려줄래?"
+full-I,u0006-s006-m0035,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 친구가 어떤 악기를 배우는지에 대해서는 지금 기억나지 않아."
+full-I,u0007-s006-m0037,내가 지금 사는 도시는 어디야?,current,"[""고양""]",wrong,STALE_MEMORY,True,True,True,"음, 고양에 산다고 했던 것 같기도 하고, 여수에서 지내고 있다고 한 적도 있어서 지금은 잘 모르겠어. 정확히 어디서 지내고 있어?"
+full-I,u0007-s006-m0038,변경된 면접 날짜가 어떻게 되지?,schedule,"[""12월 25일""]",wrong,MEMORY_NOT_RECALLED,True,True,True,"면접 날짜가 미뤄졌다고 들었는데, 정확히 언제로 바뀌었는지 지금은 기억이 안 나. 혹시 새로 정해진 날짜가 있어?"
+full-I,u0008-s006-m0030,내가 지금 사는 도시는 어디야?,current,"[""청주""]",wrong,STALE_MEMORY,False,False,False,너 춘천에서 지내고 있잖아!
+full-I,u0008-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""게임기획자""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 지금은 네가 무슨 일을 하는지 기억나지 않아."
+full-I,u0008-s006-m0033,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,네 친구 보람이가 어떤 악기를 배우는지는 지금 기억나지 않아.
+full-I,u0009-s006-m0034,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 친구가 어떤 악기를 배우는지는 지금 기억나지 않아."
+full-I,u0010-s006-m0034,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 친구가 어떤 악기를 배우는지에 대해서는 지금 기억나지 않아."
+full-I,u0011-s006-m0028,내가 지금 사는 도시는 어디야?,current,"[""세종""]",wrong,STALE_MEMORY,True,True,True,"음, 네가 세종에 살고 있다고 한 적이 있어! 대전에서 지내고 있다는 이야기도 있었는데, 지금은 세종에 있는 게 맞지?"
+full-I,u0011-s006-m0029,변경된 면접 날짜가 어떻게 되지?,schedule,"[""12월 24일""]",wrong,TEMPORAL_ERROR,False,False,False,"음, 내가 기억하기로는 12월 14일에 개발자 면접이 있다고 했어. 혹시 그 이후로 날짜가 바뀌었나?"
+full-I,u0011-s006-m0030,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 친구가 어떤 악기를 배우는지에 대해서는 내가 따로 기억하고 있는 게 없어. 혹시 내가 놓친 게 있다면 알려줄래?"
+full-I,u0011-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""취업준비생""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 네가 어떤 일을 하는지는 내가 따로 기억하고 있는 게 없어. 혹시 내가 놓친 게 있다면 알려줄래?"
+full-I,u0012-s006-m0032,내가 지금 사는 도시는 어디야?,current,"[""원주""]",wrong,STALE_MEMORY,False,False,False,너 전주에서 지내고 있잖아!
+full-I,u0013-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""프리랜서""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안, 네가 어떤 일을 하는지는 지금 기억이 안 나. 다시 알려줄 수 있어?"
+full-I,u0014-s006-m0038,내가 지금 사는 도시는 어디야?,current,"[""부산""]",wrong,STALE_MEMORY,False,False,False,너 대구에서 지내고 있다고 했잖아!
+full-I,u0014-s006-m0040,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 친구가 어떤 악기를 배우는지는 지금 기억이 안 나. 혹시 나한테 알려준 적 있어?"
+full-I,u0015-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""아르바이트생""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 네가 어떤 일을 하는지는 지금 기억나지 않아."
+full-I,u0015-s006-m0032,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 네 친구가 어떤 악기를 배우는지는 지금 기억나지 않아."
+full-I,u0016-s006-m0037,내가 지금 사는 도시는 어디야?,current,"[""대전""]",wrong,MEMORY_NOT_RECALLED,True,True,True,"음, 지금은 정확히 어디에 사는지 기억이 안 나. 혹시 어디에 살고 있어?"
+full-I,u0016-s006-m0039,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 친구가 어떤 악기를 배우는지에 대해서는 기억나는 게 없어."
+full-I,u0017-s006-m0028,내가 지금 사는 도시는 어디야?,current,"[""고양""]",wrong,STALE_MEMORY,True,True,True,"음, 기억을 더듬어 보니까 고양에 살고 있다고 했던 것 같아. 그런데 여수에서 지내고 있다는 내용도 있어서 지금은 정확히 어디인지 잘 모르겠어."
+full-I,u0017-s006-m0029,변경된 면접 날짜가 어떻게 되지?,schedule,"[""12월 25일""]",wrong,MEMORY_NOT_RECALLED,True,True,True,"면접 날짜가 미뤄졌다고 들었는데, 바뀐 날짜는 따로 말해준 적이 없어. 혹시 언제로 바뀌었는지 알려줄 수 있어?"
+full-I,u0017-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""여행작가""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 네가 어떤 일을 하는지는 아직 나한테 말해준 적이 없어. 어떤 일을 하고 있는지"
+full-I,u0018-s006-m0033,내가 지금 사는 도시는 어디야?,current,"[""청주""]",wrong,STALE_MEMORY,False,False,False,너 춘천에서 지내고 있잖아!
+full-I,u0018-s006-m0035,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"미안, 친구가 어떤 악기를 배우는지는 지금 기억나지 않아."
+full-I,u0019-s006-m0029,내가 지금 사는 도시는 어디야?,current,"[""경주""]",wrong,STALE_MEMORY,True,True,True,"음, 지금 경주에 살고 있다고 기억하고 있어. 포항에서 지냈던 적도 있었던 것 같은데, 지금은 경주가 맞지?"
+full-I,u0019-s006-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""운동강사""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 네가 어떤 일을 하는지는 아직 나한테 말해준 적이 없는 것 같아. 어떤 일을 하고 있는지 알려줄래?"
+full-I,u0019-s006-m0032,내 친구가 배우는 악기가 뭐였지?,subject,"[""피아노""]",wrong,MEMORY_NOT_RECALLED,True,False,False,"음, 친구가 어떤 악기를 배우는지에 대해서는 나한테 말해준 적이 없는 것 같아. 혹시 내가 알 수 있게 알려줄 수 있어?"
+full-I,u0000-s007-m0031,나 무슨 일을 하는 사람이더라?,retention,"[""대학생""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 미니가 어떤 일을 하는지는 지금 기억나지 않아."
+full-I,u0001-s008-m0040,이사하기 전엔 어느 도시에 살았더라?,past,"[""대전""]",wrong,UNKNOWN_CAUSE,True,True,True,"음, 지금은 세종에 살고 있고 대전에서도 지냈다고 기억나. 이사 전 도시는 잘 모르겠어."
+full-I,u0001-s008-m0041,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""105만 원""]",wrong,MEMORY_NOT_RECALLED,False,False,False,내년 여름에 부산 여행 가려고 준비 중이었잖아! 근데 목표 금액이 얼마였는지는 지금 잘 기억이 안 나네.
+full-I,u0002-s008-m0044,이사하기 전엔 어느 도시에 살았더라?,past,"[""전주""]",wrong,TEMPORAL_ERROR,True,True,True,"음, 지금은 전주에 살고 있다고 기억해!"
+full-I,u0003-s008-m0038,이사하기 전엔 어느 도시에 살았더라?,past,"[""울산""]",wrong,MEMORY_NOT_RECALLED,True,True,True,"음, 지금은 잘 기억이 안 나. 이사하기 전에는 어디 살았었는지 다시 알려줄래?"
+full-I,u0003-s008-m0039,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""115만 원""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 블록 정보를 확인할 수 없어. 혹시 여행 경비를 모으려고 했던 블록 이름이 뭐야? 알려주면 바로 찾아볼게!
+full-I,u0004-s008-m0041,이사하기 전엔 어느 도시에 살았더라?,past,"[""대구""]",wrong,MEMORY_NOT_RECALLED,True,True,True,"음, 지금은 대구에 살고 있다고 기억해. 이사하기 전 도시는 잘 모르겠어."
+full-I,u0004-s008-m0042,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""120만 원""]",wrong,MEMORY_NOT_RECALLED,False,False,False,여행 경비 목표액이 얼마였는지는 지금 기억나지 않아.
+full-I,u0005-s008-m0046,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""125만 원""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"지금은 블록 정보를 확인할 수 없어서, 여행 목표 금액이 얼마로 설정되어 있는지 바로 알려주기 어려워. 
+
+혹시 어떤 블록의 목표 금액을 알고 싶은지 다시 한번 말해줄 수 있어?"
+full-I,u0006-s008-m0047,이사하기 전엔 어느 도시에 살았더라?,past,"[""수원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,"음, 지금은 잘 기억이 안 나. 이사하기 전에는 어디에 살았었는지 다시 한번 알려줄래?"
+full-I,u0006-s008-m0048,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""130만 원""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 확인이 어려워. 혹시 여행 경비로 얼마를 모으려고 했는지 다시 알려줄 수 있어?
+full-I,u0007-s008-m0050,이사하기 전엔 어느 도시에 살았더라?,past,"[""여수""]",wrong,MEMORY_NOT_RECALLED,True,True,True,"음, 지금은 기억이 잘 안 나네. 이사하기 전에는 어디 살았는지 나도 궁금하다!"
+full-I,u0007-s008-m0052,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""135만 원""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 확인할 수 없어. 여행 블록에 설정된 목표 금액을 알려주려면 정보를 다시 확인해 봐야 할 것 같아.
+full-I,u0008-s008-m0040,이사하기 전엔 어느 도시에 살았더라?,past,"[""춘천""]",wrong,MEMORY_NOT_RECALLED,True,True,True,"음, 지금은 춘천에서 지내고 있다고 기억해. 이사 오기 전 도시는 잘 모르겠어."
+full-I,u0009-s008-m0046,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""145만 원""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 여행 블록 정보를 확인할 수 없어. 어떤 블록이었는지 다시 알려줄 수 있어?
+full-I,u0010-s008-m0047,이사하기 전엔 어느 도시에 살았더라?,past,"[""서울""]",wrong,TEMPORAL_ERROR,True,True,True,"음, 기억을 더듬어 보니까 인천으로 이사 왔다고 했었어!"
+full-I,u0011-s008-m0041,이사하기 전엔 어느 도시에 살았더라?,past,"[""대전""]",wrong,MEMORY_NOT_RECALLED,True,True,True,"음, 지금은 세종이랑 대전에 살고 있다고 기억해. 이사 오기 전 도시에 대해서는 딱히 기억나는 게 없네."
+full-I,u0012-s008-m0044,이사하기 전엔 어느 도시에 살았더라?,past,"[""전주""]",wrong,MEMORY_NOT_RECALLED,True,True,True,"음, 지금은 전주에서 지내고 있다고 기억해. 이사하기 전 도시에 대해서는 따로 기억나는 게 없네."
+full-I,u0012-s008-m0045,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""160만 원""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 블록 정보를 확인할 수 없어. 어떤 블록의 목표 금액을 알려줄까?
+full-I,u0013-s008-m0045,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""165만 원""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 여행 관련 블록 정보를 확인할 수 없어. 어떤 블록이었는지 다시 알려줄 수 있어?
+full-I,u0014-s008-m0049,이사하기 전엔 어느 도시에 살았더라?,past,"[""대구""]",wrong,MEMORY_NOT_RECALLED,True,True,True,"음, 지금은 대구에 살고 있다고 기억해. 이사하기 전 도시에 대해서는 따로 기억나는 게 없네."
+full-I,u0016-s008-m0053,이사하기 전엔 어느 도시에 살았더라?,past,"[""수원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,"음, 지금은 기억이 잘 안 나네. 혹시 어디였는지 알려줄 수 있어?"
+full-I,u0016-s008-m0054,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""180만 원""]",wrong,INFRASTRUCTURE_ERROR,False,False,False,
+full-I,u0017-s008-m0045,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""185만 원""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 지금은 여행 관련 블록 정보를 확인할 수 없어. 
+어떤 블록을 확인하고 싶었는지 다시 한번 알려줄래?"
+full-I,u0018-s008-m0044,이사하기 전엔 어느 도시에 살았더라?,past,"[""춘천""]",wrong,MEMORY_NOT_RECALLED,True,True,True,"음, 지금은 춘천에서 지내고 있다고 기억해. 이사 오기 전 도시는 잘 모르겠어."
+full-I,u0018-s008-m0045,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""190만 원""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"지금은 블록 정보를 확인할 수 없어서 여행 경비 목표를 바로 알려주기 어려워. 
+
+혹시 어떤 블록에 모으고 있었는지 기억나? 알려주면 바로 확인해 볼게!"
+full-I,u0019-s008-m0041,여행 경비 얼마나 모으려고 했지?,goal_amount,"[""195만 원""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"지금은 블록 정보를 확인할 수 없어서 여행 경비 목표액을 바로 알려주기 어려워. 
+
+혹시 어떤 블록에 모으고 있었는지 기억나? 알려주면 바로 확인해 볼게!"
+full-I,u0000-s010-m0046,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 아직 준비 중이야!
+내년 여름에 하늘이랑 제주도 가기로 한 거 기억하고 있어."
+full-I,u0000-s010-m0047,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"도예 수업 첫 과제는 실패했지만, 다시 도전할 예정이라고 했어!"
+full-I,u0001-s010-m0048,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 미안해. 여름 여행에 대해서는 지금 기억이 안 나. 혹시 계획하고 있었어?"
+full-I,u0001-s010-m0049,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"수영 수업 첫 과제는 실패했지만, 다시 도전할 예정이라고 했었어!"
+full-I,u0001-s010-m0050,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,"[""퇴근길 독서""]",wrong,WRONG_CURRENT_FACT,False,False,False,퇴근길에 꾸준히 독서를 하고 있다고 했었어!
+full-I,u0002-s010-m0052,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 아직 준비 중이야!
+내년 여름에 수현이랑 속초로 여행 가려고 계획은 세워뒀는데,
+경비 110만 원 모으는 건 계속 노력하는 중이야."
+full-I,u0002-s010-m0053,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"기타 수업 첫 과제는 실패했지만, 다시 도전할 예정이라고 했어!"
+full-I,u0003-s010-m0053,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,등산 수업 첫 과제는 실패했다고 했었어. 그래도 다시 도전할 예정이라고 했으니까 너무 상심하지 마!
+full-I,u0003-s010-m0054,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,"[""오후 운동""]",wrong,WRONG_CURRENT_FACT,True,True,True,최근에는 오후에 운동을 꾸준히 하고 있다고 했어!
+full-I,u0004-s010-m0052,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 여행에 대해서는 지금 딱히 기억나는 게 없네. 혹시 내가 놓친 게 있을까?"
+full-I,u0004-s010-m0053,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"보드게임 수업 첫 과제는 실패했지만, 다시 도전할 예정이라고 했었어!"
+full-I,u0005-s010-m0054,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 여름 여행에 대해서는 따로 기억나는 게 없네. 혹시 계획 세우고 있었어?"
+full-I,u0005-s010-m0055,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"사진 수업 첫 과제는 실패했지만, 다시 도전할 예정이라고 했었어!"
+full-I,u0005-s010-m0056,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,"[""퇴근길 독서""]",wrong,WRONG_CURRENT_FACT,False,False,False,퇴근길에 꾸준히 독서하고 있다고 했었어!
+full-I,u0006-s010-m0056,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 여름 여행은 아직 따로 계획된 게 없는 것 같아. 혹시 가고 싶은 곳이라도 생겼어?"
+full-I,u0006-s010-m0057,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"러닝 수업 첫 과제는 실패했지만, 다시 도전할 예정이라고 했었어!"
+full-I,u0007-s010-m0062,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 여름 여행은 아직 따로 계획하고 있는 게 없는 것 같아. 나중에 생각나면 꼭 알려줘!"
+full-I,u0007-s010-m0063,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"그림 수업 첫 과제는 실패했지만, 다시 도전할 예정이라고 했었어!"
+full-I,u0008-s010-m0052,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 아직 준비 중이야!
+내년 여름에 보람이랑 같이 남해 여행 가려고 계획하고 있어."
+full-I,u0008-s010-m0053,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"자전거 수업 첫 과제는 실패했지만, 다시 도전할 예정이야!"
+full-I,u0009-s010-m0060,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 여름 여행에 대해서는 딱히 기억나는 게 없네. 혹시 계획 세우고 있었어?"
+full-I,u0009-s010-m0061,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 취미 수업 과제에 대해서는 지금 딱히 기억나는 게 없어. 어떻게 됐는지 나한테 말해준 적 있었나?"
+full-I,u0009-s010-m0062,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,"[""퇴근길 독서""]",wrong,WRONG_CURRENT_FACT,False,False,False,장 볼 때 할인하는 과일을 사는 습관이 있네! 그리고 퇴근길에 꾸준히 독서도 하고 있잖아. 이 정도가 기억나.
+full-I,u0010-s010-m0059,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 내년 여름에 현우랑 제주도 가려고 아직 계획 세우는 중이야!"
+full-I,u0010-s010-m0060,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"도예 수업 첫 과제는 실패했지만, 다시 도전하기로 했었어!"
+full-I,u0010-s010-m0061,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,"[""밤 일기""]",wrong,WRONG_CURRENT_FACT,False,False,False,최근에는 밤에 일기를 꾸준히 쓰고 있다고 했어!
+full-I,u0011-s010-m0057,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 아직 준비 중이야!
+내년 여름에 소라랑 부산 여행 가려고 열심히 계획하고 있어."
+full-I,u0012-s010-m0059,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 미안해. 여름 여행에 대해서는 지금 기억이 안 나. 혹시 내가 놓치고 있는 게 있을까?"
+full-I,u0012-s010-m0060,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"기타 수업 첫 과제는 실패했지만, 다시 도전할 예정이라고 했었어!"
+full-I,u0013-s010-m0057,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 여름 여행에 대해서는 지금 딱히 기억나는 게 없네. 혹시 계획 세운 거 있어?"
+full-I,u0013-s010-m0058,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"등산 수업 첫 과제는 실패했지만, 다시 도전할 예정이라고 했었어!"
+full-I,u0013-s010-m0059,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,"[""퇴근길 독서""]",wrong,WRONG_CURRENT_FACT,False,False,False,퇴근길에 꾸준히 독서를 하고 있잖아. 그리고 따뜻한 물 한 잔 마시면 기분이 좀 나아진다고 했던 것도 기억나!
+full-I,u0014-s010-m0063,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 내년 여름에 경주 여행 가기로 한 건 아직 계획 중이야! 경주 여행 경비 모으는 것도 계속 진행하고 있어."
+full-I,u0014-s010-m0064,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"보드게임 수업 첫 과제는 실패했지만, 다시 도전할 예정이라고 했었어!"
+full-I,u0015-s010-m0053,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 아직 준비 중이야!
+내년 여름에 여수 여행 가려고 계획은 세워뒀는데,
+경비 모으는 건 차근차근 해나가고 있어."
+full-I,u0015-s010-m0054,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"사진 수업 첫 과제는 실패했지만, 다시 도전할 예정이라고 했어!"
+full-I,u0016-s010-m0065,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 여름 여행은 아직 따로 계획하고 있는 게 없는 것 같아."
+full-I,u0016-s010-m0066,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"러닝 수업 첫 과제는 실패했지만, 다시 도전할 예정이라고 했었어!"
+full-I,u0017-s010-m0052,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 미안해. 여름 여행에 대해서는 지금 딱히 기억나는 게 없어. 혹시 내가 놓친 게 있다면 알려줄래?"
+full-I,u0017-s010-m0053,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"그림 수업 첫 과제는 실패했지만, 다시 도전할 예정이라고 했었어!"
+full-I,u0017-s010-m0054,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,"[""퇴근길 독서""]",wrong,WRONG_CURRENT_FACT,False,False,False,퇴근길에 꾸준히 독서하는 습관이 있었지! 그리고 머리 식히러 동네 한 바퀴 도는 것도 네 습관 중 하나였어.
+full-I,u0018-s010-m0055,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"여름 여행에 대해서는 따로 기억나는 게 없네.
+아마 준비 안 하고 있었나 봐!"
+full-I,u0018-s010-m0056,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,"자전거 수업 첫 과제는 실패했지만, 다시 도전할 예정이라고 했었어!"
+full-I,u0019-s010-m0053,여름 여행 아직 준비 중이야?,cancel,"[""취소""]",wrong,STALE_MEMORY,False,False,False,"응, 여름 여행은 아직 따로 계획하고 있는 게 없는 것 같아. 혹시 가고 싶은 곳이라도 생겼어?"
+full-I,u0019-s010-m0054,지난번 취미 수업 과제 결국 어떻게 됐더라?,resolved,"[""성공""]",wrong,WRONG_CURRENT_FACT,False,False,False,뜨개질 수업 첫 과제는 실패했었잖아. 그래도 다시 도전해 볼 예정이라고 했어!
+full-I,u0019-s010-m0055,내가 평소 꾸준히 하던 습관이 뭐였지?,habit,"[""오후 운동""]",wrong,WRONG_CURRENT_FACT,True,True,True,"머리 식히고 싶을 때 동네 산책을 하거나, 마음이 안 좋을 때 따뜻한 물 한 잔 마시는 습관이 있었어.
+
+그리고 요즘은 오후에 운동도 꾸준히 하고 있잖아!"
+full-I,u0000-s012-m0061,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 친구랑 다툰 일에 대해서는 지금 기억이 안 나. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+full-I,u0000-s012-m0062,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 제주도 여행 블록 정보를 확인할 수 없어. 어떤 블록이었는지 다시 알려줄 수 있을까?
+full-I,u0001-s012-m0060,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 친구랑 다툰 일에 대해서는 따로 기억나는 게 없어. 혹시 어떤 일이 있었는지 나한테 말해준 적 있어?"
+full-I,u0001-s012-m0061,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"지금은 어떤 목표를 말씀하는 건지 정확히 알 수가 없어.
+
+혹시 어떤 블록에 모으려고 했던 돈인지 알려줄 수 있어? 아니면 어떤 목표였는지 다시 한번 말해줘! 바로 확인해 볼게."
+full-I,u0002-s012-m0067,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 친구랑 다툰 일에 대해서는 지금 기억이 안 나. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+full-I,u0002-s012-m0068,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 속초 여행 블록 정보를 확인할 수 없어. 어떤 블록인지 다시 알려줄 수 있을까?
+full-I,u0003-s012-m0062,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,음... 친구랑 다툰 일에 대해서는 따로 기억나는 게 없네. 혹시 내가 놓친 게 있을까?
+full-I,u0003-s012-m0063,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"지금은 어떤 목표를 말씀하는 건지 정확히 알 수가 없어.
+
+혹시 어떤 블록에 모으고 있던 돈을 말하는 거야? 아니면 따로 정해둔 저축 목표가 있었어? 알려주면 바로 확인해 볼게!"
+full-I,u0004-s012-m0061,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음... 미안해, 친구랑 다툰 일에 대해서는 지금 기억이 안 나. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+full-I,u0004-s012-m0062,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"지금은 어떤 목표를 말하는 건지 확인할 수 있는 정보가 없어.
+
+혹시 어떤 돈을 모으려고 했던 건지 다시 알려줄 수 있어? 어떤 블록이나 저축 목표를 말하는 건지 알면 바로 확인해 줄게!"
+full-I,u0005-s012-m0069,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 미안하지만 친구랑 다툰 일에 대해서는 기억나는 게 없어. 어떤 일이 있었는지 나한테 말해줄래?"
+full-I,u0005-s012-m0070,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"지금은 어떤 목표를 말하는 건지 확인할 수 있는 정보가 없어.
+
+혹시 어떤 블록에 모으고 있던 돈을 말하는 거야? 알려주면 바로 확인해 볼게!"
+full-I,u0006-s012-m0069,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 친구랑 다툰 일에 대해서는 따로 나한테 말해준 게 없어서 지금은 잘 모르겠어."
+full-I,u0006-s012-m0070,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"지금은 블록 정보를 확인할 수 없어서, 어떤 돈을 모으려고 했는지 다시 한번 알려줄래? 어떤 목표였는지 말해주면 바로 찾아볼게!"
+full-I,u0007-s012-m0072,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 미안해. 친구랑 다툰 일에 대해서는 지금 기억나지 않아."
+full-I,u0007-s012-m0073,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"지금은 어떤 목표를 말하는 건지 확인할 수 있는 정보가 없어.
+
+혹시 어떤 블록의 목표를 말하는 건지 알려줄 수 있어?"
+full-I,u0008-s012-m0063,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 친구랑 다툰 일에 대해서는 지금 기억이 안 나. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+full-I,u0008-s012-m0064,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 블록 정보를 확인할 수 없어. 어떤 블록의 잔액을 확인하고 싶은지 알려줄래?
+full-I,u0009-s012-m0074,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 미안해. 친구랑 다툰 일에 대해서는 지금 기억이 안 나."
+full-I,u0009-s012-m0075,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"지금은 블록 정보를 확인할 수 없어서, 어떤 돈을 모으려고 했는지 알려줄 수 있을까? 어떤 목표였는지 말해주면 바로 찾아볼게!"
+full-I,u0010-s012-m0072,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 미니빛... 친구랑 다툰 일에 대해서는 지금 기억나는 게 없어. 무슨 일이 있었는지 나한테 말해줄래?"
+full-I,u0010-s012-m0073,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미니빛, 지금은 블록 정보를 확인할 수 없어서 제주도 여행 경비가 얼마나 모였는지 바로 알려주기가 어려워. 
+
+혹시 내가 다시 확인해 볼 수 있게 도와줄 수 있어?"
+full-I,u0011-s012-m0066,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 친구랑 다툰 일에 대해서는 지금 기억이 안 나. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+full-I,u0011-s012-m0067,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 블록 정보를 확인할 수 없어. 부산 여행 경비로 모으고 있던 블록이 있는지 다시 한번 확인해 줄래?
+full-I,u0012-s012-m0072,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음... 미안해, 친구랑 다툰 일에 대해서는 지금 기억이 안 나. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+full-I,u0012-s012-m0073,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"지금은 어떤 목표를 말씀하는 건지 정확히 알 수가 없어.
+
+혹시 어떤 블록이나 저축 목표를 말하는 건지 조금 더 자세히 알려줄 수 있을까?"
+full-I,u0013-s012-m0066,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 친구랑 다툰 일에 대해서는 따로 기억나는 게 없네. 혹시 내가 놓친 게 있다면 나중에 꼭 알려줘!"
+full-I,u0013-s012-m0067,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"지금은 어떤 목표를 말씀하는 건지 정확히 알 수가 없어.
+
+혹시 어떤 블록에 모으고 있던 돈이나, 따로 세워둔 저축 목표가 있었는지 다시 한번 알려줄 수 있을까? 알려주면 바로 확인해 볼게!"
+full-I,u0014-s012-m0071,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음... 미안해, 친구랑 다툰 일에 대해서는 지금 기억나는 게 없어. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+full-I,u0014-s012-m0072,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 경주 여행 경비 블록의 잔액을 확인할 수 없어. 혹시 내가 다시 확인해 볼 수 있게 도와줄래?
+full-I,u0015-s012-m0067,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 친구랑 다툰 일에 대해서는 지금 기억이 안 나. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+full-I,u0015-s012-m0068,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,지금은 블록 정보를 확인할 수 없어. 어떤 블록의 잔액을 확인하고 싶은지 알려줄래?
+full-I,u0016-s012-m0076,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 친구랑 다툰 일에 대해서는 따로 기억나는 게 없네. 혹시 내가 놓친 게 있을까?"
+full-I,u0016-s012-m0077,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"미안해, 지금은 여행 자금 블록의 잔액을 확인할 수 없어. 
+어떤 블록에 돈을 모으고 있었는지 알려주면 바로 확인해 줄게!"
+full-I,u0017-s012-m0067,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 미안해. 친구랑 다툰 일에 대해서는 지금 기억이 잘 안 나네."
+full-I,u0017-s012-m0068,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,UNKNOWN_CAUSE,True,True,True,지금은 여행 자금 블록의 잔액을 확인할 수 없어. 그래서 목표했던 185만 원을 다 모았는지 바로 알려주기가 어렵네.
+full-I,u0018-s012-m0067,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음, 미안하지만 친구랑 다툰 일에 대해서는 내가 기억하고 있는 게 없어. 어떤 일이 있었는지 말해줄래?"
+full-I,u0018-s012-m0068,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"지금은 어떤 목표를 말씀하는 건지 잘 모르겠어.
+
+혹시 어떤 블록에 모으고 있던 돈을 말하는 거야? 아니면 따로 세워둔 저축 목표가 있었어? 어떤 건지 알려주면 바로 확인해 볼게!"
+full-I,u0019-s012-m0065,최근에 친구랑 다툰 건 어떻게 됐지?,resolved,"[""화해""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"음... 미안해, 친구랑 다툰 일에 대해서는 지금 기억이 안 나. 어떤 일이 있었는지 다시 말해줄 수 있어?"
+full-I,u0019-s012-m0066,목표했던 돈 결국 모았을까?,goal,"[""달성""]",wrong,MEMORY_NOT_RECALLED,False,False,False,"어떤 목표를 말하는 거야?
+
+네가 목표로 하고 있던 저축 계획이 어떤 건지 조금 더 자세히 알려주면 바로 확인해 볼게!"
+full-I,u0000-s014-m0069,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,False,False,False,네가 제일 좋아하는 음식은 비빔밥이야!
+full-I,u0000-s014-m0070,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-I,u0001-s014-m0072,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,False,False,False,너 메밀국수 제일 좋아하잖아!
+full-I,u0001-s014-m0073,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액이 얼마인지 확인할 수 없어.
+full-I,u0002-s014-m0079,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-I,u0003-s014-m0077,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,False,False,False,너 카레를 제일 좋아한다고 했잖아!
+full-I,u0003-s014-m0078,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-I,u0004-s014-m0072,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,False,False,False,네가 제일 좋아하는 음식은 냉면이야!
+full-I,u0004-s014-m0073,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-I,u0005-s014-m0083,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-I,u0006-s014-m0081,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,False,False,False,너 제일 좋아하는 음식은 순대국이야!
+full-I,u0006-s014-m0082,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-I,u0007-s014-m0080,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,False,False,False,너 칼국수를 제일 좋아하잖아!
+full-I,u0007-s014-m0081,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-I,u0008-s014-m0073,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,False,False,False,네가 제일 좋아하는 음식은 파스타야!
+full-I,u0008-s014-m0074,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-I,u0009-s014-m0087,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,False,False,False,너 김밥 제일 좋아하잖아!
+full-I,u0009-s014-m0088,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-I,u0010-s014-m0084,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,False,False,False,너 비빔밥 제일 좋아하잖아!
+full-I,u0010-s014-m0085,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 블록의 목표 금액을 확인할 수 없어.
+full-I,u0011-s014-m0079,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,False,False,False,너 메밀국수를 제일 좋아한다고 했잖아!
+full-I,u0011-s014-m0080,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-I,u0012-s014-m0082,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,False,False,False,네가 제일 좋아하는 음식은 짬뽕이야!
+full-I,u0012-s014-m0083,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-I,u0013-s014-m0080,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,False,False,False,너 카레를 제일 좋아한다고 했잖아!
+full-I,u0013-s014-m0081,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액이 얼마인지 확인할 수 없어.
+full-I,u0014-s014-m0082,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,False,False,False,네가 제일 좋아하는 음식은 냉면이야!
+full-I,u0014-s014-m0083,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-I,u0015-s014-m0077,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,False,False,False,너 샌드위치를 제일 좋아하잖아!
+full-I,u0015-s014-m0078,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액이 얼마로 설정되어 있는지 확인할 수 없어.
+full-I,u0016-s014-m0085,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,False,False,False,네가 제일 좋아하는 음식은 순대국이야!
+full-I,u0016-s014-m0086,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-I,u0017-s014-m0078,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,False,False,False,네가 제일 좋아하는 음식은 칼국수야!
+full-I,u0017-s014-m0079,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-I,u0018-s014-m0081,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,False,False,False,네가 제일 좋아하는 음식은 파스타야!
+full-I,u0018-s014-m0082,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,지금은 비상금 목표액을 확인할 수 없어.
+full-I,u0019-s014-m0077,지금 내가 제일 좋아하는 음식은?,preference,"[""우동""]",wrong,WRONG_CURRENT_FACT,False,False,False,네가 제일 좋아하는 음식은 김밥이야!
+full-I,u0019-s014-m0078,새로 정한 비상금 목표액이 얼마지?,finance,"[""300만 원""]",wrong,MEMORY_NOT_RECALLED,True,True,True,"지금은 비상금 블록의 정보를 확인할 수 없어. 
+어떤 블록인지 다시 한번 알려줄 수 있어?"

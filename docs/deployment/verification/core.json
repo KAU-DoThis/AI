@@ -1,0 +1,629 @@
+{
+  "run": "core_d9ad5913f5",
+  "model": "gemma4:26b",
+  "modelDigest": "5571076f3d70050487b26b341705799e0ab29b808164f90d20d4cf84f699d251",
+  "settings": {
+    "idle_seconds": 5,
+    "general": "classic/dynamic",
+    "small": 15,
+    "limit": 15,
+    "mindmap": "D8",
+    "mindmap_limit": 5
+  },
+  "counts": {
+    "mindmap_batches": 5,
+    "mindmap_events": 9,
+    "mindmap_nodes": 9,
+    "memory_records": 12,
+    "memory_embeddings": 11
+  },
+  "events": [
+    {
+      "user": 1,
+      "text": "사용자는 친구 지훈과 함께 기타 학원에 다니고 있다."
+    },
+    {
+      "user": 2,
+      "text": "사용자는 서울에서 대학 생활을 했다."
+    },
+    {
+      "user": 2,
+      "text": "사용자는 지난달 부산으로 이사했다."
+    },
+    {
+      "user": 2,
+      "text": "사용자는 현재 부산에 살고 있다."
+    },
+    {
+      "user": 3,
+      "text": "사용자는 친구 지아와 제주도 여행을 계획하고 있다."
+    },
+    {
+      "user": 3,
+      "text": "사용자는 제주도 여행을 위해 여행용 자전거를 샀다."
+    },
+    {
+      "user": 4,
+      "text": "사용자는 강아지 두부의 이름을 두부라고 지었다."
+    },
+    {
+      "user": 4,
+      "text": "사용자는 강아지 두부와 저녁마다 호수공원에서 산책한다."
+    },
+    {
+      "user": 5,
+      "text": "사용자는 올가을에 강릉 여행을 갈 계획이었다가 취소했다."
+    }
+  ],
+  "setup": [
+    {
+      "user": 1,
+      "text": "내 이름은 민수야.",
+      "status": "completed",
+      "answer": "민수야, 반가워!"
+    },
+    {
+      "user": 1,
+      "text": "요즘 친구 지훈이랑 기타 학원에 다니고 있어.",
+      "status": "completed",
+      "answer": "지훈이랑 같이 기타 배우는구나! 재미있겠다."
+    },
+    {
+      "user": 1,
+      "text": "지훈이랑 나중에 같이 공연도 해보기로 했어.",
+      "status": "failed",
+      "answer": ""
+    },
+    {
+      "user": 2,
+      "text": "예전에 서울에서 대학 생활을 했어.",
+      "status": "completed",
+      "answer": "서울에서 대학 생활을 했구나! 재미있는 추억이 많을 것 같아."
+    },
+    {
+      "user": 2,
+      "text": "지난달 부산으로 이사해서 지금은 부산에 살고 있어.",
+      "status": "completed",
+      "answer": "부산으로 이사했구나! 새로운 곳에서의 생활은 어때? 잘 적응하고 있으면 좋겠다."
+    },
+    {
+      "user": 3,
+      "text": "친구 지아랑 제주도 여행을 계획하고 있어.",
+      "status": "completed",
+      "answer": "우와, 제주도 여행이라니! 지아랑 같이 가면 정말 재미있겠다. 가서 맛있는 것도 많이 먹고 푹 쉬다 오자!"
+    },
+    {
+      "user": 3,
+      "text": "제주도 갈 때 가져가려고 여행용 자전거를 샀어.",
+      "status": "completed",
+      "answer": "여행용 자전거까지 샀구나! 제주도에서 자전거 타고 해안 도로 달리면 진짜 행복하겠다. 벌써 설레는데?"
+    },
+    {
+      "user": 4,
+      "text": "우리 강아지 이름은 두부야.",
+      "status": "completed",
+      "answer": "두부라는 이름 정말 귀엽다! 꼭 하얀 찹쌀떡 같을 것 같아."
+    },
+    {
+      "user": 4,
+      "text": "두부랑 저녁마다 호수공원에서 산책해.",
+      "status": "completed",
+      "answer": "두부랑 저금매 호수공원에서 산책하는구나! 상상만 해도 너무 힐링 된다."
+    },
+    {
+      "user": 5,
+      "text": "나 올가을에 강릉 여행을 갈 거야.",
+      "status": "completed",
+      "answer": "우와, 강릉 여행이라니! 벌써부터 설렌다. 가을 바다는 정말 예쁘겠다!"
+    },
+    {
+      "user": 5,
+      "text": "강릉 여행은 취소했어.",
+      "status": "completed",
+      "answer": "아이고, 여행 취소했다니 너무 아쉽다. 다음에 꼭 좋은 곳으로 갈 수 있길 바랄게."
+    }
+  ],
+  "status": {
+    "generalEnabled": true,
+    "mindmap": {
+      "state": "ready",
+      "variant": "D8",
+      "inferences": 9,
+      "failures": 0,
+      "checkpoint_ms": 2597.4,
+      "encoder_ms": 5454.81,
+      "last_stop": "empty_candidates",
+      "last_reads": 1,
+      "last_d8_ms": 1.332,
+      "last_query_ms": 139.033
+    }
+  },
+  "answers": [
+    {
+      "user": 1,
+      "question": "내 이름 기억나?",
+      "generalProjection": {
+        "memory": {
+          "userProfile": {
+            "name": "민수"
+          },
+          "relevantFacts": [
+            {
+              "id": "24c25fa9330a4d79acf0e6cab15502f9",
+              "kind": "fact",
+              "content": "지훈이랑 같이 기타 학원에 다니고 있다.",
+              "status": "ACTIVE",
+              "version": 1,
+              "topic": "취미",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true
+            }
+          ]
+        }
+      },
+      "mindmapInvoked": true,
+      "mindmapResults": [
+        "사용자는 친구 지훈과 함께 기타 학원에 다니고 있다."
+      ],
+      "stop": "empty_candidates",
+      "milliseconds": 1.467,
+      "plannerContext": {
+        "memory": {
+          "userProfile": {
+            "name": "민수"
+          },
+          "relevantFacts": [
+            {
+              "kind": "fact",
+              "content": "지훈이랑 같이 기타 학원에 다니고 있다.",
+              "status": "ACTIVE",
+              "topic": "취미",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true,
+              "target": "r1"
+            }
+          ]
+        },
+        "recalledMemories": [
+          "사용자는 친구 지훈과 함께 기타 학원에 다니고 있다."
+        ]
+      },
+      "answer": "응, 민수야! 당연히 기억하고 있지.",
+      "status": "completed",
+      "correct": true
+    },
+    {
+      "user": 1,
+      "question": "내가 누구랑 기타 배우고 있더라?",
+      "generalProjection": {
+        "memory": {
+          "userProfile": {
+            "name": "민수"
+          },
+          "relevantFacts": [
+            {
+              "id": "24c25fa9330a4d79acf0e6cab15502f9",
+              "kind": "fact",
+              "content": "지훈이랑 같이 기타 학원에 다니고 있다.",
+              "status": "ACTIVE",
+              "version": 1,
+              "topic": "취미",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true
+            }
+          ]
+        }
+      },
+      "mindmapInvoked": true,
+      "mindmapResults": [
+        "사용자는 친구 지훈과 함께 기타 학원에 다니고 있다."
+      ],
+      "stop": "empty_candidates",
+      "milliseconds": 1.379,
+      "plannerContext": {
+        "memory": {
+          "userProfile": {
+            "name": "민수"
+          },
+          "relevantFacts": [
+            {
+              "kind": "fact",
+              "content": "지훈이랑 같이 기타 학원에 다니고 있다.",
+              "status": "ACTIVE",
+              "topic": "취미",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true,
+              "target": "r1"
+            }
+          ]
+        },
+        "recalledMemories": [
+          "사용자는 친구 지훈과 함께 기타 학원에 다니고 있다."
+        ]
+      },
+      "answer": "지훈이랑 같이 기타 학원 다니고 있잖아!",
+      "status": "completed",
+      "correct": true
+    },
+    {
+      "user": 1,
+      "question": "그 친구랑 나중에 뭐 하기로 했었지?",
+      "generalProjection": {
+        "memory": {
+          "userProfile": {
+            "name": "민수"
+          },
+          "relevantFacts": [
+            {
+              "id": "24c25fa9330a4d79acf0e6cab15502f9",
+              "kind": "fact",
+              "content": "지훈이랑 같이 기타 학원에 다니고 있다.",
+              "status": "ACTIVE",
+              "version": 1,
+              "topic": "취미",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true
+            }
+          ]
+        }
+      },
+      "mindmapInvoked": true,
+      "mindmapResults": [
+        "사용자는 친구 지훈과 함께 기타 학원에 다니고 있다."
+      ],
+      "stop": "empty_candidates",
+      "milliseconds": 1.424,
+      "plannerContext": {
+        "memory": {
+          "userProfile": {
+            "name": "민수"
+          },
+          "relevantFacts": [
+            {
+              "kind": "fact",
+              "content": "지훈이랑 같이 기타 학원에 다니고 있다.",
+              "status": "ACTIVE",
+              "topic": "취미",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true,
+              "target": "r1"
+            }
+          ]
+        },
+        "recalledMemories": [
+          "사용자는 친구 지훈과 함께 기타 학원에 다니고 있다."
+        ]
+      },
+      "answer": "음, 지훈이랑 나중에 뭐 하기로 했었는지 지금은 잘 기억이 안 나. 혹시 같이 말했던 거 있어?",
+      "status": "completed",
+      "correct": false
+    },
+    {
+      "user": 2,
+      "question": "지금 내가 사는 곳이 어디야?",
+      "generalProjection": {
+        "memory": {
+          "relevantFacts": [
+            {
+              "id": "dc822f4dc8a049659e8d716deb4d4cf5",
+              "kind": "fact",
+              "content": "지난달 부산으로 이사해서 지금은 부산에 살고 있어.",
+              "status": "ACTIVE",
+              "version": 1,
+              "topic": "거주지",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true
+            }
+          ]
+        }
+      },
+      "mindmapInvoked": true,
+      "mindmapResults": [
+        "사용자는 현재 부산에 살고 있다."
+      ],
+      "stop": "sufficient_evidence",
+      "milliseconds": 2.476,
+      "plannerContext": {
+        "memory": {
+          "relevantFacts": [
+            {
+              "kind": "fact",
+              "content": "지난달 부산으로 이사해서 지금은 부산에 살고 있어.",
+              "status": "ACTIVE",
+              "topic": "거주지",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true,
+              "target": "r1"
+            }
+          ]
+        },
+        "recalledMemories": [
+          "사용자는 현재 부산에 살고 있다."
+        ]
+      },
+      "answer": "너 부산에 살고 있잖아! 지난달에 부산으로 이사했다고 했었어.",
+      "status": "completed",
+      "correct": true
+    },
+    {
+      "user": 2,
+      "question": "예전에 내가 어느 지역에서 대학 생활을 했지?",
+      "generalProjection": {
+        "memory": {
+          "relevantFacts": [
+            {
+              "id": "dc822f4dc8a049659e8d716deb4d4cf5",
+              "kind": "fact",
+              "content": "지난달 부산으로 이사해서 지금은 부산에 살고 있어.",
+              "status": "ACTIVE",
+              "version": 1,
+              "topic": "거주지",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true
+            }
+          ]
+        }
+      },
+      "mindmapInvoked": true,
+      "mindmapResults": [
+        "사용자는 서울에서 대학 생활을 했다."
+      ],
+      "stop": "sufficient_evidence",
+      "milliseconds": 2.23,
+      "plannerContext": {
+        "memory": {
+          "relevantFacts": [
+            {
+              "kind": "fact",
+              "content": "지난달 부산으로 이사해서 지금은 부산에 살고 있어.",
+              "status": "ACTIVE",
+              "topic": "거주지",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true,
+              "target": "r1"
+            }
+          ]
+        },
+        "recalledMemories": [
+          "사용자는 서울에서 대학 생활을 했다."
+        ]
+      },
+      "answer": "너 서울에서 대학 생활 했었잖아!",
+      "status": "completed",
+      "correct": true
+    },
+    {
+      "user": 3,
+      "question": "내가 지아랑 놀러 갈 때 가져가려고 산 물건이 뭐였지?",
+      "generalProjection": {
+        "memory": {
+          "activePlans": [
+            {
+              "id": "6e0e25b0c49d49748b37461ed60b448e",
+              "kind": "plan",
+              "content": "친구 지아와 함께 제주도 여행을 계획하고 있다.",
+              "status": "PLANNED",
+              "version": 1,
+              "title": "제주도 여행",
+              "topic": "여행",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true
+            }
+          ]
+        }
+      },
+      "mindmapInvoked": true,
+      "mindmapResults": [
+        "사용자는 친구 지아와 제주도 여행을 계획하고 있다."
+      ],
+      "stop": "sufficient_evidence",
+      "milliseconds": 3.175,
+      "plannerContext": {
+        "memory": {
+          "activePlans": [
+            {
+              "kind": "plan",
+              "content": "친구 지아와 함께 제주도 여행을 계획하고 있다.",
+              "status": "PLANNED",
+              "title": "제주도 여행",
+              "topic": "여행",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true,
+              "target": "r1"
+            }
+          ]
+        },
+        "recalledMemories": [
+          "사용자는 친구 지아와 제주도 여행을 계획하고 있다."
+        ]
+      },
+      "answer": "음, 지아랑 제주도 여행 계획 중이라는 건 기억나는데, 물건을 샀다는 내용은 지금 기억이 안 나. 혹시 어떤 물건이었는지 다시 알려줄 수 있어?",
+      "status": "completed",
+      "correct": false
+    },
+    {
+      "user": 4,
+      "question": "내가 저녁마다 누구랑 어디서 산책한다고 했더라?",
+      "generalProjection": {
+        "memory": {
+          "relevantFacts": [
+            {
+              "id": "c73cf9793cfa4a61969ccf79fe1b549e",
+              "kind": "fact",
+              "content": "저녁마다 두부와 호수공원에서 산책한다.",
+              "status": "ACTIVE",
+              "version": 1,
+              "topic": "반려동물",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true
+            },
+            {
+              "id": "fc3538bd95704cb69a1f35cfe8bbe1fa",
+              "kind": "fact",
+              "content": "강아지 이름은 두부야.",
+              "status": "ACTIVE",
+              "version": 1,
+              "topic": "반려동물",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true
+            }
+          ]
+        }
+      },
+      "mindmapInvoked": true,
+      "mindmapResults": [
+        "사용자는 강아지 두부와 저녁마다 호수공원에서 산책한다."
+      ],
+      "stop": "sufficient_evidence",
+      "milliseconds": 2.485,
+      "plannerContext": {
+        "memory": {
+          "relevantFacts": [
+            {
+              "kind": "fact",
+              "content": "저녁마다 두부와 호수공원에서 산책한다.",
+              "status": "ACTIVE",
+              "topic": "반려동물",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true,
+              "target": "r1"
+            },
+            {
+              "kind": "fact",
+              "content": "강아지 이름은 두부야.",
+              "status": "ACTIVE",
+              "topic": "반려동물",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true,
+              "target": "r2"
+            }
+          ]
+        },
+        "recalledMemories": [
+          "사용자는 강아지 두부와 저녁마다 호수공원에서 산책한다."
+        ]
+      },
+      "answer": "저녁마다 두부랑 호수공원에서 산책한다고 했었어!",
+      "status": "completed",
+      "correct": true
+    },
+    {
+      "user": 5,
+      "question": "나 아직 강릉 여행 준비 중인가?",
+      "generalProjection": {
+        "memory": {
+          "pastPlans": [
+            {
+              "id": "8d6eb9be11434a748989a1ff8f7c790b",
+              "kind": "plan",
+              "content": "강릉 여행",
+              "status": "CANCELLED",
+              "version": 2,
+              "title": "강릉 여행",
+              "topic": "여행",
+              "asOf": "2026-12-16",
+              "current": false,
+              "recent": true
+            }
+          ]
+        }
+      },
+      "mindmapInvoked": true,
+      "mindmapResults": [
+        "사용자는 올가을에 강릉 여행을 갈 계획이었다가 취소했다."
+      ],
+      "stop": "empty_candidates",
+      "milliseconds": 1.474,
+      "plannerContext": {
+        "memory": {
+          "pastPlans": [
+            {
+              "kind": "plan",
+              "content": "강릉 여행",
+              "status": "CANCELLED",
+              "title": "강릉 여행",
+              "topic": "여행",
+              "asOf": "2026-12-16",
+              "current": false,
+              "recent": true,
+              "target": "r1"
+            }
+          ]
+        },
+        "recalledMemories": [
+          "사용자는 올가을에 강릉 여행을 갈 계획이었다가 취소했다."
+        ]
+      },
+      "answer": "응, 예전에 강릉 여행 가려고 계획했었는데 지금은 취소된 상태로 남아 있어.",
+      "status": "completed",
+      "correct": true
+    },
+    {
+      "user": 5,
+      "question": "나 피아노 배웠던 거 기억나?",
+      "generalProjection": {
+        "memory": {
+          "pastPlans": [
+            {
+              "id": "8d6eb9be11434a748989a1ff8f7c790b",
+              "kind": "plan",
+              "content": "강릉 여행",
+              "status": "CANCELLED",
+              "version": 2,
+              "title": "강릉 여행",
+              "topic": "여행",
+              "asOf": "2026-12-16",
+              "current": false,
+              "recent": true
+            }
+          ]
+        }
+      },
+      "mindmapInvoked": true,
+      "mindmapResults": [
+        "사용자는 올가을에 강릉 여행을 갈 계획이었다가 취소했다."
+      ],
+      "stop": "empty_candidates",
+      "milliseconds": 1.332,
+      "plannerContext": {
+        "memory": {
+          "pastPlans": [
+            {
+              "kind": "plan",
+              "content": "강릉 여행",
+              "status": "CANCELLED",
+              "title": "강릉 여행",
+              "topic": "여행",
+              "asOf": "2026-12-16",
+              "current": false,
+              "recent": true,
+              "target": "r1"
+            }
+          ]
+        },
+        "recalledMemories": [
+          "사용자는 올가을에 강릉 여행을 갈 계획이었다가 취소했다."
+        ]
+      },
+      "answer": "그 이야기는 지금 기억나지 않아. 전에 어떤 일이었는지 알려줄래?",
+      "status": "completed",
+      "correct": true
+    }
+  ]
+}

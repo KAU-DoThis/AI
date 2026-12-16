@@ -1,0 +1,30 @@
+{
+  "dataset": "fintris-recall-ko-v1",
+  "hash_manifest": "11c00986868cd0205b884423e7b2347fe3b023124e668eb21d94df382daf341f",
+  "protocol_sha256": "ddfbda935f5b561ac375d2fff5476c03e70c7c59ccb10ac631b797dcaec71ad1",
+  "checkpoint_sha256": {
+    "seed_11/A.pt": "f229da9bd760a8336913d7cd91838e456818a8c69bec1cd8191561a530b91603",
+    "seed_11/B.pt": "c05d386ee455724a082016067c806a6391bfa38da74f777ec125620598c253e3",
+    "seed_11/C.pt": "1281069f2ebde0f60e36eee97f4604bf508cdcae69a6c7489d95bae9b7097d19",
+    "seed_11/D.pt": "e3bc8a9e8bf2775b2dad8f4ef73d1c34c70ed2018de79a8baa85d05a8274e5e4"
+  },
+  "best_flow": "D2",
+  "selected": "C",
+  "representative_seeds": {
+    "A": "11",
+    "B": "11",
+    "B_graph": "11",
+    "C": "11",
+    "D1": "11",
+    "D2": "11",
+    "D4": "11",
+    "D8": "11"
+  },
+  "criterion": [
+    "strict_success",
+    "gated_success",
+    "stop_f1",
+    "fewer_network_evaluations",
+    "fewer_parameters"
+  ]
+}

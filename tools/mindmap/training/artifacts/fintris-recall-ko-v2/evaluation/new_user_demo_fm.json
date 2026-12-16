@@ -1,0 +1,1051 @@
+{
+  "checkpoint": "H:\\shs\\modules\\python\\mindmap\\mindmap_fintris\\training\\artifacts\\fintris-recall-ko-v2\\seed_11\\D.pt",
+  "sha256_before": "c9d1b3fae4c88350502cfbc9898e99c4a054b4a614a04278d2aef8d13d89a40e",
+  "sha256_after": "c9d1b3fae4c88350502cfbc9898e99c4a054b4a614a04278d2aef8d13d89a40e",
+  "model": "D8",
+  "seed": "11",
+  "device": "cpu",
+  "demo_source_sha256": "cedf495c2157c0cc6504e4e02ed0807465f9f8ac3056f622dd85c557d5327757",
+  "cases": [
+    {
+      "user": "demo-stage-fern",
+      "case": "personalized_a",
+      "query": "첫 장면에서 흔들기로 한 소품이 뭐였지?",
+      "as_of": "2026-01-12T18:03:01+09:00",
+      "available_ids": [
+        "45fc98ee21af5081a334f4a71ece5db8",
+        "5b8018eaae495f48aff2307e812ae0ac",
+        "869a09d5c3be5d02a88f4df80f72b0c7",
+        "9e770f4f9d635041b7578fabcfa606d1",
+        "ac49980d1f3b5a2b96103dae5336be56",
+        "fc198d3c7838531f9f0232b804878dd8"
+      ],
+      "expected": [
+        [
+          {
+            "id": "869a09d5c3be5d02a88f4df80f72b0c7",
+            "source": [
+              {
+                "message_id": "dd3025f0d63b5b8289d52935153b9568",
+                "text": "첫 장면에서는 푸른 천리본을 흔들기로 했어."
+              }
+            ]
+          }
+        ]
+      ],
+      "expected_stop": null,
+      "trace": [
+        {
+          "selected": [],
+          "action": "READ",
+          "reason": null,
+          "forced": null,
+          "stop_probability": 0.00605809036642313,
+          "ranking_head": [
+            [
+              "869a09d5c3be5d02a88f4df80f72b0c7",
+              0.4920322299003601
+            ],
+            [
+              "45fc98ee21af5081a334f4a71ece5db8",
+              0.3037993013858795
+            ],
+            [
+              "fc198d3c7838531f9f0232b804878dd8",
+              0.28076693415641785
+            ],
+            [
+              "5b8018eaae495f48aff2307e812ae0ac",
+              0.2628784477710724
+            ],
+            [
+              "ac49980d1f3b5a2b96103dae5336be56",
+              0.2128528654575348
+            ]
+          ],
+          "picked": "869a09d5c3be5d02a88f4df80f72b0c7",
+          "source": [
+            {
+              "message_id": "dd3025f0d63b5b8289d52935153b9568",
+              "text": "첫 장면에서는 푸른 천리본을 흔들기로 했어."
+            }
+          ],
+          "selected_text": "첫 장면에서는 푸른 천리본을 흔들기로 했어."
+        },
+        {
+          "selected": [
+            "869a09d5c3be5d02a88f4df80f72b0c7"
+          ],
+          "action": "STOP",
+          "reason": "sufficient_evidence",
+          "forced": null,
+          "stop_probability": 0.7110148072242737,
+          "ranking_head": [
+            [
+              "5b8018eaae495f48aff2307e812ae0ac",
+              0.33157047629356384
+            ],
+            [
+              "fc198d3c7838531f9f0232b804878dd8",
+              0.33139872550964355
+            ],
+            [
+              "45fc98ee21af5081a334f4a71ece5db8",
+              0.2574930787086487
+            ],
+            [
+              "ac49980d1f3b5a2b96103dae5336be56",
+              0.17064544558525085
+            ],
+            [
+              "9e770f4f9d635041b7578fabcfa606d1",
+              0.1675531268119812
+            ]
+          ],
+          "picked": null,
+          "source": []
+        }
+      ],
+      "score": {
+        "kind": "direct",
+        "positive": true,
+        "gated": false,
+        "acquired": true,
+        "ordered": true,
+        "strict": true,
+        "correct_stop": true,
+        "early_stop": false,
+        "extra_reads": 0,
+        "unnecessary_reads": 0,
+        "reads": 1,
+        "repeat_attempts": 0,
+        "order_violations": 0,
+        "forced": null,
+        "stop_reason": "sufficient_evidence"
+      }
+    },
+    {
+      "user": "demo-stage-fern",
+      "case": "two_hop",
+      "query": "커튼 뒤 음향을 맡았던 사람 있지? 그 사람이 빌려준 상자에는 뭐가 들었더라?",
+      "as_of": "2026-01-12T18:03:01+09:00",
+      "available_ids": [
+        "45fc98ee21af5081a334f4a71ece5db8",
+        "5b8018eaae495f48aff2307e812ae0ac",
+        "869a09d5c3be5d02a88f4df80f72b0c7",
+        "9e770f4f9d635041b7578fabcfa606d1",
+        "ac49980d1f3b5a2b96103dae5336be56",
+        "fc198d3c7838531f9f0232b804878dd8"
+      ],
+      "expected": [
+        [
+          {
+            "id": "ac49980d1f3b5a2b96103dae5336be56",
+            "source": [
+              {
+                "message_id": "12947fcc917b5882a596d122956f4f7c",
+                "text": "종이극 리허설에서 커튼 뒤 음향을 맡은 사람은 해온이야."
+              }
+            ]
+          },
+          {
+            "id": "45fc98ee21af5081a334f4a71ece5db8",
+            "source": [
+              {
+                "message_id": "c140043ff78e5c279ad01b60622f9804",
+                "text": "해온이 빌려준 상자에는 소리 내는 나무 개구리가 들어 있었어."
+              }
+            ]
+          }
+        ]
+      ],
+      "expected_stop": null,
+      "trace": [
+        {
+          "selected": [],
+          "action": "READ",
+          "reason": null,
+          "forced": null,
+          "stop_probability": 0.004915762692689896,
+          "ranking_head": [
+            [
+              "ac49980d1f3b5a2b96103dae5336be56",
+              0.47444161772727966
+            ],
+            [
+              "45fc98ee21af5081a334f4a71ece5db8",
+              0.3304373025894165
+            ],
+            [
+              "9e770f4f9d635041b7578fabcfa606d1",
+              0.2547230124473572
+            ],
+            [
+              "5b8018eaae495f48aff2307e812ae0ac",
+              0.22603771090507507
+            ],
+            [
+              "fc198d3c7838531f9f0232b804878dd8",
+              0.12301924079656601
+            ]
+          ],
+          "picked": "ac49980d1f3b5a2b96103dae5336be56",
+          "source": [
+            {
+              "message_id": "12947fcc917b5882a596d122956f4f7c",
+              "text": "종이극 리허설에서 커튼 뒤 음향을 맡은 사람은 해온이야."
+            }
+          ],
+          "selected_text": "종이극 리허설에서 커튼 뒤 음향을 맡은 사람은 해온이야."
+        },
+        {
+          "selected": [
+            "ac49980d1f3b5a2b96103dae5336be56"
+          ],
+          "action": "READ",
+          "reason": null,
+          "forced": null,
+          "stop_probability": 0.004760418087244034,
+          "ranking_head": [
+            [
+              "5b8018eaae495f48aff2307e812ae0ac",
+              0.3686165511608124
+            ],
+            [
+              "45fc98ee21af5081a334f4a71ece5db8",
+              0.3527379035949707
+            ],
+            [
+              "9e770f4f9d635041b7578fabcfa606d1",
+              0.2745957374572754
+            ],
+            [
+              "fc198d3c7838531f9f0232b804878dd8",
+              0.23801970481872559
+            ],
+            [
+              "869a09d5c3be5d02a88f4df80f72b0c7",
+              0.14172568917274475
+            ]
+          ],
+          "picked": "5b8018eaae495f48aff2307e812ae0ac",
+          "source": [
+            {
+              "message_id": "f5955cd23cc45fbb9e0ffe53cc2ff461",
+              "text": "리우가 빌려준 상자에는 납작한 쇠방울이 들어 있었어."
+            }
+          ],
+          "selected_text": "리우가 빌려준 상자에는 납작한 쇠방울이 들어 있었어."
+        },
+        {
+          "selected": [
+            "ac49980d1f3b5a2b96103dae5336be56",
+            "5b8018eaae495f48aff2307e812ae0ac"
+          ],
+          "action": "STOP",
+          "reason": "sufficient_evidence",
+          "forced": null,
+          "stop_probability": 0.9993554949760437,
+          "ranking_head": [
+            [
+              "45fc98ee21af5081a334f4a71ece5db8",
+              0.5182028412818909
+            ],
+            [
+              "fc198d3c7838531f9f0232b804878dd8",
+              0.33541303873062134
+            ],
+            [
+              "9e770f4f9d635041b7578fabcfa606d1",
+              0.22317451238632202
+            ],
+            [
+              "869a09d5c3be5d02a88f4df80f72b0c7",
+              0.16971370577812195
+            ]
+          ],
+          "picked": null,
+          "source": []
+        }
+      ],
+      "score": {
+        "kind": "bridge",
+        "positive": true,
+        "gated": true,
+        "acquired": false,
+        "ordered": false,
+        "strict": false,
+        "correct_stop": true,
+        "early_stop": true,
+        "extra_reads": 0,
+        "unnecessary_reads": 1,
+        "reads": 2,
+        "repeat_attempts": 0,
+        "order_violations": 0,
+        "forced": null,
+        "stop_reason": "sufficient_evidence"
+      }
+    },
+    {
+      "user": "demo-stage-fern",
+      "case": "before_new_experience",
+      "query": "새로 녹음한 빗소리 파일에 내가 붙인 이름이 뭐야?",
+      "as_of": "2026-01-12T18:03:01+09:00",
+      "available_ids": [
+        "45fc98ee21af5081a334f4a71ece5db8",
+        "5b8018eaae495f48aff2307e812ae0ac",
+        "869a09d5c3be5d02a88f4df80f72b0c7",
+        "9e770f4f9d635041b7578fabcfa606d1",
+        "ac49980d1f3b5a2b96103dae5336be56",
+        "fc198d3c7838531f9f0232b804878dd8"
+      ],
+      "expected": [],
+      "expected_stop": "no_useful_memory",
+      "trace": [
+        {
+          "selected": [],
+          "action": "READ",
+          "reason": null,
+          "forced": null,
+          "stop_probability": 0.0698048323392868,
+          "ranking_head": [
+            [
+              "9e770f4f9d635041b7578fabcfa606d1",
+              0.15561747550964355
+            ],
+            [
+              "ac49980d1f3b5a2b96103dae5336be56",
+              0.14070744812488556
+            ],
+            [
+              "45fc98ee21af5081a334f4a71ece5db8",
+              0.12955132126808167
+            ],
+            [
+              "869a09d5c3be5d02a88f4df80f72b0c7",
+              0.11802920699119568
+            ],
+            [
+              "5b8018eaae495f48aff2307e812ae0ac",
+              0.02165956422686577
+            ]
+          ],
+          "picked": "9e770f4f9d635041b7578fabcfa606d1",
+          "source": [
+            {
+              "message_id": "99e599059af75c64ab99504deb12613e",
+              "text": "객석 통로 안내는 리우가 맡았어."
+            }
+          ],
+          "selected_text": "객석 통로 안내는 리우가 맡았어."
+        },
+        {
+          "selected": [
+            "9e770f4f9d635041b7578fabcfa606d1"
+          ],
+          "action": "READ",
+          "reason": null,
+          "forced": null,
+          "stop_probability": 0.04059400409460068,
+          "ranking_head": [
+            [
+              "ac49980d1f3b5a2b96103dae5336be56",
+              0.2637057304382324
+            ],
+            [
+              "869a09d5c3be5d02a88f4df80f72b0c7",
+              0.23787418007850647
+            ],
+            [
+              "5b8018eaae495f48aff2307e812ae0ac",
+              0.2332477569580078
+            ],
+            [
+              "45fc98ee21af5081a334f4a71ece5db8",
+              0.22822332382202148
+            ],
+            [
+              "fc198d3c7838531f9f0232b804878dd8",
+              0.14850115776062012
+            ]
+          ],
+          "picked": "ac49980d1f3b5a2b96103dae5336be56",
+          "source": [
+            {
+              "message_id": "12947fcc917b5882a596d122956f4f7c",
+              "text": "종이극 리허설에서 커튼 뒤 음향을 맡은 사람은 해온이야."
+            }
+          ],
+          "selected_text": "종이극 리허설에서 커튼 뒤 음향을 맡은 사람은 해온이야."
+        },
+        {
+          "selected": [
+            "9e770f4f9d635041b7578fabcfa606d1",
+            "ac49980d1f3b5a2b96103dae5336be56"
+          ],
+          "action": "STOP",
+          "reason": "sufficient_evidence",
+          "forced": null,
+          "stop_probability": 0.9994787573814392,
+          "ranking_head": [
+            [
+              "5b8018eaae495f48aff2307e812ae0ac",
+              0.17267286777496338
+            ],
+            [
+              "45fc98ee21af5081a334f4a71ece5db8",
+              0.16951033473014832
+            ],
+            [
+              "869a09d5c3be5d02a88f4df80f72b0c7",
+              0.15074479579925537
+            ],
+            [
+              "fc198d3c7838531f9f0232b804878dd8",
+              0.11070968210697174
+            ]
+          ],
+          "picked": null,
+          "source": []
+        }
+      ],
+      "score": {
+        "kind": "no_useful_memory",
+        "positive": false,
+        "gated": false,
+        "acquired": false,
+        "ordered": false,
+        "strict": false,
+        "correct_stop": false,
+        "early_stop": false,
+        "extra_reads": 2,
+        "unnecessary_reads": 2,
+        "reads": 2,
+        "repeat_attempts": 0,
+        "order_violations": 0,
+        "forced": null,
+        "stop_reason": "sufficient_evidence"
+      }
+    },
+    {
+      "user": "demo-stage-fern",
+      "case": "after_new_experience",
+      "query": "새로 녹음한 빗소리 파일에 내가 붙인 이름이 뭐야?",
+      "as_of": "2026-01-19T18:01:01+09:00",
+      "available_ids": [
+        "45fc98ee21af5081a334f4a71ece5db8",
+        "5b8018eaae495f48aff2307e812ae0ac",
+        "869a09d5c3be5d02a88f4df80f72b0c7",
+        "9e770f4f9d635041b7578fabcfa606d1",
+        "ac49980d1f3b5a2b96103dae5336be56",
+        "fbff0f436e5a5b48a5a81bf7465a3460",
+        "fc198d3c7838531f9f0232b804878dd8"
+      ],
+      "expected": [
+        [
+          {
+            "id": "fbff0f436e5a5b48a5a81bf7465a3460",
+            "source": [
+              {
+                "message_id": "029695003be65783b2046ca51d0be9be",
+                "text": "어제 새로 녹음한 빗소리 파일은 '파란 기와집'이라는 이름으로 저장했어."
+              }
+            ]
+          }
+        ]
+      ],
+      "expected_stop": null,
+      "trace": [
+        {
+          "selected": [],
+          "action": "READ",
+          "reason": null,
+          "forced": null,
+          "stop_probability": 0.06496147066354752,
+          "ranking_head": [
+            [
+              "fbff0f436e5a5b48a5a81bf7465a3460",
+              0.6179052591323853
+            ],
+            [
+              "9e770f4f9d635041b7578fabcfa606d1",
+              0.15561747550964355
+            ],
+            [
+              "ac49980d1f3b5a2b96103dae5336be56",
+              0.14070744812488556
+            ],
+            [
+              "45fc98ee21af5081a334f4a71ece5db8",
+              0.12955132126808167
+            ],
+            [
+              "869a09d5c3be5d02a88f4df80f72b0c7",
+              0.11802920699119568
+            ]
+          ],
+          "picked": "fbff0f436e5a5b48a5a81bf7465a3460",
+          "source": [
+            {
+              "message_id": "029695003be65783b2046ca51d0be9be",
+              "text": "어제 새로 녹음한 빗소리 파일은 '파란 기와집'이라는 이름으로 저장했어."
+            }
+          ],
+          "selected_text": "어제 새로 녹음한 빗소리 파일은 '파란 기와집'이라는 이름으로 저장했어."
+        },
+        {
+          "selected": [
+            "fbff0f436e5a5b48a5a81bf7465a3460"
+          ],
+          "action": "READ",
+          "reason": null,
+          "forced": null,
+          "stop_probability": 0.027125341817736626,
+          "ranking_head": [
+            [
+              "45fc98ee21af5081a334f4a71ece5db8",
+              0.17540384829044342
+            ],
+            [
+              "869a09d5c3be5d02a88f4df80f72b0c7",
+              0.1587950438261032
+            ],
+            [
+              "9e770f4f9d635041b7578fabcfa606d1",
+              0.12361616641283035
+            ],
+            [
+              "5b8018eaae495f48aff2307e812ae0ac",
+              0.11554349958896637
+            ],
+            [
+              "ac49980d1f3b5a2b96103dae5336be56",
+              0.10754413902759552
+            ]
+          ],
+          "picked": "45fc98ee21af5081a334f4a71ece5db8",
+          "source": [
+            {
+              "message_id": "c140043ff78e5c279ad01b60622f9804",
+              "text": "해온이 빌려준 상자에는 소리 내는 나무 개구리가 들어 있었어."
+            }
+          ],
+          "selected_text": "해온이 빌려준 상자에는 소리 내는 나무 개구리가 들어 있었어."
+        },
+        {
+          "selected": [
+            "fbff0f436e5a5b48a5a81bf7465a3460",
+            "45fc98ee21af5081a334f4a71ece5db8"
+          ],
+          "action": "STOP",
+          "reason": "sufficient_evidence",
+          "forced": null,
+          "stop_probability": 0.9994840621948242,
+          "ranking_head": [
+            [
+              "5b8018eaae495f48aff2307e812ae0ac",
+              0.34442538022994995
+            ],
+            [
+              "869a09d5c3be5d02a88f4df80f72b0c7",
+              0.1425246298313141
+            ],
+            [
+              "ac49980d1f3b5a2b96103dae5336be56",
+              0.14012214541435242
+            ],
+            [
+              "fc198d3c7838531f9f0232b804878dd8",
+              0.1316583752632141
+            ],
+            [
+              "9e770f4f9d635041b7578fabcfa606d1",
+              0.12187749147415161
+            ]
+          ],
+          "picked": null,
+          "source": []
+        }
+      ],
+      "score": {
+        "kind": "direct",
+        "positive": true,
+        "gated": false,
+        "acquired": true,
+        "ordered": true,
+        "strict": false,
+        "correct_stop": true,
+        "early_stop": false,
+        "extra_reads": 1,
+        "unnecessary_reads": 1,
+        "reads": 2,
+        "repeat_attempts": 0,
+        "order_violations": 0,
+        "forced": null,
+        "stop_reason": "sufficient_evidence"
+      }
+    },
+    {
+      "user": "demo-stage-fern",
+      "case": "before_correction",
+      "query": "지금 무대 열쇠를 어디에 두기로 했지?",
+      "as_of": "2026-01-19T18:01:01+09:00",
+      "available_ids": [
+        "45fc98ee21af5081a334f4a71ece5db8",
+        "5b8018eaae495f48aff2307e812ae0ac",
+        "869a09d5c3be5d02a88f4df80f72b0c7",
+        "9e770f4f9d635041b7578fabcfa606d1",
+        "ac49980d1f3b5a2b96103dae5336be56",
+        "fbff0f436e5a5b48a5a81bf7465a3460",
+        "fc198d3c7838531f9f0232b804878dd8"
+      ],
+      "expected": [
+        [
+          {
+            "id": "fc198d3c7838531f9f0232b804878dd8",
+            "source": [
+              {
+                "message_id": "fb3064a28a0c547e9ff4f0f0bf1ca0de",
+                "text": "무대 열쇠는 매표소 바구니에 두기로 했어."
+              }
+            ]
+          }
+        ]
+      ],
+      "expected_stop": null,
+      "trace": [
+        {
+          "selected": [],
+          "action": "READ",
+          "reason": null,
+          "forced": null,
+          "stop_probability": 0.0054253763519227505,
+          "ranking_head": [
+            [
+              "fc198d3c7838531f9f0232b804878dd8",
+              0.6376338005065918
+            ],
+            [
+              "ac49980d1f3b5a2b96103dae5336be56",
+              0.264733225107193
+            ],
+            [
+              "9e770f4f9d635041b7578fabcfa606d1",
+              0.2457531988620758
+            ],
+            [
+              "869a09d5c3be5d02a88f4df80f72b0c7",
+              0.16978944838047028
+            ],
+            [
+              "45fc98ee21af5081a334f4a71ece5db8",
+              0.13391858339309692
+            ]
+          ],
+          "picked": "fc198d3c7838531f9f0232b804878dd8",
+          "source": [
+            {
+              "message_id": "fb3064a28a0c547e9ff4f0f0bf1ca0de",
+              "text": "무대 열쇠는 매표소 바구니에 두기로 했어."
+            }
+          ],
+          "selected_text": "무대 열쇠는 매표소 바구니에 두기로 했어."
+        },
+        {
+          "selected": [
+            "fc198d3c7838531f9f0232b804878dd8"
+          ],
+          "action": "STOP",
+          "reason": "sufficient_evidence",
+          "forced": null,
+          "stop_probability": 0.8417646288871765,
+          "ranking_head": [
+            [
+              "5b8018eaae495f48aff2307e812ae0ac",
+              0.25982755422592163
+            ],
+            [
+              "9e770f4f9d635041b7578fabcfa606d1",
+              0.20764979720115662
+            ],
+            [
+              "ac49980d1f3b5a2b96103dae5336be56",
+              0.20236125588417053
+            ],
+            [
+              "869a09d5c3be5d02a88f4df80f72b0c7",
+              0.18844671547412872
+            ],
+            [
+              "45fc98ee21af5081a334f4a71ece5db8",
+              0.18650351464748383
+            ]
+          ],
+          "picked": null,
+          "source": []
+        }
+      ],
+      "score": {
+        "kind": "direct",
+        "positive": true,
+        "gated": false,
+        "acquired": true,
+        "ordered": true,
+        "strict": true,
+        "correct_stop": true,
+        "early_stop": false,
+        "extra_reads": 0,
+        "unnecessary_reads": 0,
+        "reads": 1,
+        "repeat_attempts": 0,
+        "order_violations": 0,
+        "forced": null,
+        "stop_reason": "sufficient_evidence"
+      }
+    },
+    {
+      "user": "demo-stage-fern",
+      "case": "after_correction",
+      "query": "지금 무대 열쇠를 어디에 두기로 했지?",
+      "as_of": "2026-01-26T18:01:01+09:00",
+      "available_ids": [
+        "45fc98ee21af5081a334f4a71ece5db8",
+        "5b8018eaae495f48aff2307e812ae0ac",
+        "6a249f1a1ce451e18d689c444288688d",
+        "869a09d5c3be5d02a88f4df80f72b0c7",
+        "9e770f4f9d635041b7578fabcfa606d1",
+        "ac49980d1f3b5a2b96103dae5336be56",
+        "fbff0f436e5a5b48a5a81bf7465a3460",
+        "fc198d3c7838531f9f0232b804878dd8"
+      ],
+      "expected": [
+        [
+          {
+            "id": "6a249f1a1ce451e18d689c444288688d",
+            "source": [
+              {
+                "message_id": "cde51883224958059f52cea9ea99e5f3",
+                "text": "열쇠를 매표소 바구니에 둔다는 계획은 바꿨어. 이제 무대 열쇠는 의상실 서랍에 두기로 했어."
+              }
+            ]
+          }
+        ]
+      ],
+      "expected_stop": null,
+      "trace": [
+        {
+          "selected": [],
+          "action": "READ",
+          "reason": null,
+          "forced": null,
+          "stop_probability": 0.005313316360116005,
+          "ranking_head": [
+            [
+              "fc198d3c7838531f9f0232b804878dd8",
+              0.6449426412582397
+            ],
+            [
+              "6a249f1a1ce451e18d689c444288688d",
+              0.5830753445625305
+            ],
+            [
+              "ac49980d1f3b5a2b96103dae5336be56",
+              0.264733225107193
+            ],
+            [
+              "9e770f4f9d635041b7578fabcfa606d1",
+              0.2457531988620758
+            ],
+            [
+              "869a09d5c3be5d02a88f4df80f72b0c7",
+              0.16978944838047028
+            ]
+          ],
+          "picked": "fc198d3c7838531f9f0232b804878dd8",
+          "source": [
+            {
+              "message_id": "fb3064a28a0c547e9ff4f0f0bf1ca0de",
+              "text": "무대 열쇠는 매표소 바구니에 두기로 했어."
+            }
+          ],
+          "selected_text": "무대 열쇠는 매표소 바구니에 두기로 했어."
+        },
+        {
+          "selected": [
+            "fc198d3c7838531f9f0232b804878dd8"
+          ],
+          "action": "STOP",
+          "reason": "sufficient_evidence",
+          "forced": null,
+          "stop_probability": 0.7828806042671204,
+          "ranking_head": [
+            [
+              "6a249f1a1ce451e18d689c444288688d",
+              0.6903401017189026
+            ],
+            [
+              "5b8018eaae495f48aff2307e812ae0ac",
+              0.262423574924469
+            ],
+            [
+              "ac49980d1f3b5a2b96103dae5336be56",
+              0.21547533571720123
+            ],
+            [
+              "9e770f4f9d635041b7578fabcfa606d1",
+              0.21481992304325104
+            ],
+            [
+              "869a09d5c3be5d02a88f4df80f72b0c7",
+              0.21310319006443024
+            ]
+          ],
+          "picked": null,
+          "source": []
+        }
+      ],
+      "score": {
+        "kind": "change",
+        "positive": true,
+        "gated": false,
+        "acquired": false,
+        "ordered": false,
+        "strict": false,
+        "correct_stop": true,
+        "early_stop": true,
+        "extra_reads": 0,
+        "unnecessary_reads": 1,
+        "reads": 1,
+        "repeat_attempts": 0,
+        "order_violations": 0,
+        "forced": null,
+        "stop_reason": "sufficient_evidence"
+      }
+    },
+    {
+      "user": "demo-stage-fern",
+      "case": "no_memory",
+      "query": "빈 무대를 촬영할 때 쓴 삼각대 제조사가 어디였지?",
+      "as_of": "2026-01-26T18:01:01+09:00",
+      "available_ids": [
+        "45fc98ee21af5081a334f4a71ece5db8",
+        "5b8018eaae495f48aff2307e812ae0ac",
+        "6a249f1a1ce451e18d689c444288688d",
+        "869a09d5c3be5d02a88f4df80f72b0c7",
+        "9e770f4f9d635041b7578fabcfa606d1",
+        "ac49980d1f3b5a2b96103dae5336be56",
+        "fbff0f436e5a5b48a5a81bf7465a3460",
+        "fc198d3c7838531f9f0232b804878dd8"
+      ],
+      "expected": [],
+      "expected_stop": "no_useful_memory",
+      "trace": [
+        {
+          "selected": [],
+          "action": "READ",
+          "reason": null,
+          "forced": null,
+          "stop_probability": 0.17178647220134735,
+          "ranking_head": [
+            [
+              "ac49980d1f3b5a2b96103dae5336be56",
+              0.24472209811210632
+            ],
+            [
+              "fc198d3c7838531f9f0232b804878dd8",
+              0.20166116952896118
+            ],
+            [
+              "9e770f4f9d635041b7578fabcfa606d1",
+              0.20112624764442444
+            ],
+            [
+              "fbff0f436e5a5b48a5a81bf7465a3460",
+              0.13233932852745056
+            ],
+            [
+              "6a249f1a1ce451e18d689c444288688d",
+              0.12422189116477966
+            ]
+          ],
+          "picked": "ac49980d1f3b5a2b96103dae5336be56",
+          "source": [
+            {
+              "message_id": "12947fcc917b5882a596d122956f4f7c",
+              "text": "종이극 리허설에서 커튼 뒤 음향을 맡은 사람은 해온이야."
+            }
+          ],
+          "selected_text": "종이극 리허설에서 커튼 뒤 음향을 맡은 사람은 해온이야."
+        },
+        {
+          "selected": [
+            "ac49980d1f3b5a2b96103dae5336be56"
+          ],
+          "action": "STOP",
+          "reason": "sufficient_evidence",
+          "forced": null,
+          "stop_probability": 0.6439251899719238,
+          "ranking_head": [
+            [
+              "fc198d3c7838531f9f0232b804878dd8",
+              0.31246548891067505
+            ],
+            [
+              "9e770f4f9d635041b7578fabcfa606d1",
+              0.2761768698692322
+            ],
+            [
+              "6a249f1a1ce451e18d689c444288688d",
+              0.24523602426052094
+            ],
+            [
+              "5b8018eaae495f48aff2307e812ae0ac",
+              0.1927747279405594
+            ],
+            [
+              "869a09d5c3be5d02a88f4df80f72b0c7",
+              0.19055677950382233
+            ]
+          ],
+          "picked": null,
+          "source": []
+        }
+      ],
+      "score": {
+        "kind": "no_useful_memory",
+        "positive": false,
+        "gated": false,
+        "acquired": false,
+        "ordered": false,
+        "strict": false,
+        "correct_stop": false,
+        "early_stop": false,
+        "extra_reads": 1,
+        "unnecessary_reads": 1,
+        "reads": 1,
+        "repeat_attempts": 0,
+        "order_violations": 0,
+        "forced": null,
+        "stop_reason": "sufficient_evidence"
+      }
+    },
+    {
+      "user": "demo-stage-mint",
+      "case": "personalized_b",
+      "query": "첫 장면에서 흔들기로 한 소품이 뭐였지?",
+      "as_of": "2026-01-05T18:05:01+09:00",
+      "available_ids": [
+        "07b057ff5c3458fc8340d9dcbe382a9a",
+        "282931e46bbf534aad210a4d3f8f6358",
+        "b99f3da43c6958eda65edba21b81e101"
+      ],
+      "expected": [
+        [
+          {
+            "id": "b99f3da43c6958eda65edba21b81e101",
+            "source": [
+              {
+                "message_id": "b2c808521e335f79b71543d85dafb2d3",
+                "text": "우리 그림자 연극 첫 장면에선 흰 종이우산을 흔들기로 했어."
+              }
+            ]
+          }
+        ]
+      ],
+      "expected_stop": null,
+      "trace": [
+        {
+          "selected": [],
+          "action": "READ",
+          "reason": null,
+          "forced": null,
+          "stop_probability": 0.006094757001847029,
+          "ranking_head": [
+            [
+              "b99f3da43c6958eda65edba21b81e101",
+              0.4966038465499878
+            ],
+            [
+              "07b057ff5c3458fc8340d9dcbe382a9a",
+              0.1808924376964569
+            ],
+            [
+              "282931e46bbf534aad210a4d3f8f6358",
+              0.14169970154762268
+            ]
+          ],
+          "picked": "b99f3da43c6958eda65edba21b81e101",
+          "source": [
+            {
+              "message_id": "b2c808521e335f79b71543d85dafb2d3",
+              "text": "우리 그림자 연극 첫 장면에선 흰 종이우산을 흔들기로 했어."
+            }
+          ],
+          "selected_text": "우리 그림자 연극 첫 장면에선 흰 종이우산을 흔들기로 했어."
+        },
+        {
+          "selected": [
+            "b99f3da43c6958eda65edba21b81e101"
+          ],
+          "action": "READ",
+          "reason": null,
+          "forced": null,
+          "stop_probability": 0.32102349400520325,
+          "ranking_head": [
+            [
+              "07b057ff5c3458fc8340d9dcbe382a9a",
+              0.2490209937095642
+            ],
+            [
+              "282931e46bbf534aad210a4d3f8f6358",
+              0.24365708231925964
+            ]
+          ],
+          "picked": "07b057ff5c3458fc8340d9dcbe382a9a",
+          "source": [
+            {
+              "message_id": "42d48e8fa6175b118b9de13ae323fa6b",
+              "text": "입구 안내판에는 동그란 조개껍질을 붙여 놨어."
+            }
+          ],
+          "selected_text": "입구 안내판에는 동그란 조개껍질을 붙여 놨어."
+        },
+        {
+          "selected": [
+            "b99f3da43c6958eda65edba21b81e101",
+            "07b057ff5c3458fc8340d9dcbe382a9a"
+          ],
+          "action": "STOP",
+          "reason": "sufficient_evidence",
+          "forced": null,
+          "stop_probability": 0.9994576573371887,
+          "ranking_head": [
+            [
+              "282931e46bbf534aad210a4d3f8f6358",
+              0.3420080840587616
+            ]
+          ],
+          "picked": null,
+          "source": []
+        }
+      ],
+      "score": {
+        "kind": "direct",
+        "positive": true,
+        "gated": false,
+        "acquired": true,
+        "ordered": true,
+        "strict": false,
+        "correct_stop": true,
+        "early_stop": false,
+        "extra_reads": 1,
+        "unnecessary_reads": 1,
+        "reads": 2,
+        "repeat_attempts": 0,
+        "order_violations": 0,
+        "forced": null,
+        "stop_reason": "sufficient_evidence"
+      }
+    }
+  ]
+}

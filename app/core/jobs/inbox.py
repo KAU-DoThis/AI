@@ -9,6 +9,7 @@ class ChatMessage:
     seq: int
     text: str
     message_id: str = field(default_factory=lambda: str(uuid4()))
+    request_key: str | None = None
 
 
 class ChatInbox:
@@ -18,13 +19,14 @@ class ChatInbox:
         self.messages: list[ChatMessage] = []
         self.applied = 0
         self.characters = 0
+        self.memory_invalidated = False
 
     @property
     def version(self):
         return len(self.messages)
 
-    def append(self, text: str) -> ChatMessage:
-        message = ChatMessage(self.version + 1, text)
+    def append(self, text: str, *, request_key: str | None = None) -> ChatMessage:
+        message = ChatMessage(self.version + 1, text, request_key=request_key)
         self.messages.append(message)
         self.characters += len(text)
         return message

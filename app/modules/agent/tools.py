@@ -8,6 +8,7 @@ from dataclasses import dataclass, field, replace
 from typing import Any, Awaitable, Callable
 
 from .contracts import AgentError, ToolCall
+from .memory_contract import TurnReferences
 
 
 @dataclass(frozen=True)
@@ -42,6 +43,8 @@ class ToolScope:
     succeeded: frozenset[str] = frozenset()
     verified: frozenset[str] = frozenset()
     batch: frozenset[str] = frozenset()
+    input_version: int = 0
+    answered_questions: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -109,6 +112,7 @@ class ToolExecutor:
         self._executions: list[ToolExecution] = []
         self._plan_version: int | None = None
         self._scope = ToolScope()
+        self.references = TurnReferences()
 
     def set_plan_scope(self, version: int, user_inputs: tuple[str, ...]) -> None:
         self._plan_version = version
@@ -130,7 +134,58 @@ class ToolExecutor:
         succeeded = frozenset(r.name for r in self._executions if r.input_version == version and r.output["ok"])
         latest = {r.name: r for r in self._executions if r.input_version == version or r.reusable_across_inputs}
         verified = frozenset(name for name, r in latest.items() if r.output["ok"])
-        return replace(scope, succeeded=succeeded, verified=verified, batch=batch)
+        questions = frozenset(r.output["data"]["questionId"] for r in self._executions
+                              if r.name == "ask_user" and r.name in self.interactions and r.input_version <= version
+                              and r.reusable_across_inputs and r.output["ok"]
+                              and isinstance(r.output["data"], dict)
+                              and isinstance(r.output["data"].get("answer"), str)
+                              and isinstance(r.output["data"].get("questionId"), str)
+                              and "interruptedBy" not in r.output["data"])
+        return replace(scope, succeeded=succeeded, verified=verified, batch=batch,
+                       input_version=version, answered_questions=questions)
+
+    def memory_schema(self, planner_context=None) -> dict | None:
+        tool = self._registry.get("save_memory")
+        if not tool:
+            return None
+        scope = self._tool_scope(self.references.version or 0, frozenset())
+        return self.references.describe(tool.parameters, planner_context=planner_context,
+                                        answers=scope.answered_questions)
+
+    def planner_memory(self, version: int, planned: list[dict]) -> tuple[tuple[dict, ...], bool]:
+        """Only answers already available at planning time can support these actions."""
+        tool = self._registry.get("save_memory")
+        if tool is None or not planned:
+            return (), False
+        actions = []
+        rejected = False
+        scope = self._tool_scope(version, frozenset())
+        for proposal in planned:
+            try:
+                action = tool.validate(self.references.resolve(proposal, version, planner=True))
+                if tool.check:
+                    tool.check(action, scope)
+            except (ToolRejected, ValueError, TypeError):
+                rejected = True
+            else:
+                actions.append(action)
+        return tuple(actions), rejected
+
+    def memory_candidates(self, version: int) -> tuple[tuple[dict, ...], bool]:
+        tool = self._registry.get("save_memory")
+        if tool is None:
+            return (), False
+        actions = []
+        rejected = False
+        # Old receipts remain in the audit trail, never in the final proposal set.
+        for receipt in self._executions:
+            if receipt.name != tool.name or receipt.input_version != version:
+                continue
+            if receipt.output["ok"]:
+                actions.append(tool.validate(self.references.resolve(receipt.arguments, version)))
+            else:
+                rejected = True
+        return tuple(actions), rejected
 
     def deferred_tools(self, calls: list[ToolCall], version: int, batch: frozenset[str]) -> set[str]:
         """Arguments emitted alongside a question cannot incorporate its answer."""
@@ -207,7 +262,8 @@ class ToolExecutor:
         if not isinstance(arguments, dict):
             return {"ok": False, "error": "INVALID_ARGUMENTS"}
         try:
-            validated = tool.validate(deepcopy(arguments))
+            raw = self.references.resolve(arguments, version) if name == "save_memory" else deepcopy(arguments)
+            validated = tool.validate(raw)
         except (ValueError, TypeError):
             return {"ok": False, "error": "INVALID_ARGUMENTS"}
         if tool.check:

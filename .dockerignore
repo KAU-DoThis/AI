@@ -1,3 +1,15 @@
+**
+!app/
+!app/**
+!alembic/
+!alembic/**
+!pyproject.toml
+!alembic.ini
+**/__pycache__/
+**/*.py[cod]
+**/*.sqlite*
+**/*.pt
+**/*.safetensors
 __pycache__/
 .pytest_cache/
 .venv/
@@ -6,3 +18,4 @@ __pycache__/
 tests/
 .git/
 data/agent-memory.sqlite3*
+data/general-memory.sqlite3*

@@ -1,0 +1,317 @@
+{
+  "run": "core_ed9451a490",
+  "model": "gemma4:26b",
+  "modelDigest": "5571076f3d70050487b26b341705799e0ab29b808164f90d20d4cf84f699d251",
+  "settings": {
+    "idle_seconds": 5,
+    "general": "classic/dynamic",
+    "small": 15,
+    "limit": 15,
+    "mindmap": "D8",
+    "mindmap_limit": 5
+  },
+  "counts": {
+    "mindmap_batches": 1,
+    "mindmap_events": 2,
+    "mindmap_nodes": 2,
+    "memory_records": 4,
+    "memory_embeddings": 3
+  },
+  "events": [
+    {
+      "user": 1,
+      "text": "사용자는 친구 지훈과 함께 기타 학원에 다니고 있다."
+    },
+    {
+      "user": 1,
+      "text": "사용자는 친구 지훈과 나중에 같이 공연을 하기로 했다."
+    }
+  ],
+  "setup": [
+    {
+      "user": 1,
+      "text": "내 이름은 민수야.",
+      "status": "completed",
+      "answer": "민수야, 반가워!"
+    },
+    {
+      "user": 1,
+      "text": "요즘 친구 지훈이랑 기타 학원에 다니고 있어.",
+      "status": "completed",
+      "answer": "지훈이랑 같이 기타 배우는구나! 재미있겠다."
+    },
+    {
+      "user": 1,
+      "text": "지훈이랑 나중에 같이 공연도 해보기로 했어.",
+      "status": "completed",
+      "answer": "지훈이랑 같이 공연까지 한다니, 정말 멋진 목표다! 꼭 성공하길 응원할게."
+    }
+  ],
+  "status": {
+    "generalEnabled": true,
+    "mindmap": {
+      "state": "ready",
+      "variant": "D8",
+      "inferences": 3,
+      "failures": 0,
+      "checkpoint_ms": 2274.65,
+      "encoder_ms": 5449.81,
+      "last_stop": "sufficient_evidence",
+      "last_reads": 1,
+      "last_d8_ms": 2.301,
+      "last_query_ms": 171.577
+    }
+  },
+  "answers": [
+    {
+      "user": 1,
+      "question": "내 이름 기억나?",
+      "generalProjection": {
+        "memory": {
+          "userProfile": {
+            "name": "민수"
+          },
+          "activePlans": [
+            {
+              "id": "3778c7b345594fd6a774609316896a1a",
+              "kind": "plan",
+              "content": "지훈이랑 나중에 같이 공연을 하기로 했다.",
+              "status": "PLANNED",
+              "version": 1,
+              "title": "지훈이와 합동 공연",
+              "topic": "취미",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true
+            }
+          ],
+          "relevantFacts": [
+            {
+              "id": "ebb9ae8f699940fe95adc9aa66463cf8",
+              "kind": "fact",
+              "content": "지훈이랑 같이 기타 학원에 다니고 있다.",
+              "status": "ACTIVE",
+              "version": 1,
+              "topic": "취미",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true
+            }
+          ]
+        }
+      },
+      "mindmapInvoked": true,
+      "mindmapResults": [
+        "사용자는 친구 지훈과 함께 기타 학원에 다니고 있다.",
+        "사용자는 친구 지훈과 나중에 같이 공연을 하기로 했다."
+      ],
+      "stop": "empty_candidates",
+      "milliseconds": 2.608,
+      "plannerContext": {
+        "memory": {
+          "userProfile": {
+            "name": "민수"
+          },
+          "activePlans": [
+            {
+              "kind": "plan",
+              "content": "지훈이랑 나중에 같이 공연을 하기로 했다.",
+              "status": "PLANNED",
+              "title": "지훈이와 합동 공연",
+              "topic": "취미",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true,
+              "target": "r1"
+            }
+          ],
+          "relevantFacts": [
+            {
+              "kind": "fact",
+              "content": "지훈이랑 같이 기타 학원에 다니고 있다.",
+              "status": "ACTIVE",
+              "topic": "취미",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true,
+              "target": "r2"
+            }
+          ]
+        },
+        "recalledMemories": [
+          "사용자는 친구 지훈과 함께 기타 학원에 다니고 있다.",
+          "사용자는 친구 지훈과 나중에 같이 공연을 하기로 했다."
+        ]
+      },
+      "answer": "응, 민수야! 당연히 기억하고 있지.",
+      "status": "completed",
+      "correct": true
+    },
+    {
+      "user": 1,
+      "question": "내가 누구랑 기타 배우고 있더라?",
+      "generalProjection": {
+        "memory": {
+          "userProfile": {
+            "name": "민수"
+          },
+          "activePlans": [
+            {
+              "id": "3778c7b345594fd6a774609316896a1a",
+              "kind": "plan",
+              "content": "지훈이랑 나중에 같이 공연을 하기로 했다.",
+              "status": "PLANNED",
+              "version": 1,
+              "title": "지훈이와 합동 공연",
+              "topic": "취미",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true
+            }
+          ],
+          "relevantFacts": [
+            {
+              "id": "ebb9ae8f699940fe95adc9aa66463cf8",
+              "kind": "fact",
+              "content": "지훈이랑 같이 기타 학원에 다니고 있다.",
+              "status": "ACTIVE",
+              "version": 1,
+              "topic": "취미",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true
+            }
+          ]
+        }
+      },
+      "mindmapInvoked": true,
+      "mindmapResults": [
+        "사용자는 친구 지훈과 함께 기타 학원에 다니고 있다.",
+        "사용자는 친구 지훈과 나중에 같이 공연을 하기로 했다."
+      ],
+      "stop": "empty_candidates",
+      "milliseconds": 2.239,
+      "plannerContext": {
+        "memory": {
+          "userProfile": {
+            "name": "민수"
+          },
+          "activePlans": [
+            {
+              "kind": "plan",
+              "content": "지훈이랑 나중에 같이 공연을 하기로 했다.",
+              "status": "PLANNED",
+              "title": "지훈이와 합동 공연",
+              "topic": "취미",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true,
+              "target": "r1"
+            }
+          ],
+          "relevantFacts": [
+            {
+              "kind": "fact",
+              "content": "지훈이랑 같이 기타 학원에 다니고 있다.",
+              "status": "ACTIVE",
+              "topic": "취미",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true,
+              "target": "r2"
+            }
+          ]
+        },
+        "recalledMemories": [
+          "사용자는 친구 지훈과 함께 기타 학원에 다니고 있다.",
+          "사용자는 친구 지훈과 나중에 같이 공연을 하기로 했다."
+        ]
+      },
+      "answer": "지훈이랑 같이 기타 학원 다니고 있잖아!",
+      "status": "completed",
+      "correct": true
+    },
+    {
+      "user": 1,
+      "question": "그 친구랑 나중에 뭐 하기로 했었지?",
+      "generalProjection": {
+        "memory": {
+          "userProfile": {
+            "name": "민수"
+          },
+          "activePlans": [
+            {
+              "id": "3778c7b345594fd6a774609316896a1a",
+              "kind": "plan",
+              "content": "지훈이랑 나중에 같이 공연을 하기로 했다.",
+              "status": "PLANNED",
+              "version": 1,
+              "title": "지훈이와 합동 공연",
+              "topic": "취미",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true
+            }
+          ],
+          "relevantFacts": [
+            {
+              "id": "ebb9ae8f699940fe95adc9aa66463cf8",
+              "kind": "fact",
+              "content": "지훈이랑 같이 기타 학원에 다니고 있다.",
+              "status": "ACTIVE",
+              "version": 1,
+              "topic": "취미",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true
+            }
+          ]
+        }
+      },
+      "mindmapInvoked": true,
+      "mindmapResults": [
+        "사용자는 친구 지훈과 나중에 같이 공연을 하기로 했다."
+      ],
+      "stop": "sufficient_evidence",
+      "milliseconds": 2.301,
+      "plannerContext": {
+        "memory": {
+          "userProfile": {
+            "name": "민수"
+          },
+          "activePlans": [
+            {
+              "kind": "plan",
+              "content": "지훈이랑 나중에 같이 공연을 하기로 했다.",
+              "status": "PLANNED",
+              "title": "지훈이와 합동 공연",
+              "topic": "취미",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true,
+              "target": "r1"
+            }
+          ],
+          "relevantFacts": [
+            {
+              "kind": "fact",
+              "content": "지훈이랑 같이 기타 학원에 다니고 있다.",
+              "status": "ACTIVE",
+              "topic": "취미",
+              "asOf": "2026-12-16",
+              "current": true,
+              "recent": true,
+              "target": "r2"
+            }
+          ]
+        },
+        "recalledMemories": [
+          "사용자는 친구 지훈과 나중에 같이 공연을 하기로 했다."
+        ]
+      },
+      "answer": "지훈이랑 나중에 같이 공연하기로 했었잖아!",
+      "status": "completed",
+      "correct": true
+    }
+  ]
+}

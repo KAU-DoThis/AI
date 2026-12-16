@@ -1,0 +1,1100 @@
+{
+  "11": {
+    "A": {
+      "step": {
+        "states": 54,
+        "read_states": 26,
+        "next_accuracy": 0.5769230769230769,
+        "recall_at_k_any": {
+          "1": 0.5769230769230769,
+          "3": 0.9230769230769231,
+          "5": 0.9230769230769231
+        },
+        "recall_at_k_set": {
+          "1": 0.5192307692307693,
+          "3": 0.8846153846153846,
+          "5": 0.9038461538461539
+        },
+        "mrr": 0.746947496947497,
+        "action_accuracy": 0.7592592592592593,
+        "action": {
+          "READ": {
+            "support": 26,
+            "predicted": 23,
+            "precision": 0.782608695652174,
+            "recall": 0.6923076923076923,
+            "f1": 0.7346938775510204
+          },
+          "STOP": {
+            "support": 28,
+            "predicted": 31,
+            "precision": 0.7419354838709677,
+            "recall": 0.8214285714285714,
+            "f1": 0.7796610169491526
+          }
+        },
+        "action_macro_f1": 0.7571774472500865,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 22,
+            "predicted": 30,
+            "precision": 0.7333333333333333,
+            "recall": 1.0,
+            "f1": 0.8461538461538461
+          },
+          "no_useful_memory": {
+            "support": 1,
+            "predicted": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "current_context_sufficient": {
+            "support": 5,
+            "predicted": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "history_contrast": {
+          "queries": 18,
+          "pairs": 42,
+          "both_correct": 0.35714285714285715,
+          "query_macro": 0.5476190476190477,
+          "read_vs_read_pairs": 4,
+          "read_vs_read_both_correct": 0.0,
+          "same_depth_pairs": 4,
+          "same_depth_both_correct": 0.0
+        }
+      },
+      "rollout": {
+        "queries": 24,
+        "positive_queries": 18,
+        "gated_queries": 0,
+        "strict_success": 0.4166666666666667,
+        "evidence_set_success": 0.5,
+        "ordered_evidence_success": 0.5,
+        "gated_success": null,
+        "gated_ordered_acquisition": null,
+        "unnecessary_read_rate": 0.4782608695652174,
+        "premature_stop_rate": 0.5,
+        "extra_search_rate": 0.20833333333333334,
+        "mean_reads": 0.9583333333333334,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 24,
+        "change_cancel_queries": 3,
+        "change_cancel_accuracy": 0.6666666666666666,
+        "explicit_correction_cancel_queries": 0,
+        "explicit_correction_cancel_accuracy": null,
+        "by_type": {
+          "change": {
+            "n": 1,
+            "strict_success": 0.0
+          },
+          "contextual": {
+            "n": 1,
+            "strict_success": 0.0
+          },
+          "current_context_sufficient": {
+            "n": 5,
+            "strict_success": 0.0
+          },
+          "direct": {
+            "n": 9,
+            "strict_success": 0.6666666666666666
+          },
+          "lexical_distractor": {
+            "n": 1,
+            "strict_success": 1.0
+          },
+          "multi": {
+            "n": 4,
+            "strict_success": 0.0
+          },
+          "no_useful_memory": {
+            "n": 1,
+            "strict_success": 1.0
+          },
+          "polarity": {
+            "n": 2,
+            "strict_success": 1.0
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 23,
+        "outside_teacher_prefixes": 11,
+        "mean_teacher_self_state_cosine": 1.000000051830126
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 0,
+        "actual_next_top1": null,
+        "replaced_history_next_top1": null
+      },
+      "parameters": 0,
+      "checkpoint_bytes": 3721,
+      "field_evaluations_per_read": 0
+    },
+    "B": {
+      "step": {
+        "states": 54,
+        "read_states": 26,
+        "next_accuracy": 0.5769230769230769,
+        "recall_at_k_any": {
+          "1": 0.5769230769230769,
+          "3": 0.9230769230769231,
+          "5": 0.9230769230769231
+        },
+        "recall_at_k_set": {
+          "1": 0.5192307692307693,
+          "3": 0.8846153846153846,
+          "5": 0.9038461538461539
+        },
+        "mrr": 0.7328120597351367,
+        "action_accuracy": 0.7407407407407407,
+        "action": {
+          "READ": {
+            "support": 26,
+            "predicted": 24,
+            "precision": 0.75,
+            "recall": 0.6923076923076923,
+            "f1": 0.72
+          },
+          "STOP": {
+            "support": 28,
+            "predicted": 30,
+            "precision": 0.7333333333333333,
+            "recall": 0.7857142857142857,
+            "f1": 0.7586206896551724
+          }
+        },
+        "action_macro_f1": 0.7393103448275862,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 22,
+            "predicted": 30,
+            "precision": 0.7333333333333333,
+            "recall": 1.0,
+            "f1": 0.8461538461538461
+          },
+          "no_useful_memory": {
+            "support": 1,
+            "predicted": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "current_context_sufficient": {
+            "support": 5,
+            "predicted": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "history_contrast": {
+          "queries": 18,
+          "pairs": 42,
+          "both_correct": 0.35714285714285715,
+          "query_macro": 0.5476190476190477,
+          "read_vs_read_pairs": 4,
+          "read_vs_read_both_correct": 0.0,
+          "same_depth_pairs": 4,
+          "same_depth_both_correct": 0.0
+        }
+      },
+      "rollout": {
+        "queries": 24,
+        "positive_queries": 18,
+        "gated_queries": 0,
+        "strict_success": 0.375,
+        "evidence_set_success": 0.5,
+        "ordered_evidence_success": 0.5,
+        "gated_success": null,
+        "gated_ordered_acquisition": null,
+        "unnecessary_read_rate": 0.5,
+        "premature_stop_rate": 0.5,
+        "extra_search_rate": 0.25,
+        "mean_reads": 1.0,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 24,
+        "change_cancel_queries": 3,
+        "change_cancel_accuracy": 0.6666666666666666,
+        "explicit_correction_cancel_queries": 0,
+        "explicit_correction_cancel_accuracy": null,
+        "by_type": {
+          "change": {
+            "n": 1,
+            "strict_success": 0.0
+          },
+          "contextual": {
+            "n": 1,
+            "strict_success": 0.0
+          },
+          "current_context_sufficient": {
+            "n": 5,
+            "strict_success": 0.0
+          },
+          "direct": {
+            "n": 9,
+            "strict_success": 0.6666666666666666
+          },
+          "lexical_distractor": {
+            "n": 1,
+            "strict_success": 1.0
+          },
+          "multi": {
+            "n": 4,
+            "strict_success": 0.0
+          },
+          "no_useful_memory": {
+            "n": 1,
+            "strict_success": 0.0
+          },
+          "polarity": {
+            "n": 2,
+            "strict_success": 1.0
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 24,
+        "outside_teacher_prefixes": 12,
+        "mean_teacher_self_state_cosine": 1.0000000471870105
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 0,
+        "actual_next_top1": null,
+        "replaced_history_next_top1": null
+      },
+      "parameters": 0,
+      "checkpoint_bytes": 3721,
+      "field_evaluations_per_read": 0
+    },
+    "B_graph": {
+      "step": {
+        "states": 54,
+        "read_states": 26,
+        "next_accuracy": 0.5384615384615384,
+        "recall_at_k_any": {
+          "1": 0.5384615384615384,
+          "3": 0.8461538461538461,
+          "5": 0.9230769230769231
+        },
+        "recall_at_k_set": {
+          "1": 0.4807692307692308,
+          "3": 0.8076923076923077,
+          "5": 0.9038461538461539
+        },
+        "mrr": 0.6905043674274444,
+        "action_accuracy": 0.7407407407407407,
+        "action": {
+          "READ": {
+            "support": 26,
+            "predicted": 24,
+            "precision": 0.75,
+            "recall": 0.6923076923076923,
+            "f1": 0.72
+          },
+          "STOP": {
+            "support": 28,
+            "predicted": 30,
+            "precision": 0.7333333333333333,
+            "recall": 0.7857142857142857,
+            "f1": 0.7586206896551724
+          }
+        },
+        "action_macro_f1": 0.7393103448275862,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 22,
+            "predicted": 30,
+            "precision": 0.7333333333333333,
+            "recall": 1.0,
+            "f1": 0.8461538461538461
+          },
+          "no_useful_memory": {
+            "support": 1,
+            "predicted": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "current_context_sufficient": {
+            "support": 5,
+            "predicted": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "history_contrast": {
+          "queries": 18,
+          "pairs": 42,
+          "both_correct": 0.35714285714285715,
+          "query_macro": 0.5476190476190477,
+          "read_vs_read_pairs": 4,
+          "read_vs_read_both_correct": 0.0,
+          "same_depth_pairs": 4,
+          "same_depth_both_correct": 0.0
+        }
+      },
+      "rollout": {
+        "queries": 24,
+        "positive_queries": 18,
+        "gated_queries": 0,
+        "strict_success": 0.375,
+        "evidence_set_success": 0.5,
+        "ordered_evidence_success": 0.5,
+        "gated_success": null,
+        "gated_ordered_acquisition": null,
+        "unnecessary_read_rate": 0.5,
+        "premature_stop_rate": 0.5,
+        "extra_search_rate": 0.25,
+        "mean_reads": 1.0,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 24,
+        "change_cancel_queries": 3,
+        "change_cancel_accuracy": 0.6666666666666666,
+        "explicit_correction_cancel_queries": 0,
+        "explicit_correction_cancel_accuracy": null,
+        "by_type": {
+          "change": {
+            "n": 1,
+            "strict_success": 0.0
+          },
+          "contextual": {
+            "n": 1,
+            "strict_success": 0.0
+          },
+          "current_context_sufficient": {
+            "n": 5,
+            "strict_success": 0.0
+          },
+          "direct": {
+            "n": 9,
+            "strict_success": 0.6666666666666666
+          },
+          "lexical_distractor": {
+            "n": 1,
+            "strict_success": 1.0
+          },
+          "multi": {
+            "n": 4,
+            "strict_success": 0.0
+          },
+          "no_useful_memory": {
+            "n": 1,
+            "strict_success": 0.0
+          },
+          "polarity": {
+            "n": 2,
+            "strict_success": 1.0
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 24,
+        "outside_teacher_prefixes": 12,
+        "mean_teacher_self_state_cosine": 1.0000000471870105
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 0,
+        "actual_next_top1": null,
+        "replaced_history_next_top1": null
+      },
+      "parameters": 0,
+      "checkpoint_bytes": 3721,
+      "field_evaluations_per_read": 0
+    },
+    "C": {
+      "step": {
+        "states": 54,
+        "read_states": 26,
+        "next_accuracy": 0.6153846153846154,
+        "recall_at_k_any": {
+          "1": 0.6153846153846154,
+          "3": 0.9230769230769231,
+          "5": 0.9230769230769231
+        },
+        "recall_at_k_set": {
+          "1": 0.5384615384615384,
+          "3": 0.8846153846153846,
+          "5": 0.9038461538461539
+        },
+        "mrr": 0.758058608058608,
+        "action_accuracy": 0.7407407407407407,
+        "action": {
+          "READ": {
+            "support": 26,
+            "predicted": 24,
+            "precision": 0.75,
+            "recall": 0.6923076923076923,
+            "f1": 0.72
+          },
+          "STOP": {
+            "support": 28,
+            "predicted": 30,
+            "precision": 0.7333333333333333,
+            "recall": 0.7857142857142857,
+            "f1": 0.7586206896551724
+          }
+        },
+        "action_macro_f1": 0.7393103448275862,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 22,
+            "predicted": 30,
+            "precision": 0.7333333333333333,
+            "recall": 1.0,
+            "f1": 0.8461538461538461
+          },
+          "no_useful_memory": {
+            "support": 1,
+            "predicted": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "current_context_sufficient": {
+            "support": 5,
+            "predicted": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "history_contrast": {
+          "queries": 18,
+          "pairs": 42,
+          "both_correct": 0.38095238095238093,
+          "query_macro": 0.5079365079365079,
+          "read_vs_read_pairs": 4,
+          "read_vs_read_both_correct": 0.0,
+          "same_depth_pairs": 4,
+          "same_depth_both_correct": 0.0
+        }
+      },
+      "rollout": {
+        "queries": 24,
+        "positive_queries": 18,
+        "gated_queries": 0,
+        "strict_success": 0.3333333333333333,
+        "evidence_set_success": 0.4444444444444444,
+        "ordered_evidence_success": 0.4444444444444444,
+        "gated_success": null,
+        "gated_ordered_acquisition": null,
+        "unnecessary_read_rate": 0.5,
+        "premature_stop_rate": 0.5555555555555556,
+        "extra_search_rate": 0.25,
+        "mean_reads": 1.0,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 24,
+        "change_cancel_queries": 3,
+        "change_cancel_accuracy": 0.6666666666666666,
+        "explicit_correction_cancel_queries": 0,
+        "explicit_correction_cancel_accuracy": null,
+        "by_type": {
+          "change": {
+            "n": 1,
+            "strict_success": 0.0
+          },
+          "contextual": {
+            "n": 1,
+            "strict_success": 0.0
+          },
+          "current_context_sufficient": {
+            "n": 5,
+            "strict_success": 0.0
+          },
+          "direct": {
+            "n": 9,
+            "strict_success": 0.5555555555555556
+          },
+          "lexical_distractor": {
+            "n": 1,
+            "strict_success": 1.0
+          },
+          "multi": {
+            "n": 4,
+            "strict_success": 0.0
+          },
+          "no_useful_memory": {
+            "n": 1,
+            "strict_success": 0.0
+          },
+          "polarity": {
+            "n": 2,
+            "strict_success": 1.0
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 24,
+        "outside_teacher_prefixes": 12,
+        "mean_teacher_self_state_cosine": 0.5763681754469872
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 0,
+        "actual_next_top1": null,
+        "replaced_history_next_top1": null
+      },
+      "parameters": 470084,
+      "checkpoint_bytes": 1888102,
+      "field_evaluations_per_read": 1
+    },
+    "D1": {
+      "step": {
+        "states": 54,
+        "read_states": 26,
+        "next_accuracy": 0.5769230769230769,
+        "recall_at_k_any": {
+          "1": 0.5769230769230769,
+          "3": 0.8846153846153846,
+          "5": 0.9230769230769231
+        },
+        "recall_at_k_set": {
+          "1": 0.5192307692307693,
+          "3": 0.8461538461538461,
+          "5": 0.9038461538461539
+        },
+        "mrr": 0.7254273504273504,
+        "action_accuracy": 0.7407407407407407,
+        "action": {
+          "READ": {
+            "support": 26,
+            "predicted": 24,
+            "precision": 0.75,
+            "recall": 0.6923076923076923,
+            "f1": 0.72
+          },
+          "STOP": {
+            "support": 28,
+            "predicted": 30,
+            "precision": 0.7333333333333333,
+            "recall": 0.7857142857142857,
+            "f1": 0.7586206896551724
+          }
+        },
+        "action_macro_f1": 0.7393103448275862,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 22,
+            "predicted": 30,
+            "precision": 0.7333333333333333,
+            "recall": 1.0,
+            "f1": 0.8461538461538461
+          },
+          "no_useful_memory": {
+            "support": 1,
+            "predicted": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "current_context_sufficient": {
+            "support": 5,
+            "predicted": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "history_contrast": {
+          "queries": 18,
+          "pairs": 42,
+          "both_correct": 0.3333333333333333,
+          "query_macro": 0.4920634920634921,
+          "read_vs_read_pairs": 4,
+          "read_vs_read_both_correct": 0.0,
+          "same_depth_pairs": 4,
+          "same_depth_both_correct": 0.0
+        }
+      },
+      "rollout": {
+        "queries": 24,
+        "positive_queries": 18,
+        "gated_queries": 0,
+        "strict_success": 0.3333333333333333,
+        "evidence_set_success": 0.4444444444444444,
+        "ordered_evidence_success": 0.4444444444444444,
+        "gated_success": null,
+        "gated_ordered_acquisition": null,
+        "unnecessary_read_rate": 0.56,
+        "premature_stop_rate": 0.5555555555555556,
+        "extra_search_rate": 0.25,
+        "mean_reads": 1.0416666666666667,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 24,
+        "change_cancel_queries": 3,
+        "change_cancel_accuracy": 0.6666666666666666,
+        "explicit_correction_cancel_queries": 0,
+        "explicit_correction_cancel_accuracy": null,
+        "by_type": {
+          "change": {
+            "n": 1,
+            "strict_success": 0.0
+          },
+          "contextual": {
+            "n": 1,
+            "strict_success": 0.0
+          },
+          "current_context_sufficient": {
+            "n": 5,
+            "strict_success": 0.0
+          },
+          "direct": {
+            "n": 9,
+            "strict_success": 0.5555555555555556
+          },
+          "lexical_distractor": {
+            "n": 1,
+            "strict_success": 1.0
+          },
+          "multi": {
+            "n": 4,
+            "strict_success": 0.0
+          },
+          "no_useful_memory": {
+            "n": 1,
+            "strict_success": 0.0
+          },
+          "polarity": {
+            "n": 2,
+            "strict_success": 1.0
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 25,
+        "outside_teacher_prefixes": 14,
+        "mean_teacher_self_state_cosine": 0.5613287794589996
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 0,
+        "actual_next_top1": null,
+        "replaced_history_next_top1": null
+      },
+      "parameters": 470468,
+      "checkpoint_bytes": 1889638,
+      "field_evaluations_per_read": 1
+    },
+    "D2": {
+      "step": {
+        "states": 54,
+        "read_states": 26,
+        "next_accuracy": 0.5769230769230769,
+        "recall_at_k_any": {
+          "1": 0.5769230769230769,
+          "3": 0.8846153846153846,
+          "5": 0.9230769230769231
+        },
+        "recall_at_k_set": {
+          "1": 0.5192307692307693,
+          "3": 0.8461538461538461,
+          "5": 0.9038461538461539
+        },
+        "mrr": 0.7245115995115996,
+        "action_accuracy": 0.7407407407407407,
+        "action": {
+          "READ": {
+            "support": 26,
+            "predicted": 24,
+            "precision": 0.75,
+            "recall": 0.6923076923076923,
+            "f1": 0.72
+          },
+          "STOP": {
+            "support": 28,
+            "predicted": 30,
+            "precision": 0.7333333333333333,
+            "recall": 0.7857142857142857,
+            "f1": 0.7586206896551724
+          }
+        },
+        "action_macro_f1": 0.7393103448275862,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 22,
+            "predicted": 30,
+            "precision": 0.7333333333333333,
+            "recall": 1.0,
+            "f1": 0.8461538461538461
+          },
+          "no_useful_memory": {
+            "support": 1,
+            "predicted": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "current_context_sufficient": {
+            "support": 5,
+            "predicted": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "history_contrast": {
+          "queries": 18,
+          "pairs": 42,
+          "both_correct": 0.35714285714285715,
+          "query_macro": 0.5476190476190477,
+          "read_vs_read_pairs": 4,
+          "read_vs_read_both_correct": 0.0,
+          "same_depth_pairs": 4,
+          "same_depth_both_correct": 0.0
+        }
+      },
+      "rollout": {
+        "queries": 24,
+        "positive_queries": 18,
+        "gated_queries": 0,
+        "strict_success": 0.375,
+        "evidence_set_success": 0.5,
+        "ordered_evidence_success": 0.5,
+        "gated_success": null,
+        "gated_ordered_acquisition": null,
+        "unnecessary_read_rate": 0.5,
+        "premature_stop_rate": 0.5,
+        "extra_search_rate": 0.25,
+        "mean_reads": 1.0,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 24,
+        "change_cancel_queries": 3,
+        "change_cancel_accuracy": 0.6666666666666666,
+        "explicit_correction_cancel_queries": 0,
+        "explicit_correction_cancel_accuracy": null,
+        "by_type": {
+          "change": {
+            "n": 1,
+            "strict_success": 0.0
+          },
+          "contextual": {
+            "n": 1,
+            "strict_success": 0.0
+          },
+          "current_context_sufficient": {
+            "n": 5,
+            "strict_success": 0.0
+          },
+          "direct": {
+            "n": 9,
+            "strict_success": 0.6666666666666666
+          },
+          "lexical_distractor": {
+            "n": 1,
+            "strict_success": 1.0
+          },
+          "multi": {
+            "n": 4,
+            "strict_success": 0.0
+          },
+          "no_useful_memory": {
+            "n": 1,
+            "strict_success": 0.0
+          },
+          "polarity": {
+            "n": 2,
+            "strict_success": 1.0
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 24,
+        "outside_teacher_prefixes": 12,
+        "mean_teacher_self_state_cosine": 0.5987870084742705
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 0,
+        "actual_next_top1": null,
+        "replaced_history_next_top1": null
+      },
+      "parameters": 470468,
+      "checkpoint_bytes": 1889638,
+      "field_evaluations_per_read": 2
+    },
+    "D4": {
+      "step": {
+        "states": 54,
+        "read_states": 26,
+        "next_accuracy": 0.5769230769230769,
+        "recall_at_k_any": {
+          "1": 0.5769230769230769,
+          "3": 0.8846153846153846,
+          "5": 0.9230769230769231
+        },
+        "recall_at_k_set": {
+          "1": 0.5192307692307693,
+          "3": 0.8269230769230769,
+          "5": 0.9038461538461539
+        },
+        "mrr": 0.7245115995115996,
+        "action_accuracy": 0.7407407407407407,
+        "action": {
+          "READ": {
+            "support": 26,
+            "predicted": 24,
+            "precision": 0.75,
+            "recall": 0.6923076923076923,
+            "f1": 0.72
+          },
+          "STOP": {
+            "support": 28,
+            "predicted": 30,
+            "precision": 0.7333333333333333,
+            "recall": 0.7857142857142857,
+            "f1": 0.7586206896551724
+          }
+        },
+        "action_macro_f1": 0.7393103448275862,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 22,
+            "predicted": 30,
+            "precision": 0.7333333333333333,
+            "recall": 1.0,
+            "f1": 0.8461538461538461
+          },
+          "no_useful_memory": {
+            "support": 1,
+            "predicted": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "current_context_sufficient": {
+            "support": 5,
+            "predicted": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "history_contrast": {
+          "queries": 18,
+          "pairs": 42,
+          "both_correct": 0.35714285714285715,
+          "query_macro": 0.5476190476190477,
+          "read_vs_read_pairs": 4,
+          "read_vs_read_both_correct": 0.0,
+          "same_depth_pairs": 4,
+          "same_depth_both_correct": 0.0
+        }
+      },
+      "rollout": {
+        "queries": 24,
+        "positive_queries": 18,
+        "gated_queries": 0,
+        "strict_success": 0.375,
+        "evidence_set_success": 0.5,
+        "ordered_evidence_success": 0.5,
+        "gated_success": null,
+        "gated_ordered_acquisition": null,
+        "unnecessary_read_rate": 0.5,
+        "premature_stop_rate": 0.5,
+        "extra_search_rate": 0.25,
+        "mean_reads": 1.0,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 24,
+        "change_cancel_queries": 3,
+        "change_cancel_accuracy": 0.6666666666666666,
+        "explicit_correction_cancel_queries": 0,
+        "explicit_correction_cancel_accuracy": null,
+        "by_type": {
+          "change": {
+            "n": 1,
+            "strict_success": 0.0
+          },
+          "contextual": {
+            "n": 1,
+            "strict_success": 0.0
+          },
+          "current_context_sufficient": {
+            "n": 5,
+            "strict_success": 0.0
+          },
+          "direct": {
+            "n": 9,
+            "strict_success": 0.6666666666666666
+          },
+          "lexical_distractor": {
+            "n": 1,
+            "strict_success": 1.0
+          },
+          "multi": {
+            "n": 4,
+            "strict_success": 0.0
+          },
+          "no_useful_memory": {
+            "n": 1,
+            "strict_success": 0.0
+          },
+          "polarity": {
+            "n": 2,
+            "strict_success": 1.0
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 24,
+        "outside_teacher_prefixes": 12,
+        "mean_teacher_self_state_cosine": 0.6095478485027949
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 0,
+        "actual_next_top1": null,
+        "replaced_history_next_top1": null
+      },
+      "parameters": 470468,
+      "checkpoint_bytes": 1889638,
+      "field_evaluations_per_read": 4
+    },
+    "D8": {
+      "step": {
+        "states": 54,
+        "read_states": 26,
+        "next_accuracy": 0.5769230769230769,
+        "recall_at_k_any": {
+          "1": 0.5769230769230769,
+          "3": 0.8846153846153846,
+          "5": 0.9230769230769231
+        },
+        "recall_at_k_set": {
+          "1": 0.5192307692307693,
+          "3": 0.8269230769230769,
+          "5": 0.9038461538461539
+        },
+        "mrr": 0.7245115995115996,
+        "action_accuracy": 0.7407407407407407,
+        "action": {
+          "READ": {
+            "support": 26,
+            "predicted": 24,
+            "precision": 0.75,
+            "recall": 0.6923076923076923,
+            "f1": 0.72
+          },
+          "STOP": {
+            "support": 28,
+            "predicted": 30,
+            "precision": 0.7333333333333333,
+            "recall": 0.7857142857142857,
+            "f1": 0.7586206896551724
+          }
+        },
+        "action_macro_f1": 0.7393103448275862,
+        "stop_reason": {
+          "sufficient_evidence": {
+            "support": 22,
+            "predicted": 30,
+            "precision": 0.7333333333333333,
+            "recall": 1.0,
+            "f1": 0.8461538461538461
+          },
+          "no_useful_memory": {
+            "support": 1,
+            "predicted": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "current_context_sufficient": {
+            "support": 5,
+            "predicted": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "history_contrast": {
+          "queries": 18,
+          "pairs": 42,
+          "both_correct": 0.35714285714285715,
+          "query_macro": 0.5476190476190477,
+          "read_vs_read_pairs": 4,
+          "read_vs_read_both_correct": 0.0,
+          "same_depth_pairs": 4,
+          "same_depth_both_correct": 0.0
+        }
+      },
+      "rollout": {
+        "queries": 24,
+        "positive_queries": 18,
+        "gated_queries": 0,
+        "strict_success": 0.375,
+        "evidence_set_success": 0.5,
+        "ordered_evidence_success": 0.5,
+        "gated_success": null,
+        "gated_ordered_acquisition": null,
+        "unnecessary_read_rate": 0.5,
+        "premature_stop_rate": 0.5,
+        "extra_search_rate": 0.25,
+        "mean_reads": 1.0,
+        "repeat_attempts": 0,
+        "forced": {},
+        "learned_or_policy_stops": 24,
+        "change_cancel_queries": 3,
+        "change_cancel_accuracy": 0.6666666666666666,
+        "explicit_correction_cancel_queries": 0,
+        "explicit_correction_cancel_accuracy": null,
+        "by_type": {
+          "change": {
+            "n": 1,
+            "strict_success": 0.0
+          },
+          "contextual": {
+            "n": 1,
+            "strict_success": 0.0
+          },
+          "current_context_sufficient": {
+            "n": 5,
+            "strict_success": 0.0
+          },
+          "direct": {
+            "n": 9,
+            "strict_success": 0.6666666666666666
+          },
+          "lexical_distractor": {
+            "n": 1,
+            "strict_success": 1.0
+          },
+          "multi": {
+            "n": 4,
+            "strict_success": 0.0
+          },
+          "no_useful_memory": {
+            "n": 1,
+            "strict_success": 0.0
+          },
+          "polarity": {
+            "n": 2,
+            "strict_success": 1.0
+          }
+        }
+      },
+      "distribution": {
+        "self_history_states": 24,
+        "outside_teacher_prefixes": 12,
+        "mean_teacher_self_state_cosine": 0.6142308848599592
+      },
+      "history_content_probe": {
+        "gated_continuation_states": 0,
+        "actual_next_top1": null,
+        "replaced_history_next_top1": null
+      },
+      "parameters": 470468,
+      "checkpoint_bytes": 1889638,
+      "field_evaluations_per_read": 8
+    }
+  }
+}
